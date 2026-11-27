@@ -5,8 +5,22 @@ const DIR = process.env.DATA_DIR || __dirname, DB = path.join(DIR, 'users.json')
 let users = {}; try { users = JSON.parse(fs.readFileSync(DB)); } catch (e) {}
 let timer = null; const save = () => { if (timer) return; timer = setTimeout(() => { timer = null; fs.writeFile(DB, JSON.stringify(users), () => {}); }, 2000); };
 const hash = (p, s) => crypto.scryptSync(p, s, 32).toString('hex');
+function sendVideo(q, r) {   // menu background video (with Range support so Safari/iOS will play it)
+  const f = path.join(__dirname, 'public', 'menu-bg.mp4');
+  fs.stat(f, (err, st) => {
+    if (err) { r.statusCode = 404; return r.end(); }
+    const h = { 'content-type': 'video/mp4', 'accept-ranges': 'bytes', 'cache-control': 'public, max-age=86400' };
+    const m = /bytes=(\d*)-(\d*)/.exec(q.headers.range || '');
+    if (!m) { r.writeHead(200, Object.assign(h, { 'content-length': st.size })); return fs.createReadStream(f).pipe(r); }
+    let a = m[1] === '' ? Math.max(0, st.size - +m[2]) : +m[1], b = m[1] !== '' && m[2] !== '' ? Math.min(+m[2], st.size - 1) : st.size - 1;
+    if (a > b || a >= st.size) { r.writeHead(416, { 'content-range': 'bytes */' + st.size }); return r.end(); }
+    r.writeHead(206, Object.assign(h, { 'content-range': `bytes ${a}-${b}/${st.size}`, 'content-length': b - a + 1 }));
+    fs.createReadStream(f, { start: a, end: b }).pipe(r);
+  });
+}
 const srv = http.createServer((q, r) => {
   if (q.url === '/health') return r.end('ok');
+  if (q.url.split('?')[0] === '/menu-bg.mp4') return sendVideo(q, r);
   r.setHeader('content-type', 'text/html'); fs.createReadStream(path.join(__dirname, 'public', 'index.html')).on('error', () => r.end('Put SuperSmashBHS.html in server/public/index.html')).pipe(r);
 });
 const wss = new WebSocketServer({ server: srv });
