@@ -1331,7 +1331,7 @@ class Fighter {
     this.m.fig.visible = true; this.root.visible = true; this.pose.yaw = this.dir * .38; this.m.hipG.rotation.z = 0; this.m.fig.rotation.set(0, this.pose.yaw, 0);
     this.m.mat.emissive.setRGB(0, 0, 0); this.sh.visible = false;
     this.ult = 0; this.ud = null; this.ust = {}; this.bubT = 0; if (this.bub) this.bub.visible = false; dropBall(this);
-    this.hopT = 0; this.ledgeCd = 0; this.lc = 0; this.airT = 0; this.ledgeSide = 1; this.tag.visible = true; this.spawnInv = false; this.respT = 0;
+    this.hopT = 0; this.spawnT = 0; this.ledgeCd = 0; this.lc = 0; this.airT = 0; this.ledgeSide = 1; this.tag.visible = true; this.spawnInv = false; this.respT = 0;
   }
   setState(s) { this.state = s; this.at = 0; }
   hurtbox() { return { x: this.x, y: this.y + 1.5, w: .55, h: 1.45 }; }
@@ -1340,7 +1340,7 @@ class Fighter {
   update(dt, inp, canAct) {
     if (!this.alive) return;
     this.t += dt; this.cool = Math.max(0, this.cool - dt); this.dropT = Math.max(0, this.dropT - dt); this.inv -= dt;
-    if (this.spawnInv) this.inv = Math.max(this.inv, .3);   // respawn invincibility lasts until you hit someone
+    if (this.spawnInv) { this.spawnT -= dt; if (this.spawnT <= 0) this.spawnInv = false; else this.inv = Math.max(this.inv, .3); }   // respawn invincibility lasts until you hit someone, or 5s at most (both invincible = nobody could ever end it)
     this.ledgeCd = Math.max(0, this.ledgeCd - dt); this.airT = this.onGround ? 0 : this.airT + dt;
     if (this.hopT > 0) { this.hopT -= dt; if (!inp.jump && this.vy > 5 && hopOn(this)) { this.vy *= .6; this.hopT = 0; } }   // SHORT HOP (beta): jump released within ~.14s of takeoff = tap
     this.flash = Math.max(0, this.flash - dt * 5); this.squash = damp(this.squash, 0, dt, 10); this.spCd = Math.max(0, this.spCd - dt); this.haste = Math.max(0, this.haste - dt); this.rage = Math.max(0, this.rage - dt);
@@ -1826,7 +1826,7 @@ function doKO(loser) {
   $('#card' + (loser.i + 1)).classList.add('ko');
 }
 function respawn(f) {   // seamless: drop back in from the top, invincible until you land a hit
-  const keep = f.ult; f.spawn(0); f.ult = keep; f.x = 0; f.y = 11; f.vx = f.vy = 0; f.onGround = false; f.state = 'fall'; f.dir = f.opp && f.opp.x < 0 ? -1 : 1; f.spawnInv = true; f.inv = 1; f.winD = undefined; f.pctBump = true;
+  const keep = f.ult; f.spawn(0); f.ult = keep; f.x = 0; f.y = 11; f.vx = f.vy = 0; f.onGround = false; f.state = 'fall'; f.dir = f.opp && f.opp.x < 0 ? -1 : 1; f.spawnInv = true; f.spawnT = 5; f.inv = 1; f.winD = undefined; f.pctBump = true;
   $('#card' + (f.i + 1)).classList.remove('ko'); ev('rsp', f.i); SFX.ok(); fx.burst(0, 11.5, 18, 0x66e0ff, 10, .8, 'spark'); fx.spawn('ring', 0, 11.5, { life: .5, size: 1, grow: 18, color: 0x66e0ff });
 }
 function endRound(winner, why) {
