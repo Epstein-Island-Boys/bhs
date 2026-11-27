@@ -2249,6 +2249,7 @@ function matchTick(rdt, gotEsc, gotQ) {
     if (M.t > .9) clearAnn();
     const n = Math.max(1, Math.ceil(sdt / (1 / 90)));
     for (let s = 0; s < n; s++) { const e = s === 0; F.forEach((f, i) => f.update(sdt / n, e ? inputs[i] : stripEdges(inputs[i]), true)); updateProjectiles(sdt / n); }
+    if (sdt > 0 && MODE === 'online' && net.role === 'host') net.rin.qa = net.rin.q | 0;   // only frames the host really simulated get echoed (hit-freeze frames don't)
     camM.updateMatrixWorld(true);
     for (const f of F) f.offT = f.alive && offscreen(f) ? f.offT + sdt : 0;
     const out = f => f.alive && (Math.abs(f.x) > BZ.x || f.y < BZ.yb || f.y > BZ.yt || f.offT > OFF_KO);
@@ -2354,7 +2355,7 @@ const NH = {
   err(m) { info(m.msg); },
   kicked() { info('Logged in from another place'); },
   match_start(m) {
-    MODE = 'online'; net.role = m.host ? 'host' : 'guest'; net.opp = m.opp; net.id = m.id; net.ev = []; net.evq = []; net.snap = null; net.rin = { cur: {}, pe: {} }; net.q = 1; net.hist = []; net.lastSend = 0; net.lastIn = null;
+    MODE = 'online'; net.role = m.host ? 'host' : 'guest'; net.opp = m.opp; net.id = m.id; net.ev = []; net.evq = []; net.snap = null; net.rin = { cur: {}, pe: {} }; net.q = 1; net.hist = []; net.hs = 0; net.hsQ = 0; net.lastSend = 0; net.lastIn = null;
     $('#toasts').innerHTML = ''; el.pause.classList.add('hidden'); ovl = paused = false; scene = 'transition'; fadeTo(enterSelect);
   },
   opp_left() { if (!net.role) return; info('Opponent left the match'); net.role = null; MODE = ''; el.pause.classList.add('hidden'); go('lobby'); },
@@ -2370,7 +2371,7 @@ const NH = {
 function takeRemote() { const c = net.rin.cur || {}, o = Object.assign({}, NOIN); KEYS.forEach(k => { o[k] = !!c[k]; o[k + 'P'] = !!net.rin.pe[k]; }); net.rin.pe = {}; return o; }
 const SF = ['x', 'y', 'vx', 'vy', 'dir', 'state', 'at', 'atkName', 'damage', 'shield', 'inv', 'tumble', 'flash', 'spCd', 'haste', 'rage', 'stunT', 'cool'];
 const r2 = v => typeof v === 'number' ? Math.round(v * 100) / 100 : v;
-function snapshot() { return { k: 's', q: net.rin.q | 0, e: net.ev, f: F.map(f => SF.map(k => r2(f[k])).concat(f.alive ? 1 : 0)), p: projectiles.map(p => [r2(p.x), r2(p.y), r2(p.rot)]), m: [M.phase, M.round, M.wins[0], M.wins[1], r2(M.timer), M.final ? 1 : 0], hs: r2(Math.max(0, hitstop)) }; }
+function snapshot() { return { k: 's', q: net.rin.qa | 0, e: net.ev, f: F.map(f => SF.map(k => r2(f[k])).concat(f.alive ? 1 : 0)), p: projectiles.map(p => [r2(p.x), r2(p.y), r2(p.rot)]), m: [M.phase, M.round, M.wins[0], M.wins[1], r2(M.timer), M.final ? 1 : 0], hs: r2(Math.max(0, hitstop)) }; }
 /* ---- guest-side prediction -------------------------------------------------------------
    The host is authoritative, but waiting a full round trip to see your OWN fighter react made
    player 2's controls feel seconds-late on a slow connection. So the guest now simulates its own
@@ -2399,6 +2400,7 @@ function predictOwn(dt) {
 function reconcileOwn(f, a, q) {
   for (const k of ['shield', 'flash', 'rage', 'haste', 'stunT', 'tumble']) f[k] = a[ISF[k]];   // host-owned numbers
   const dmg = a[ISF.damage]; if (dmg > f.damage) f.pctBump = true; f.damage = dmg;
+  if (q <= (net.hsQ | 0)) return;   // host frame lies inside a hit-freeze window the two sims saw at different moments: comparing would only tug us backwards
   const h = q && net.hist[q & 511]; if (!h || h.q !== q) return;
   if (h.state !== a[ISF.state]) { if (++f.mis > 14) { adoptAuth(f, a); f.mis = 0; for (const e of net.hist) if (e) e.q = -1; } return; }   // diverged for >~130ms: trust the host
   f.mis = 0;
@@ -2435,7 +2437,7 @@ function applySnap(dt) {
     while (projectiles.length > s.p.length) { const p = projectiles.pop(); matchScene.remove(p.m); p.m.geometry.dispose(); }
     s.p.forEach((q, i) => { projectiles[i].m.position.set(q[0], q[1], .3); projectiles[i].m.rotation.set(0, q[2], Math.sin(q[2] * .5) * .3); });
   } else for (const f of F) if (!f.pred) f.at += dt;
-  const age = Math.min((performance.now() - s.rt) / 1000, .1);
+  const age = s.hs > 0 ? 0 : Math.min((performance.now() - s.rt) / 1000, .1);
   for (const f of F) { if (f.pred) continue; f.t += dt; if (f.state === 'run') f.runPhase += dt * (9 + Math.abs(f.vx) * .7); if (f.tx !== undefined) { f.x = damp(f.x, f.tx + f.vx * age, dt, 22); f.y = damp(f.y, f.ty + f.vy * age, dt, 22); } }
 }
 function procEv() {
@@ -2457,7 +2459,7 @@ function guestTick(dt) {
   if (ch) { net.lastSend = now; rel({ k: 'in', q, c, e }); }
   else if (now - net.lastSend >= 14) { net.lastSend = now; rel({ k: 'in', q }); }   // tiny heartbeat so the host can echo which of our frames it has applied
   applySnap(dt); procEv(); if (scene !== 'match') return;
-  if (F[1].pred) { if (net.hs > 0) net.hs -= dt; else predictOwn(dt); net.hist[q & 511] = { q, x: F[1].x, y: F[1].y, state: F[1].state }; }
+  if (F[1].pred) { if (net.hs > 0) { net.hs -= dt; net.hsQ = q; predictOwn(0); } else predictOwn(dt); net.hist[q & 511] = { q, x: F[1].x, y: F[1].y, state: F[1].state }; }
   for (const f of F) f.animate(dt || 1e-4);
   fx.update(dt); shake = Math.max(0, shake - dt * 1.8); updateCam(dt); updateHUD();
 }

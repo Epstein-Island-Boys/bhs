@@ -9,7 +9,8 @@ const srv = http.createServer((q, r) => {
   if (q.url === '/health') return r.end('ok');
   r.setHeader('content-type', 'text/html'); fs.createReadStream(path.join(__dirname, 'public', 'index.html')).on('error', () => r.end('Put SuperSmashBHS.html in server/public/index.html')).pipe(r);
 });
-const wss = new WebSocketServer({ server: srv });
+srv.on('connection', sk => sk.setNoDelay(true));   // no Nagle: small input/snapshot packets go out immediately
+const wss = new WebSocketServer({ server: srv, perMessageDeflate: false, maxPayload: 65536 });
 const on = new Map(), matches = new Map(), invs = new Map(); let mid = 1;   // on: key -> {ws,status,match}
 const tx = (w, o) => { if (w && w.readyState === 1) w.send(JSON.stringify(o)); };
 const to = (k, o) => { const c = on.get(k); if (c) tx(c.ws, o); };
@@ -25,7 +26,14 @@ function endFor(k) {   // leave current match; opponent wins by forfeit if the f
 }
 wss.on('connection', ws => {
   let me = null;
+  ws.on('error', () => {});
   ws.on('message', raw => {
+    // FAST PATH: in-match relay ({"t":"rel",...} ~120 msgs/s) is forwarded as-is: no JSON.parse / re-stringify, which keeps small Render instances from stalling
+    if (me && raw.length > 10 && raw.length < 8192 && raw.toString('latin1', 0, 10) === '{"t":"rel"') {
+      const c0 = on.get(me); if (!c0 || c0.ws !== ws) return; const mt0 = matches.get(c0.match);
+      if (mt0) { const oc = on.get(mt0.a === me ? mt0.b : mt0.a); if (oc && oc.ws.readyState === 1) oc.ws.send(raw, { binary: false }); }
+      return;
+    }
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     if (m.t === 'signup' || m.t === 'login') {
       const n = String(m.name || '').trim(), p = String(m.pass || ''), k = n.toLowerCase();
