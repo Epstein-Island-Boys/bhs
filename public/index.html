@@ -790,18 +790,29 @@ const PLATS = [
 const BZ = { x: 24, yb: -13, yt: 21 };
 const OFF_KO = 1.3;   // seconds spent off-screen before you are KO'd
 const stageAnim = [];
+/* contrast of the fight background: 1 = original, lower = flatter / softer */
+const STAGE_CONTRAST = 0.86;
+function stageTex(w, h, fn, repeat) {
+  const t = canvasTex(w, h, fn, repeat), c = t.image, x = c.getContext('2d'), im = x.getImageData(0, 0, c.width, c.height), d = im.data, k = STAGE_CONTRAST;
+  for (let i = 0; i < d.length; i += 4) { d[i] = 128 + (d[i] - 128) * k; d[i + 1] = 128 + (d[i + 1] - 128) * k; d[i + 2] = 128 + (d[i + 2] - 128) * k; }
+  x.putImageData(im, 0, 0); t.needsUpdate = true; return t;
+}
+function softenStageColors(root) {   // same contrast pull for flat material colors (done in sRGB space)
+  const k = STAGE_CONTRAST, seen = new Set(), adj = col => { if (!col) return; const o = {}; col.getRGB(o, T.SRGBColorSpace); col.setRGB(.5 + (o.r - .5) * k, .5 + (o.g - .5) * k, .5 + (o.b - .5) * k, T.SRGBColorSpace); };
+  root.traverse(m => { const ms = Array.isArray(m.material) ? m.material : [m.material]; ms.forEach(mt => { if (!mt || seen.has(mt) || mt.blending === T.AdditiveBlending || mt.isPointsMaterial) return; seen.add(mt); adj(mt.color); if (mt.emissive) adj(mt.emissive); }); });
+}
 function buildStage() {
   const g = new T.Group(), M = o => new T.MeshStandardMaterial(o), B = o => new T.MeshBasicMaterial(o), blk = M({ color: 0x07070d, roughness: .35, metalness: .6 });
   const FF = "'Exo 2','Rajdhani',Impact,'Arial Black',sans-serif";
   matchScene.fog = new T.Fog(0x050b26, 90, 230);
   const box = (w, h, d, mat, x, y, z) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); g.add(m); return m; };
   /* far backdrop (the dark void under the hallway) */
-  const sky = canvasTex(8, 256, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#0a1a5c'); gr.addColorStop(.5, '#050c33'); gr.addColorStop(1, '#010310'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
+  const sky = stageTex(8, 256, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#0a1a5c'); gr.addColorStop(.5, '#050c33'); gr.addColorStop(1, '#010310'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
   const wp = new T.Mesh(new T.PlaneGeometry(500, 300), B({ map: sky, fog: false })); wp.position.set(0, 20, -120); g.add(wp);
 
   /* ---- textures ---- */
   const paw = (c, x, y, s, fill, line) => { c.fillStyle = fill; c.strokeStyle = line; c.lineWidth = s * .12; const sh = (cx, cy, rx, ry) => { c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, TAU); c.fill(); if (line) c.stroke(); }; sh(x, y + s * .3, s * .55, s * .42); for (const [dx, dy] of [[-.62, -.1], [-.22, -.55], [.22, -.55], [.62, -.1]]) sh(x + dx * s, y + dy * s, s * .2, s * .27); };
-  const floorTex = rep => canvasTex(512, 256, (c, w, h) => {
+  const floorTex = rep => stageTex(512, 256, (c, w, h) => {
     c.fillStyle = '#eadfca'; c.fillRect(0, 0, w, h);
     for (let i = 0; i < 400; i++) { c.fillStyle = 'rgba(' + (Math.random() < .5 ? '255,255,255' : '120,100,80') + ',.06)'; c.fillRect(rnd(0, w), rnd(0, h), rnd(8, 40), rnd(8, 40)); }
     c.strokeStyle = 'rgba(120,105,90,.35)'; c.lineWidth = 2; for (let x = 0; x <= w; x += 64) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); } for (let y = 64; y < h; y += 64) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
@@ -809,18 +820,18 @@ function buildStage() {
     const gl = c.createLinearGradient(0, 0, w, h); gl.addColorStop(.2, 'rgba(255,255,255,0)'); gl.addColorStop(.5, 'rgba(255,255,255,.28)'); gl.addColorStop(.8, 'rgba(255,255,255,0)'); c.fillStyle = gl; c.fillRect(0, 0, w, h);
     if (!rep) paw(c, w / 2, h * .6, 46, 'rgba(31,102,255,.5)', 'rgba(255,255,255,.55)');
   }, rep);
-  const wallTex = canvasTex(256, 256, (c, w, h) => {
+  const wallTex = stageTex(256, 256, (c, w, h) => {
     c.fillStyle = '#e8dfcb'; c.fillRect(0, 0, w, h);
     for (let r = 0; r < 8; r++) for (let k = 0; k < 4; k++) { c.fillStyle = 'rgba(0,0,0,' + rnd(0, .05) + ')'; c.fillRect(k * 64 + (r % 2) * 32, r * 32, 64, 32); }
     c.strokeStyle = '#cfc4ab'; c.lineWidth = 2; for (let r = 0; r <= 8; r++) { c.beginPath(); c.moveTo(0, r * 32); c.lineTo(w, r * 32); c.stroke(); }
     for (let r = 0; r < 8; r++) for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(k * 64 + (r % 2) * 32, r * 32); c.lineTo(k * 64 + (r % 2) * 32, r * 32 + 32); c.stroke(); }
   }, [28, 6]);
-  const brickTex = canvasTex(256, 256, (c, w, h) => {
+  const brickTex = stageTex(256, 256, (c, w, h) => {
     c.fillStyle = '#d4ccc6'; c.fillRect(0, 0, w, h);
     for (let r = 0; r < 12; r++) for (let k = -1; k < 4; k++) { const L = Math.floor(rnd(100, 135)), a = Math.floor(rnd(-14, 14)); c.fillStyle = 'rgb(' + (150 + a) + ',' + (48 + a / 2) + ',' + (50 + a / 2) + ')'; c.fillRect(k * 64 + (r % 2) * 32 + 2, r * 21.3 + 2, 60, 18); }
     const sh = c.createLinearGradient(0, 0, w, 0); sh.addColorStop(0, 'rgba(0,0,0,.25)'); sh.addColorStop(.5, 'rgba(255,255,255,.06)'); sh.addColorStop(1, 'rgba(0,0,0,.3)'); c.fillStyle = sh; c.fillRect(0, 0, w, h);
   }, [1, 6]);
-  const mural = canvasTex(1024, 460, (c, w, h) => {
+  const mural = stageTex(1024, 460, (c, w, h) => {
     const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#0a1a4c'); gr.addColorStop(1, '#030a24'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.lineCap = 'butt';
     for (const [x1, y1, x2, y2, col, lw] of [[0, 90, 340, 0, '#2f7bff', 30], [0, 140, 270, 50, '#fff', 8], [690, 0, 1024, 100, '#fff', 9], [740, 10, 1024, 160, '#2f7bff', 34], [0, 400, 340, 460, '#2f7bff', 28], [1024, 380, 690, 460, '#fff', 9], [740, 460, 1024, 330, '#2f7bff', 30], [30, 330, 300, 460, '#fff', 7]]) { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }
     paw(c, 150, 215, 46, '#1f66ff', '#fff'); paw(c, 874, 215, 46, '#1f66ff', '#fff');
@@ -828,14 +839,14 @@ function buildStage() {
     const word = (t, y, s, c1, c2) => { c.font = 'italic 900 ' + s + 'px ' + FF; const f = c.createLinearGradient(0, y - s * .8, 0, y); f.addColorStop(0, c1); f.addColorStop(1, c2); c.strokeStyle = '#05060c'; c.lineWidth = s * .2; c.strokeText(t, 0, y); c.strokeStyle = '#fff'; c.lineWidth = s * .07; c.strokeText(t, 0, y); c.fillStyle = f; c.fillText(t, 0, y); };
     word('SUPER', 130, 120, '#ffffff', '#9aa4b8'); word('SMASH', 275, 190, '#4aa0ff', '#0a3fd8'); word('BHS', 408, 120, '#ffffff', '#9aa4b8'); c.restore();
   });
-  const sign = canvasTex(1024, 150, (c, w, h) => { c.fillStyle = '#e9e1cf'; c.fillRect(0, 0, w, h); c.fillStyle = '#c9bfa6'; c.fillRect(0, h - 10, w, 10); c.fillStyle = '#0b1440'; c.font = 'italic 800 104px ' + FF; c.textAlign = 'center'; c.fillText('Home of the Bruins', w / 2, 108); });
-  const cabinet = canvasTex(512, 512, (c, w, h) => {
+  const sign = stageTex(1024, 150, (c, w, h) => { c.fillStyle = '#e9e1cf'; c.fillRect(0, 0, w, h); c.fillStyle = '#c9bfa6'; c.fillRect(0, h - 10, w, 10); c.fillStyle = '#0b1440'; c.font = 'italic 800 104px ' + FF; c.textAlign = 'center'; c.fillText('Home of the Bruins', w / 2, 108); });
+  const cabinet = stageTex(512, 512, (c, w, h) => {
     c.fillStyle = '#10269a'; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 32) for (let x = 0; x < w; x += 32) { c.fillStyle = 'rgba(' + (Math.random() < .5 ? '255,255,255,.07' : '0,0,40,.18') + ')'; c.fillRect(x + 1, y + 1, 30, 30); }
     c.fillStyle = '#07070c'; c.fillRect(70, 130, 372, 290); c.fillStyle = '#c7d1d8'; c.fillRect(80, 140, 352, 270);
     c.fillStyle = '#6b543a'; for (const y of [230, 320, 405]) c.fillRect(80, y, 352, 8);
     for (const y of [225, 315, 400]) for (let i = 0; i < 6; i++) { const x = 105 + i * 56 + rnd(-4, 4), s = rnd(.8, 1.2); c.fillStyle = '#d9a920'; c.fillRect(x - 8 * s, y - 6, 16 * s, 6); c.fillRect(x - 2, y - 24 * s, 4, 18 * s); c.beginPath(); c.moveTo(x - 14 * s, y - 62 * s); c.lineTo(x + 14 * s, y - 62 * s); c.quadraticCurveTo(x + 12 * s, y - 28 * s, x, y - 26 * s); c.quadraticCurveTo(x - 12 * s, y - 28 * s, x - 14 * s, y - 62 * s); c.fill(); }
   });
-  const fascia = canvasTex(1024, 192, (c, w, h) => { c.fillStyle = '#141a3c'; c.fillRect(0, 0, w, h); c.fillStyle = '#2f86ff'; c.fillRect(0, 14, w, 10); c.fillStyle = 'rgba(79,176,255,.12)'; for (let x = -h; x < w; x += 70) { c.beginPath(); c.moveTo(x, h); c.lineTo(x + 40, h); c.lineTo(x + 40 + h * .6, 40); c.lineTo(x + h * .6, 40); c.fill(); } });
+  const fascia = stageTex(1024, 192, (c, w, h) => { c.fillStyle = '#141a3c'; c.fillRect(0, 0, w, h); c.fillStyle = '#2f86ff'; c.fillRect(0, 14, w, 10); c.fillStyle = 'rgba(79,176,255,.12)'; for (let x = -h; x < w; x += 70) { c.beginPath(); c.moveTo(x, h); c.lineTo(x + 40, h); c.lineTo(x + 40 + h * .6, 40); c.lineTo(x + h * .6, 40); c.fill(); } });
 
   /* ---- hallway floor: the fighting slab + the hall continuing behind it ---- */
   const navy = M({ color: 0x182044, roughness: .5, metalness: .3 }), fasM = M({ map: fascia, roughness: .5 });
@@ -901,6 +912,8 @@ function buildStage() {
   const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(pts, 3));
   g.add(new T.Points(pg, new T.PointsMaterial({ size: .12, color: 0xdfeeff, transparent: true, opacity: .35, depthWrite: false })));
   stageAnim.push(t2 => { const a = pg.attributes.position; for (let i = 0; i < 240; i++) { let y = a.getY(i) + .004; if (y > 30) y = -10; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(t2 + i) * .002); } a.needsUpdate = true; });
+  
+  softenStageColors(g);
   matchScene.add(g);
 }
 
@@ -1029,7 +1042,7 @@ function startCine(f, d) {
   SFX.ult(); el.flash.classList.add('on'); setTimeout(() => el.flash.classList.remove('on'), 70);
 }
 function endCineIntro() { CINE.phase = 'act'; $('#cine').className = 'hidden'; el.flash.classList.add('on'); setTimeout(() => el.flash.classList.remove('on'), 50); shake = Math.max(shake, .4); }
-function clearCine() { CINE = null; const c = $('#cine'); if (c) c.className = 'hidden'; }
+function clearCine() { clearCbProps(); CINE = null; const c = $('#cine'); if (c) c.className = 'hidden'; }
 
 /* ---- ultimate definitions ----
    tick(f, t, dt) runs every sim step while the fighter is in the 'ultimate' state; return 0 to hover (no gravity).
@@ -1325,8 +1338,8 @@ function crowdTextures() {
   CROWD_TEX = []; for (let i = 0; i < 16; i++) { const sh = SHIRT[i % 8], sk = SKIN[(i * 3 + 1) % 5], hr = HAIR[(i * 2) % 5]; CROWD_TEX.push([fig(sh, sk, hr, true), fig(sh, sk, hr, false)]); }
   return CROWD_TEX;
 }
-function buildCrowd() {
-  const g = new T.Group(), figs = [], texes = crowdTextures();
+function buildCrowd(shock) {
+  const g = new T.Group(), figs = [], texes = shock ? shockTextures() : crowdTextures();
   const back = new T.Mesh(new T.PlaneGeometry(90, 22), new T.MeshBasicMaterial({ color: 0x0c1230, fog: false })); back.position.set(0, 5.5, -9.2); g.add(back);
   const plank = new T.MeshBasicMaterial({ color: 0x232b57, fog: false });
   for (let r = 0; r < 4; r++) {
@@ -1339,7 +1352,7 @@ function buildCrowd() {
     }
   }
   g.position.y = -17; matchScene.add(g);
-  return { g, figs, texes, rise: 0, hide: false, t: 0 };
+  return { g, figs, texes, rise: 0, hide: false, t: 0, shock: !!shock };
 }
 function clearCrowd() {
   const C = DP.crowd; if (!C) return; matchScene.remove(C.g);
@@ -1361,6 +1374,7 @@ function updateCrowd(dt) {
   C.rise = clamp(C.rise + (C.hide ? -dt / .8 : dt / .7), 0, 1); C.g.position.y = -17 * (1 - ez(C.rise));
   if (C.hide && C.rise <= 0) { clearCrowd(); return; }
   C.t += dt; const w = DP.wild;
+  if (C.shock) { const gp = DP.gasp || 0; for (const f of C.figs) { const ph = C.t * (9 + 3 * f.sp) + f.ph, hop = gp > 0 ? Math.abs(Math.sin(gp * 13 + f.ph)) * .8 * Math.min(1, gp) : 0; f.s.position.y = f.by + hop + Math.abs(Math.sin(ph * .4)) * .03; f.s.position.x = f.bx + Math.sin(ph) * .035; f.s.material.rotation = Math.sin(ph * .7) * .025; } DP.gasp = Math.max(0, gp - dt); return; }
   for (const f of C.figs) {
     const ph = C.t * (6 + 5 * w) * f.sp + f.ph, b = Math.abs(Math.sin(ph));
     f.s.position.y = f.by + b * (.12 + 1.1 * w); f.s.position.x = f.bx + Math.sin(ph * .5) * .14 * w; f.s.material.rotation = Math.sin(ph * .5) * .2 * w;
@@ -1376,7 +1390,7 @@ function updateDougProps(dt) {
   else DP.wild = approach(DP.wild, C.hide ? 0 : .4, dt * 2);
   updateCrowd(dt);
 }
-function clearDougProps() { clearHoop(); clearCrowd(); DP.celeb = 0; DP.wild = 0; const b = typeof document !== 'undefined' && document.getElementById('crowdBanner'); if (b) b.classList.remove('show'); }
+function clearDougProps() { clearCbProps(); clearHoop(); clearCrowd(); DP.celeb = 0; DP.wild = 0; const b = typeof document !== 'undefined' && document.getElementById('crowdBanner'); if (b) b.classList.remove('show'); }
 
 ULTS.doug = { name: 'THREE-POINTER', sub: 'GRAB IT · BALL IT · SINK IT', dur: 12, safe: true,
   /* reach → lunge (a grab: needs to connect; beats shields) → hold (turn them into a ball + hoop spawns) → dribble → jump → fly → swish (crowd erupts) → release */
@@ -1458,7 +1472,158 @@ ULTS.doug = { name: 'THREE-POINTER', sub: 'GRAB IT · BALL IT · SINK IT', dur: 
     if (s.ph === 'fly' && k < s.t0 + .3) return { pe: .7, big: 1.4, fy: 3.2 };
     return null;
   } };
-function ultFor(f) { if (f.teacher.id === 'doug_day') return ULTS.doug; const i = TE.findIndex(x => x.id === f.teacher.id); return ULTS[(i < 0 ? 0 : i) % 8]; }
+function ultFor(f) { if (f.teacher.id === 'doug_day') return ULTS.doug; if (f.teacher.id === 'colin_baker') return ULTS.colin; const i = TE.findIndex(x => x.id === f.teacher.id); return ULTS[(i < 0 ? 0 : i) % 8]; }
+
+
+/* =====================================================================
+   COLIN BAKER · "FOTHERINGHAY" : the execution of Mary, Queen of Scots (8 Feb 1587), bloodless.
+   GRAB (needs to connect, beats shields) -> they are dragged to a black-draped hall with a block, a crowd of
+   SHOCKED STUDENTS rises behind -> they kneel at the block -> a flurry of quick axe chops -> one final chop, the head is lifted -> released.
+   BALANCE: the chops are tiny chip hits (1.5 dmg each, no knockback), the finisher is one heavy hit (16 dmg, base 8, growth .2,
+   42deg) = about 25 total, in line with the other ultimates. Like Doug's it only KILLS at high damage, never a low-% one-shot.
+   ===================================================================== */
+let SHOCK_TEX = null;
+function shockTextures() {
+  if (SHOCK_TEX) return SHOCK_TEX;
+  const SHIRT = ['#8c1d2c', '#e8731e', '#2a46a8', '#1f8a58', '#7a32a0', '#d6ae22', '#2a98b8', '#c7343f'], SKIN = ['#f1c8a0', '#d9a074', '#a87048', '#7a4a2a', '#f6d9bd'], HAIR = ['#2a1a10', '#5a3a1a', '#111', '#c9a24a', '#8a2a1a'];
+  const fig = (shirt, skin, hair, v) => canvasTex(96, 128, (c) => {
+    c.lineCap = c.lineJoin = 'round';
+    c.fillStyle = shirt; c.fillRect(20, 76, 56, 52); c.beginPath(); c.arc(48, 80, 28, Math.PI, TAU); c.fill();
+    c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(30, 80, 6, 48); c.fillRect(60, 80, 6, 48);   // backpack straps: students
+    c.fillStyle = skin; c.beginPath(); c.arc(48, 54, 21, 0, TAU); c.fill(); c.fillStyle = hair; c.beginPath(); c.arc(48, 50, 22, Math.PI * 1.02, Math.PI * 1.98); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(40, 54, 6.5, 0, TAU); c.arc(56, 54, 6.5, 0, TAU); c.fill();   // wide eyes
+    c.fillStyle = '#111'; c.beginPath(); c.arc(40, 54, 2.1, 0, TAU); c.arc(56, 54, 2.1, 0, TAU); c.fill();
+    c.strokeStyle = '#111'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(32, 42); c.lineTo(44, 44); c.moveTo(64, 42); c.lineTo(52, 44); c.stroke();   // raised brows
+    c.fillStyle = '#4a1010'; c.beginPath(); c.ellipse(48, 69, 5, 7.5, 0, 0, TAU); c.fill();   // open mouth
+    c.strokeStyle = skin; c.lineWidth = 10; c.beginPath();
+    if (v === 0) { c.moveTo(24, 90); c.lineTo(10, 70); c.lineTo(28, 62); c.moveTo(72, 90); c.lineTo(86, 70); c.lineTo(68, 62); }   // hands on cheeks
+    else { c.moveTo(24, 90); c.lineTo(8, 56); c.lineTo(28, 34); c.moveTo(72, 90); c.lineTo(88, 56); c.lineTo(68, 34); }   // hands on head
+    c.stroke(); c.fillStyle = skin; for (const [x, y] of v === 0 ? [[28, 62], [68, 62]] : [[28, 34], [68, 34]]) { c.beginPath(); c.arc(x, y, 8, 0, TAU); c.fill(); }
+  });
+  SHOCK_TEX = []; for (let i = 0; i < 16; i++) { const t = fig(SHIRT[i % 8], SKIN[(i * 3 + 1) % 5], HAIR[(i * 2) % 5], i % 2); SHOCK_TEX.push([t, t]); }
+  return SHOCK_TEX;
+}
+function startShockCrowd() { clearCrowd(); DP.crowd = buildCrowd(true); DP.crowd.hide = false; DP.wild = 0; DP.celeb = 0; DP.gasp = 0; }
+
+const CBK = { reach: .3, lunge: .6, bx: 0, fx: -2.0, ox: -.1, chops: 6 };
+let CP = null;
+function clearCbProps() {
+  if (!CP) return; matchScene.remove(CP.g);
+  CP.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
+  CP = null;
+}
+function buildCbProps(o) {
+  clearCbProps();
+  const g = new T.Group(), bx = CBK.bx;
+  const spr = (map, w, h, cx = .5, cy = 0, ro = 11) => { const s = new T.Sprite(new T.SpriteMaterial({ map, transparent: true, depthTest: false, fog: false })); s.scale.set(w, h, 1); s.center.set(cx, cy); s.renderOrder = ro; s.position.z = 1.1; g.add(s); return s; };
+  const drape = new T.Mesh(new T.PlaneGeometry(9, 5.4), new T.MeshBasicMaterial({ fog: false, map: canvasTex(256, 160, (c, w, h) => {
+    c.fillStyle = '#0b0b10'; c.fillRect(0, 0, w, h); for (let i = 0; i < 16; i++) { c.fillStyle = i % 2 ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.45)'; c.fillRect(i * 16, 0, 16, h); }
+    c.fillStyle = '#b8902c'; c.fillRect(0, 0, w, 7); c.fillRect(0, h - 7, w, 7);
+  }) }));
+  drape.position.set(bx, 2.7, -2.2); g.add(drape);   // black hangings of the great hall
+  const block = spr(canvasTex(160, 96, (c, w, h) => { c.fillStyle = '#5b3a1e'; c.fillRect(10, 22, 140, 74); c.fillStyle = '#7a5230'; c.fillRect(10, 22, 140, 10); c.fillStyle = '#2a1608'; c.beginPath(); c.ellipse(80, 22, 44, 12, 0, 0, Math.PI); c.fill(); c.strokeStyle = '#1a0d04'; c.lineWidth = 4; c.strokeRect(10, 22, 140, 74); }), 1.6, .95); block.position.set(bx + .95, 0, .5); block.renderOrder = 9;
+  const axe = spr(canvasTex(256, 96, (c) => {   // a proper bearded axe: wooden haft, steel wedge head with a curved cutting edge
+    c.lineCap = 'round'; c.strokeStyle = '#7a4e28'; c.lineWidth = 11; c.beginPath(); c.moveTo(22, 48); c.lineTo(226, 48); c.stroke();
+    c.strokeStyle = '#3d2410'; c.lineWidth = 3; c.beginPath(); c.moveTo(22, 43); c.lineTo(226, 43); c.stroke();
+    c.fillStyle = '#4a505c'; c.strokeStyle = '#14171c'; c.lineWidth = 4; c.fillRect(172, 36, 22, 24); c.strokeRect(172, 36, 22, 24);   // back of the head (poll)
+    c.fillStyle = '#d3dae5'; c.beginPath(); c.moveTo(192, 38); c.lineTo(214, 22); c.lineTo(236, 6); c.quadraticCurveTo(256, 48, 236, 90); c.lineTo(214, 74); c.lineTo(192, 58); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(236, 12); c.quadraticCurveTo(250, 48, 236, 84); c.stroke();   // bright cutting edge
+  }), 2.4, .9, .09, .5, 14); axe.visible = false;
+  const head = new T.Sprite(new T.SpriteMaterial({ transparent: true, depthTest: false, fog: false })); head.renderOrder = 14; head.scale.setScalar(1.5); head.position.z = 1.2; head.visible = false; g.add(head);
+  { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d'), tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace;
+    c.fillStyle = '#e8d8c0'; c.beginPath(); c.arc(64, 64, 58, 0, TAU); c.fill(); head.material.map = tx;
+    const im = new Image(); im.onload = () => { const s = Math.min(im.width, im.height); c.save(); c.beginPath(); c.arc(64, 64, 58, 0, TAU); c.clip(); c.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 6, 6, 116, 116); c.restore(); c.strokeStyle = '#fff'; c.lineWidth = 6; c.beginPath(); c.arc(64, 64, 58, 0, TAU); c.stroke(); tx.needsUpdate = true; };
+    im.src = o.teacher.icon; }
+  matchScene.add(g);
+  CP = { g, drape, block, axe, head, t: 0 };
+}
+function cbChip(f, o, dmg) { const v = dmg * (.9 + f.st.power * .07) * (f.rage > 0 ? 1.5 : 1); o.damage += v; if (M.dmg) M.dmg[f.i] += v; o.flash = .9; o.pctBump = true; }
+function cbLayout(f, o, s) {
+  const P = CP; if (!P) return; const hv = new T.Vector3(); o.m.headG.getWorldPosition(hv); s.hx = hv.x; s.hyy = hv.y;   // neck pivot in world space (where the axe lands)
+  const th = s.theta ?? 1.2, hy = f.y + (s.hy ?? 1.7); P.axe.position.set(f.x + 1.95, hy, 1.15); P.axe.material.rotation = th;
+}
+function cbHit(f, o, final) {   // impact: white sparks + a gasp from the hall, no blood
+  const x = (f.ust.hx ?? o.x + .5) + .1, y = (f.ust.hyy ?? 1.9) + .1;
+  fx.burst(x, y, final ? 30 : 10, 0xffffff, final ? 14 : 9, .7, 'spark'); fx.spawn('ring', x, y, { life: final ? .4 : .25, size: .8, grow: final ? 24 : 12, color: 0xfff0c0 });
+  SFX.hit(final ? 1.3 : .8); hitstop = Math.max(hitstop, final ? .2 : .045); shake = Math.max(shake, final ? .95 : .3);
+  if (final) { DP.gasp = 1.6; SFX.murmur(); el.flash.classList.add('on'); setTimeout(() => el.flash.classList.remove('on'), 90); } else if (!DP.gasp) DP.gasp = .5;
+}
+ULTS.colin = { name: 'FOTHERINGHAY', sub: 'OFF WITH THEIR HEAD', dur: 9, safe: true,
+  tick(f, t, dt) {
+    const o = f.opp, s = f.ust, air = () => (f.onGround ? undefined : 0), to = ph => { s.ph = ph; s.t0 = t; };
+    if (!s.ph) s.ph = 'reach'; const k = t - (s.t0 || 0), bx = CBK.bx;
+    switch (s.ph) {
+      case 'reach':
+        f.vx = 0; if (!f.onGround) f.vy = 0;
+        if (Math.random() < .5) fx.spawn('ring', f.x + f.dir * 1.2, f.y + 1.7, { life: .22, size: 3, grow: -10, color: 0xb8902c });
+        if (t >= CBK.reach) { to('lunge'); SFX.swing(); }
+        return air();
+      case 'lunge':
+        homeIn(f, o, 26);
+        if (canGrab(o) && Math.abs(o.x - f.x) < 1.8 && o.y - f.y > -1.4 && o.y - f.y < 2.7) {   // GOT 'EM (a grab: needs to connect, beats shields)
+          f.vx = f.vy = 0; grabOpp(o); hitstop = Math.max(hitstop, .14); shake = Math.max(shake, .5); SFX.hit(1.3);
+          fx.burst(o.x, o.y + 1.6, 16, 0xb8902c, 10, .8); to('seize');
+        } else if (t - s.t0 > CBK.lunge) { to('whiff'); f.vx = 0; pop('WHIFFED'); }
+        return 0;
+      case 'seize':   // dragged to the block, the hall of shocked students rises
+        if (!s.tp) {
+          s.tp = 1; el.flash.classList.add('on'); setTimeout(() => el.flash.classList.remove('on'), 80);
+          f.x = bx + CBK.fx; f.y = 0; f.vx = f.vy = 0; f.onGround = true; f.plat = PLATS[0]; f.dir = 1;
+          o.x = bx + CBK.ox; o.y = 0; o.dir = 1; o.kneelShow = true; o.kneel = true; o.kk = 0;
+          buildCbProps(o); startShockCrowd(); SFX.murmur(); fx.dust(f.x, 0, 8, 0);
+        }
+        f.vx = 0; s.theta = 1.1; s.hy = 1.5; o.kk = ez(ramp(k, .1, .5)); if (CP) CP.axe.visible = true; if (k > .55) { to('chop'); s.n = 0; } return air();
+      case 'chop': {   // a flurry of quick chops
+        f.vx = 0; o.kk = 1; const c = k % .3, n = Math.floor(k / .3);
+        if (c < .1) { s.theta = 2.0; s.hy = 3.4; } else if (c < .2) { const q = ez(ramp(c, .1, .2)); s.theta = lerp(2.0, -1.25, q); s.hy = lerp(3.4, 3.0, q); } else { s.theta = -1.25; s.hy = 3.0;
+          if (s.n === n) { s.n = n + 1; cbHit(f, o, false); cbChip(f, o, 1.5); } }
+        if (n >= CBK.chops) { to('final'); } return air(); }
+      case 'final': {   // the last chop
+        f.vx = 0; o.kk = 1;
+        if (k < .45) { s.theta = 2.0 + .2 * Math.sin(k * 16); s.hy = 3.4; }
+        else if (k < .6) { const q = ez(ramp(k, .45, .6)); s.theta = lerp(2.0, -1.25, q); s.hy = lerp(3.4, 3.0, q); }
+        else { s.theta = -1.25; s.hy = 3.0;
+          if (!s.fh) { s.fh = 1; cbHit(f, o, true); o.kneelShow = false; CP.head.visible = true; CP.head.position.set(s.hx ?? o.x + .5, (s.hyy ?? 1.9) + .45, 1.2); s.h0 = CP.head.position.clone(); }
+          if (k > .85) to('raise'); }
+        return air(); }
+      case 'raise': {   // the head is held up, briefly (a cartoon face, nothing graphic)
+        f.vx = 0; const q = ez(ramp(k, 0, .3));
+        CP.axe.visible = false; CP.head.position.set(lerp(s.h0.x, f.x + 1.95, q), lerp(s.h0.y, f.y + 4.8, q), 1.2); CP.head.material.rotation = Math.sin(k * 8) * .1 * q;
+        s.hy = lerp(3.0, 3.5, q); s.theta = 1.5; if (k > .8) to('release'); return air(); }
+      case 'release':   // back to the stage, launched
+        f.vx = 0; s.hy = 2.2; s.theta = 1.1;
+        if (!s.rs) {
+          s.rs = 1; o.kneelShow = false; o.kneel = false; o.kk = 0; freeOpp(o); o.setState('fall'); o.x = bx + CBK.ox; o.y = .4; o.vx = o.vy = 0; o.onGround = false; o.jumps = 2; o.upBUsed = false; o.dir = -1;
+          el.flash.classList.add('on'); setTimeout(() => el.flash.classList.remove('on'), 70); clearCbProps(); if (DP.crowd) DP.crowd.hide = true;
+          if (ultHit(f, UH(16, 8, .2, 42, 12))) { hitstop = Math.max(hitstop, .14); shake = Math.max(shake, .7); }
+        }
+        if (k > .4) s.done = true; return air();
+      default: f.vx = 0; if (t - s.t0 > .5) s.done = true; return;   // 'whiff'
+    }
+  },
+  pose(f, k, d, s) {
+    const ph = s.ph || 'reach', l = k - (s.t0 || 0);
+    switch (ph) {
+      case 'reach': { const q = ez(ramp(k, 0, CBK.reach)); return { uz: d * .3 * q, ux: -.15 * q, hz: d * .2 * q, sy: .94, L: .35, R: -.35 }; }
+      case 'lunge': return { uz: -d * .55, ux: .12, hz: -d * .18, sy: 1.03, L: d * 1, R: -d * .5 };
+      case 'chop': { const c = l % .3; return c < .1 ? { uz: d * .28, ux: -.1, sy: 1.03, L: .15, R: -.2 } : { uz: -d * .5, ux: .1, hz: -d * .2, sy: .98, L: .3, R: -.25 }; }
+      case 'final': return l < .45 ? { uz: d * .32, ux: -.1, hz: d * .14, sy: 1.04, L: .15, R: -.2 } : { uz: -d * .55, ux: .1, hz: -d * .22, sy: .97, L: .3, R: -.25 };
+      case 'raise': return { uz: d * .12, ux: -.05, hz: d * .1, sy: 1.04, L: .12, R: -.12 };
+      case 'whiff': return { sy: .96, uz: d * .1, hz: -d * .1, L: .1, R: -.1 };
+      default: return { uz: d * .04, hz: d * .05, sy: 1, L: .08, R: -.08 };
+    }
+  },
+  fistPose(f, k, s) {
+    const ph = s.ph || 'reach';
+    if (ph === 'lunge') return { pe: 1, big: 2.4, fy: 1.7 };
+    if (ph === 'reach' || ph === 'whiff') return null;
+    return { pe: 1, big: 1.3, fy: s.hy ?? 1.7 };
+  },
+  onEnd(f) {
+    const o = f.opp; clearCbProps(); if (DP.crowd && DP.crowd.shock) DP.crowd.hide = true;
+    if (o) { o.kneelShow = false; o.kneel = false; o.kk = 0; if (o.state === 'grabbed') { freeOpp(o); o.setState('fall'); o.vx = o.vy = 0; o.y = Math.max(o.y, 0); } }
+  } };
+{ const _t = ULTS.colin.tick; ULTS.colin.tick = function (f, t, dt) { const r = _t.call(this, f, t, dt); if (CP && f.opp) cbLayout(f, f.opp, f.ust); return r; }; }
 
 function makeTag(idx) {
   const c = idx === 0 ? '#ff2d3f' : '#2a6bff';
@@ -1568,7 +1733,7 @@ class Fighter {
   ultUpdate(dt, grav) {
     const d = this.ud; if (!d) { this.setState(this.onGround ? 'idle' : 'fall'); return grav; }
     this.at += dt; const g = d.tick(this, this.at, dt); if (g !== undefined) grav = g;
-    if (this.at >= d.dur || this.ust.done) { this.ud = null; dropBall(this); this.setState(this.onGround ? 'idle' : 'fall'); }
+    if (this.at >= d.dur || this.ust.done) { if (d.onEnd) d.onEnd(this); this.ud = null; dropBall(this); this.setState(this.onGround ? 'idle' : 'fall'); }
     return grav;
   }
   say(txt) {
@@ -1741,6 +1906,7 @@ class Fighter {
       snap = true; const P = this.ud.pose ? this.ud.pose(this, this.at, d, this.ust) : null;
       if (P) { L = P.L ?? 0; R = P.R ?? 0; uz = P.uz ?? 0; ux = P.ux ?? 0; hz = P.hz ?? 0; hy += P.hy ?? 0; sy = P.sy ?? 1; yawX = P.yawX ?? 0; fz = P.fz ?? 0; }
     }
+    else if (st === 'grabbed' && this.kneelShow) { const q = this.kk || 0; hy -= .78 * q; L = -d * 1.35 * q; R = -d * 1.55 * q; uz = -d * (.06 + .55 * q); hz = -d * .5 * q; sy = 1 - .04 * q; snap = true; }
     else if (st === 'upb') { yawX = this.at * 22; L = .9; R = -.9; sy = 1.14; uz = 0; snap = true; hy += .05; }
     else if (st === 'win') { const b = Math.abs(Math.sin(tt * 5)); hy += b * .5; yawX = Math.sin(tt * 2) * .6; L = Math.sin(tt * 10) * .25; R = -L; uz = Math.sin(tt * 5) * .08; hz = Math.sin(tt * 5) * .12; sy = 1 + b * .06; }
     else if (st === 'attack') {
@@ -1783,7 +1949,7 @@ class Fighter {
     }
     if (this.inv > 0 && st !== 'roll' && st !== 'dodge') m.fig.visible = Math.floor(tt * 24) % 2 === 0; else m.fig.visible = true;
     if (st === 'roll' || st === 'dodge') m.mat.opacity = 1;
-    if (st === 'grabbed') m.fig.visible = false;   // they are a basketball right now
+    if (st === 'grabbed') m.fig.visible = !!this.kneelShow;   // they are a basketball right now
   }
 }
 
@@ -1963,8 +2129,9 @@ function endRound(winner, why) {
 }
 function afterKO() {
   M.phase = 'between'; M.t = 0; timeScale = 1; clearAnn();
-  if (stocksOn()) sub('P' + (M.winner + 1) + ' TAKES THE LAST LIFE');
-  else if (M.winner >= 0) { M.wins[M.winner]++; sub('P' + (M.winner + 1) + ' WINS THE ROUND'); } else sub('DRAW — NO POINT');
+  const wn = M.winner >= 0 ? F[M.winner].teacher.name.toUpperCase() + (MODE !== 'bot' && LBL[M.winner] ? ' (' + LBL[M.winner] + ')' : '') : '';
+  if (stocksOn()) sub(wn + ' TAKES THE LAST LIFE');
+  else if (M.winner >= 0) { M.wins[M.winner]++; sub(wn + ' WINS THE ROUND'); } else sub('DRAW — NO POINT');
   updatePips();
 }
 function nextRoundOrEnd() {
@@ -2082,6 +2249,7 @@ function matchTick(rdt, gotEsc, gotQ) {
     if (M.t > .9) clearAnn();
     const n = Math.max(1, Math.ceil(sdt / (1 / 90)));
     for (let s = 0; s < n; s++) { const e = s === 0; F.forEach((f, i) => f.update(sdt / n, e ? inputs[i] : stripEdges(inputs[i]), true)); updateProjectiles(sdt / n); }
+    if (sdt > 0 && MODE === 'online' && net.role === 'host') net.rin.qa = net.rin.q | 0;   // only frames the host really simulated get echoed (hit-freeze frames don't)
     camM.updateMatrixWorld(true);
     for (const f of F) f.offT = f.alive && offscreen(f) ? f.offT + sdt : 0;
     const out = f => f.alive && (Math.abs(f.x) > BZ.x || f.y < BZ.yb || f.y > BZ.yt || f.offT > OFF_KO);
@@ -2187,7 +2355,7 @@ const NH = {
   err(m) { info(m.msg); },
   kicked() { info('Logged in from another place'); },
   match_start(m) {
-    MODE = 'online'; net.role = m.host ? 'host' : 'guest'; net.opp = m.opp; net.id = m.id; net.ev = []; net.evq = []; net.snap = null; net.rin = { cur: {}, pe: {} }; net.q = 1; net.hist = []; net.lastSend = 0; net.lastIn = null;
+    MODE = 'online'; net.role = m.host ? 'host' : 'guest'; net.opp = m.opp; net.id = m.id; net.ev = []; net.evq = []; net.snap = null; net.rin = { cur: {}, pe: {} }; net.q = 1; net.hist = []; net.hs = 0; net.hsQ = 0; net.lastSend = 0; net.lastIn = null;
     $('#toasts').innerHTML = ''; el.pause.classList.add('hidden'); ovl = paused = false; scene = 'transition'; fadeTo(enterSelect);
   },
   opp_left() { if (!net.role) return; info('Opponent left the match'); net.role = null; MODE = ''; el.pause.classList.add('hidden'); go('lobby'); },
@@ -2203,7 +2371,7 @@ const NH = {
 function takeRemote() { const c = net.rin.cur || {}, o = Object.assign({}, NOIN); KEYS.forEach(k => { o[k] = !!c[k]; o[k + 'P'] = !!net.rin.pe[k]; }); net.rin.pe = {}; return o; }
 const SF = ['x', 'y', 'vx', 'vy', 'dir', 'state', 'at', 'atkName', 'damage', 'shield', 'inv', 'tumble', 'flash', 'spCd', 'haste', 'rage', 'stunT', 'cool'];
 const r2 = v => typeof v === 'number' ? Math.round(v * 100) / 100 : v;
-function snapshot() { return { k: 's', q: net.rin.q | 0, e: net.ev, f: F.map(f => SF.map(k => r2(f[k])).concat(f.alive ? 1 : 0)), p: projectiles.map(p => [r2(p.x), r2(p.y), r2(p.rot)]), m: [M.phase, M.round, M.wins[0], M.wins[1], r2(M.timer), M.final ? 1 : 0], hs: r2(Math.max(0, hitstop)) }; }
+function snapshot() { return { k: 's', q: net.rin.qa | 0, e: net.ev, f: F.map(f => SF.map(k => r2(f[k])).concat(f.alive ? 1 : 0)), p: projectiles.map(p => [r2(p.x), r2(p.y), r2(p.rot)]), m: [M.phase, M.round, M.wins[0], M.wins[1], r2(M.timer), M.final ? 1 : 0], hs: r2(Math.max(0, hitstop)) }; }
 /* ---- guest-side prediction -------------------------------------------------------------
    The host is authoritative, but waiting a full round trip to see your OWN fighter react made
    player 2's controls feel seconds-late on a slow connection. So the guest now simulates its own
@@ -2232,6 +2400,7 @@ function predictOwn(dt) {
 function reconcileOwn(f, a, q) {
   for (const k of ['shield', 'flash', 'rage', 'haste', 'stunT', 'tumble']) f[k] = a[ISF[k]];   // host-owned numbers
   const dmg = a[ISF.damage]; if (dmg > f.damage) f.pctBump = true; f.damage = dmg;
+  if (q <= (net.hsQ | 0)) return;   // host frame lies inside a hit-freeze window the two sims saw at different moments: comparing would only tug us backwards
   const h = q && net.hist[q & 511]; if (!h || h.q !== q) return;
   if (h.state !== a[ISF.state]) { if (++f.mis > 14) { adoptAuth(f, a); f.mis = 0; for (const e of net.hist) if (e) e.q = -1; } return; }   // diverged for >~130ms: trust the host
   f.mis = 0;
@@ -2268,7 +2437,7 @@ function applySnap(dt) {
     while (projectiles.length > s.p.length) { const p = projectiles.pop(); matchScene.remove(p.m); p.m.geometry.dispose(); }
     s.p.forEach((q, i) => { projectiles[i].m.position.set(q[0], q[1], .3); projectiles[i].m.rotation.set(0, q[2], Math.sin(q[2] * .5) * .3); });
   } else for (const f of F) if (!f.pred) f.at += dt;
-  const age = Math.min((performance.now() - s.rt) / 1000, .1);
+  const age = s.hs > 0 ? 0 : Math.min((performance.now() - s.rt) / 1000, .1);
   for (const f of F) { if (f.pred) continue; f.t += dt; if (f.state === 'run') f.runPhase += dt * (9 + Math.abs(f.vx) * .7); if (f.tx !== undefined) { f.x = damp(f.x, f.tx + f.vx * age, dt, 22); f.y = damp(f.y, f.ty + f.vy * age, dt, 22); } }
 }
 function procEv() {
@@ -2290,7 +2459,7 @@ function guestTick(dt) {
   if (ch) { net.lastSend = now; rel({ k: 'in', q, c, e }); }
   else if (now - net.lastSend >= 14) { net.lastSend = now; rel({ k: 'in', q }); }   // tiny heartbeat so the host can echo which of our frames it has applied
   applySnap(dt); procEv(); if (scene !== 'match') return;
-  if (F[1].pred) { if (net.hs > 0) net.hs -= dt; else predictOwn(dt); net.hist[q & 511] = { q, x: F[1].x, y: F[1].y, state: F[1].state }; }
+  if (F[1].pred) { if (net.hs > 0) { net.hs -= dt; net.hsQ = q; predictOwn(0); } else predictOwn(dt); net.hist[q & 511] = { q, x: F[1].x, y: F[1].y, state: F[1].state }; }
   for (const f of F) f.animate(dt || 1e-4);
   fx.update(dt); shake = Math.max(0, shake - dt * 1.8); updateCam(dt); updateHUD();
 }
