@@ -1,13 +1,23 @@
 // SUPER SMASH BHS server: accounts, leaderboard, presence, invites, match relay.
-const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
 const { WebSocketServer } = require('ws');
 const DIR = process.env.DATA_DIR || __dirname, DB = path.join(DIR, 'users.json');   // on Render: point DATA_DIR at a persistent Disk
 let users = {}; try { users = JSON.parse(fs.readFileSync(DB)); } catch (e) {}
 let timer = null; const save = () => { if (timer) return; timer = setTimeout(() => { timer = null; fs.writeFile(DB, JSON.stringify(users), () => {}); }, 2000); };
-const hash = (p, s) => crypto.scryptSync(p, s, 32).toString('hex');
+const hashA = (p, s) => new Promise((res, rej) => crypto.scrypt(p, s, 32, (e, k) => e ? rej(e) : res(k.toString('hex'))));   // same output as the old scryptSync hash, so existing accounts still work
+// The page is ~5 MB: read it once, hash it for ETag (returning players get a tiny 304), and pre-compress it in the background (gzip + brotli).
+const PAGE = path.join(__dirname, 'public', 'index.html'); let page = null;
+try { const raw = fs.readFileSync(PAGE); page = { raw, etag: '"' + crypto.createHash('md5').update(raw).digest('hex') + '"', gz: null, br: null };
+  zlib.gzip(raw, { level: 9 }, (e, b) => { if (!e) page.gz = b; });
+  zlib.brotliCompress(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 6, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: raw.length } }, (e, b) => { if (!e) page.br = b; }); } catch (e) {}
 const srv = http.createServer((q, r) => {
   if (q.url === '/health') return r.end('ok');
-  r.setHeader('content-type', 'text/html'); fs.createReadStream(path.join(__dirname, 'public', 'index.html')).on('error', () => r.end('Put SuperSmashBHS.html in server/public/index.html')).pipe(r);
+  if (!page) { r.statusCode = 404; return r.end('Put SuperSmashBHS.html in server/public/index.html'); }
+  const h = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', etag: page.etag, vary: 'accept-encoding' };
+  if (q.headers['if-none-match'] === page.etag) { r.writeHead(304, h); return r.end(); }
+  const ae = String(q.headers['accept-encoding'] || ''); let body = page.raw;
+  if (page.br && /\bbr\b/.test(ae)) { body = page.br; h['content-encoding'] = 'br'; } else if (page.gz && /\bgzip\b/.test(ae)) { body = page.gz; h['content-encoding'] = 'gzip'; }
+  h['content-length'] = body.length; r.writeHead(200, h); r.end(q.method === 'HEAD' ? undefined : body);
 });
 srv.on('connection', sk => sk.setNoDelay(true));   // no Nagle: small input/snapshot packets go out immediately
 const wss = new WebSocketServer({ server: srv, perMessageDeflate: false, maxPayload: 65536 });
@@ -25,9 +35,10 @@ function endFor(k) {   // leave current match; opponent wins by forfeit if the f
   to(o, { t: 'opp_left' }); bcast(plist()); bcast(board());
 }
 wss.on('connection', ws => {
-  let me = null;
-  ws.on('error', () => {});
+  let me = null; ws.alive = true;
+  ws.on('error', () => {}); ws.on('pong', () => { ws.alive = true; });
   ws.on('message', raw => {
+    ws.alive = true;
     // FAST PATH: in-match relay ({"t":"rel",...} ~120 msgs/s) is forwarded as-is: no JSON.parse / re-stringify, which keeps small Render instances from stalling
     if (me && raw.length > 10 && raw.length < 8192 && raw.toString('latin1', 0, 10) === '{"t":"rel"') {
       const c0 = on.get(me); if (!c0 || c0.ws !== ws) return; const mt0 = matches.get(c0.match);
@@ -35,14 +46,19 @@ wss.on('connection', ws => {
       return;
     }
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
-    if (m.t === 'signup' || m.t === 'login') {
-      const n = String(m.name || '').trim(), p = String(m.pass || ''), k = n.toLowerCase();
-      if (!/^[A-Za-z0-9_]{3,16}$/.test(n) || p.length < 4) return tx(ws, { t: 'auth', ok: 0, err: 'Name: 3-16 letters/numbers/_  ·  Password: 4+ characters' });
-      if (m.t === 'signup') { if (users[k]) return tx(ws, { t: 'auth', ok: 0, err: 'That name is taken' }); const salt = crypto.randomBytes(8).toString('hex'); users[k] = { n, salt, h: hash(p, salt), w: 0, l: 0, k: 0, a: 0, b: 0 }; save(); }
-      else { const u = users[k]; if (!u || u.h !== hash(p, u.salt)) return tx(ws, { t: 'auth', ok: 0, err: 'Wrong username or password' }); }
-      const old = on.get(k); if (old) { tx(old.ws, { t: 'kicked' }); endFor(k); on.delete(k); old.ws.close(); }
-      me = k; on.set(k, { ws, status: 'menu', match: null });
-      tx(ws, { t: 'auth', ok: 1, n: users[k].n }); tx(ws, board()); bcast(plist()); return;
+    if (m.t === 'signup' || m.t === 'login') {   // password hashing is async so a login never freezes everyone else's match
+      if (ws.authing) return; ws.authing = true;
+      (async () => {
+        const n = String(m.name || '').trim(), p = String(m.pass || ''), k = n.toLowerCase();
+        if (!/^[A-Za-z0-9_]{3,16}$/.test(n) || p.length < 4) return tx(ws, { t: 'auth', ok: 0, err: 'Name: 3-16 letters/numbers/_  ·  Password: 4+ characters' });
+        if (m.t === 'signup') { if (users[k]) return tx(ws, { t: 'auth', ok: 0, err: 'That name is taken' }); const salt = crypto.randomBytes(8).toString('hex'), h = await hashA(p, salt); if (users[k]) return tx(ws, { t: 'auth', ok: 0, err: 'That name is taken' }); users[k] = { n, salt, h, w: 0, l: 0, k: 0, a: 0, b: 0 }; save(); }
+        else { const u = users[k]; if (!u || u.h !== await hashA(p, u.salt)) return tx(ws, { t: 'auth', ok: 0, err: 'Wrong username or password' }); }
+        if (ws.readyState !== 1) return;
+        const old = on.get(k); if (old) { tx(old.ws, { t: 'kicked' }); endFor(k); on.delete(k); old.ws.close(); }
+        me = k; on.set(k, { ws, status: 'menu', match: null });
+        tx(ws, { t: 'auth', ok: 1, n: users[k].n }); tx(ws, board()); bcast(plist());
+      })().catch(() => {}).finally(() => { ws.authing = false; });
+      return;
     }
     if (!me) return; const c = on.get(me); if (!c || c.ws !== ws) return;
     if (m.t === 'status') { if (m.s === 'menu' || m.s === 'bot') { c.status = m.s; bcast(plist()); } }
@@ -70,4 +86,6 @@ wss.on('connection', ws => {
   });
   ws.on('close', () => { if (!me || !on.get(me) || on.get(me).ws !== ws) return; endFor(me); on.delete(me); for (const [id, iv] of invs) if (id.startsWith(me + '>')) { clearTimeout(iv.tm); invs.delete(id); to(id.split('>')[1], { t: 'invite_gone', from: nm(me) }); } bcast(plist()); });
 });
+// drop dead sockets (closed laptops, dropped wifi) so ghost players don't stay in the lobby, and keep idle connections warm through Render's proxy
+setInterval(() => wss.clients.forEach(w => { if (!w.alive) return w.terminate(); w.alive = false; try { w.ping(); } catch (e) {} }), 30000);
 srv.listen(process.env.PORT || 3000, () => console.log('listening'));
