@@ -389,7 +389,10 @@ body{letter-spacing:.015em}
 
   <section id="settings" class="screen menu hidden"><h2 class="mh">SETTINGS</h2>
     <div class="set-box">
-      <h3>ADMIN</h3>
+      <h3>CUSTOM TAUNT</h3>
+       <div class="beta-d">Press <b>0</b> in a fight to say this. Type anything you want, no filter. Works in online matches too.</div>
+       <input id="taunt0" type="text" maxlength="60" placeholder="TYPE YOUR TAUNT" autocomplete="off" spellcheck="false">
+       <h3>ADMIN</h3>
       <div id="admLocked" style="display:flex;flex-direction:column;gap:1.2vh"><input id="admPass" type="password" maxlength="40" placeholder="ADMIN PASSWORD" autocomplete="off"><button class="btn" id="bAdm">UNLOCK</button><div id="admMsg"></div></div>
       <div id="admOpen" class="hidden" style="display:flex;flex-direction:column;gap:1.2vh">
         <div class="beta-h">BETA FEATURES <small>(vs-bot matches only)</small></div>
@@ -445,13 +448,13 @@ body{letter-spacing:.015em}
           <p><b class="k">C</b><span>Dash dodge · 3s cooldown · A/D picks direction</span></p>
           <p><b class="k">H</b><span>Shield (+ A/D = dash, + S = spot-dodge)</span></p>
           <p class="beta-row beta-ult"><b class="k">R</b><span>ULTIMATE (BETA) when the meter is full</span></p>
-          <p class="beta-row beta-hop"><b class="k">TAP JUMP</b><span>Short hop (vs bots) · hold for a full jump</span></p>
-          <p class="beta-row beta-taunt"><b class="k">1 - 9</b><span>Taunt (vs bots)</span></p>
+          <p class="beta-row beta-hop"><b class="k">TAP JUMP</b><span>Short hop · hold for a full jump</span></p>
+          <p class="beta-row beta-taunt"><b class="k">0 - 9</b><span>Taunt · 0 = your custom taunt</span></p>
           <p><b class="k">TAB</b><span>This panel · <b>ESC</b> pause · <b>M</b> mute</span></p>
         </div>
         <div class="ctrl-cds" id="ctrlCds"></div>
       </div>
-      <div class="tl-wrap"><h4>TAUNTS · press 1-9 in a fight</h4><div class="tlist" id="tlist"></div></div>
+      <div class="tl-wrap"><h4>TAUNTS · press 1-9 in a fight · 0 = custom</h4><div class="tlist" id="tlist"></div></div>
       <div class="ctrl-foot">Vs bots the fight pauses while this is open · in multiplayer the match keeps going · <b>TAB</b> or <b>ESC</b> to close</div>
     </div></div>
     <div id="cine" class="hidden"><div class="cn-dim"></div><div class="cn-tint"></div><div class="cn-rays"></div><div class="cn-bar t"></div><div class="cn-bar b"></div><div class="cn-ult">ULTIMATE</div>
@@ -607,7 +610,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyQ') qEdge = true;
   if (e.code === 'KeyM') setMuted(!muted);
   if (e.code === 'Tab') toggleCtrl();
-  if (/^(Digit|Numpad)[1-9]$/.test(e.code)) tauntQ.push(+e.code.slice(-1));
+  if (/^(Digit|Numpad)[0-9]$/.test(e.code)) tauntQ.push(+e.code.slice(-1));
   audioInit();
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
@@ -993,9 +996,12 @@ const BETA = { admin: false, ult: false, stocks: false };
 try { const o = JSON.parse(localStorage.getItem('ssbhs_beta') || '{}'); BETA.admin = o.admin === true; BETA.ult = o.ult === true; BETA.stocks = o.stocks === true; } catch (e) {}
 function saveBeta() { try { localStorage.setItem('ssbhs_beta', JSON.stringify(BETA)); } catch (e) {} }
 const ultOn = () => MODE === 'bot' && BETA.admin && BETA.ult;
-const tauntOn = () => MODE === 'bot';   // taunts (1-9) are a normal feature in vs-bot matches
+const tauntOn = () => MODE === 'bot' || MODE === 'online';   // taunts (1-9, 0 = custom) work in vs-bot and online matches
 const stocksOn = () => MODE === 'bot' && BETA.admin && BETA.stocks;   // 3 lives each + seamless respawn instead of best-of-3 rounds
-const hopOn = f => MODE === 'bot' && f.i === 0;   // short hop: tap jump = short hop, hold = full jump (humans only; the bot taps jump for a single frame)
+const hopOn = f => (MODE === 'bot' && f.i === 0) || MODE === 'online';   // short hop: tap jump = short hop, hold = full jump (humans only; the bot taps jump for a single frame; online both fighters are humans)
+let CUSTOM_TAUNT = ''; try { CUSTOM_TAUNT = String(localStorage.getItem('ssbhs_taunt0') || '').slice(0, 60); } catch (e) {}   // key 0: whatever the player typed in Settings, unfiltered
+let tauntNext = 0;
+const tauntText = n => n === 0 ? CUSTOM_TAUNT.trim() : TAUNTS[n - 1];
 const TAUNTS = ["I'M THE BETTER TEACHER HAHAH", 'I GET PAID MORE THAN YOU', 'THIS IS WHY STUDENTS LIKE ME MORE', 'I BRUTALLY MOG YOU', "THAT'S GOING ON YOUR PERMANENT RECORD", 'SEE ME AFTER CLASS', "I'M GRADING THIS FIGHT: F", 'DETENTION FOR YOU!', 'TENURE BEATS EVERYTHING'];
 
 function bubbleTex(txt, idx) {
@@ -1739,7 +1745,7 @@ class Fighter {
   say(txt) {
     if (!this.bub) { this.bub = new T.Sprite(new T.SpriteMaterial({ transparent: true, depthTest: false })); this.bub.renderOrder = 12; this.bub.position.set(0, 5.7, 0); this.root.add(this.bub); }
     const old = this.bub.material.map; this.bub.material.map = bubbleTex(txt, this.i); this.bub.material.needsUpdate = true; if (old) old.dispose();
-    this.bub.visible = true; this.bubT = 2.6; this.bubA = 0; this.bub.scale.set(.01, .01, 1); SFX.taunt();
+    this.bub.visible = true; this.bubT = 2.6; this.bubA = 0; this.bub.scale.set(.01, .01, 1); fxd++; try { SFX.taunt(); } finally { fxd--; }
   }
   bubUpdate(dt) {
     if (!this.bub || !this.bub.visible) return;
@@ -2097,7 +2103,7 @@ function updateHUD() {
     if (f.pctBump) { const p = $('.pct', c); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); f.pctBump = false; }
   }
   F.forEach((f, i) => { const c = $('#card' + (i + 1)); $('.spbar:not(.dgbar) i', c).style.width = (100 * (1 - f.spCd / f.spec.cd)) + '%'; $('.dgbar i', c).style.width = (100 * (1 - clamp(f.cool || 0, 0, DASH_CD) / DASH_CD)) + '%'; });
-  const uo = ultOn(); el.hud.classList.toggle('ultOn', uo); el.hud.classList.toggle('tauntOn', tauntOn()); el.hud.classList.toggle('hopOn', MODE === 'bot');
+  const uo = ultOn(); el.hud.classList.toggle('ultOn', uo); el.hud.classList.toggle('tauntOn', tauntOn()); el.hud.classList.toggle('hopOn', MODE === 'bot' || MODE === 'online');
   if (uo) F.forEach((f, i) => { const b = $('.ultbar', $('#card' + (i + 1))); if (!b) return; $('i', b).style.width = f.ult + '%'; const rd = f.ult >= 100; b.classList.toggle('rdy', rd); $('span', b).textContent = rd ? (i === myIdx() ? 'READY · PRESS R' : 'ULT READY') : 'ULTIMATE ' + Math.floor(f.ult) + '%'; });
   updateCtrl();
   const tm = $('#hudTime'), t = Math.max(0, Math.ceil(M.timer)); tm.textContent = '∞'; tm.classList.toggle('low', t <= 10 && M.phase === 'fight');
@@ -2190,7 +2196,7 @@ function step(rdt) {
   if (MODE === 'bot' && scene === 'match' && F[1] && M.phase === 'fight') inputs[1] = botRead(F[1], F[0], rdt); else if (MODE === 'online' && net.role === 'host') inputs[1] = takeRemote();
   const edgeAny = anyKeyEdge || (padAny && !prevPadAny); prevPadAny = padAny; padAny = false;
   const gotEnter = enterEdge, gotEsc = escEdge, gotQ = qEdge; anyKeyEdge = enterEdge = escEdge = qEdge = false;
-  const tq = tauntQ.splice(0); if (tq.length && scene === 'match' && tauntOn() && F[0] && F[0].alive && !paused && !ctrlOpen && !ovl) for (const n of tq) F[0].say(TAUNTS[n - 1]);
+  const tq = tauntQ.splice(0), mf = F[myIdx()]; if (tq.length && scene === 'match' && tauntOn() && mf && mf.alive && !paused && !ctrlOpen && !ovl) for (const n of tq) { const txt = tauntText(n); if (!txt) continue; if (MODE === 'online') { if (clock < tauntNext) continue; tauntNext = clock + .8; rel({ k: 'taunt', t: txt }); } mf.say(txt); }
   stageAnim.forEach(f => f(clock));
 
   if (scene === 'title') { if (gotEnter || edgeAny || inputs[0].okP) { SFX.ok(); go('mode'); } }
@@ -2365,6 +2371,7 @@ const NH = {
     else if (d.k === 'unlock') { locked[1] = false; if (preview[1]) preview[1].state = 'idle'; refreshTiles(); }
     else if (d.k === 'go') { picks = d.picks; curs = [picks[0], picks[1]]; setPreview(0); setPreview(1); startVS(); }
     else if (d.k === 'in') { if (d.c) net.rin.cur = d.c; if (d.e) for (const k in d.e) net.rin.pe[k] = true; if (d.q > (net.rin.q | 0)) net.rin.q = d.q; }
+    else if (d.k === 'taunt') { const f = F[net.role === 'guest' ? 0 : 1]; if (scene === 'match' && net.role && f && f.alive && typeof d.t === 'string') f.say(d.t.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 60)); }
     else if (d.k === 's') { net.snap = d; d.rt = performance.now(); net.snapNew = true; net.evq.push(...d.e); }
   },
 };
@@ -2517,8 +2524,10 @@ function doAuth(t) { const n = $('#uName').value.trim(), p = $('#uPass').value, 
 $('#bLogin').onclick = () => doAuth('login'); $('#bSign').onclick = () => doAuth('signup');
 ['#uName', '#uPass'].forEach(s => $(s).addEventListener('keydown', e => { if (e.key === 'Enter') doAuth('login'); }));
 $('#bBack').onclick = () => go('mode');
-$('#tlist').innerHTML = TAUNTS.map((t, i) => `<div><b>${i + 1}</b>${t}</div>`).join('');
+function renderTList() { $('#tlist').innerHTML = TAUNTS.map((t, i) => `<div><b>${i + 1}</b>${t}</div>`).join('') + '<div><b>0</b><span id="tl0"></span></div>'; $('#tl0').textContent = CUSTOM_TAUNT.trim() || '(set your own in Settings)'; }
+renderTList();
 function refreshSettings() {
+  $('#taunt0').value = CUSTOM_TAUNT;
   $('#admLocked').classList.toggle('hidden', BETA.admin); $('#admOpen').classList.toggle('hidden', !BETA.admin);
   $('#bUlt').textContent = 'CINEMATIC ULTIMATES: ' + (BETA.ult ? 'ON' : 'OFF'); $('#bUlt').classList.toggle('on', BETA.ult);
   $('#bStocks').textContent = 'LIVES MODE (3 LIVES): ' + (BETA.stocks ? 'ON' : 'OFF'); $('#bStocks').classList.toggle('on', BETA.stocks);
@@ -2528,6 +2537,8 @@ function tryUnlock() {
   if (v === ADMIN_PW) { BETA.admin = true; saveBeta(); $('#admPass').value = ''; m.textContent = ''; SFX.ok(); focusI = 0; refreshSettings(); }
   else { m.textContent = v ? 'WRONG PASSWORD' : 'ENTER THE ADMIN PASSWORD'; SFX.back(); }
 }
+$('#taunt0').addEventListener('input', e => { CUSTOM_TAUNT = e.target.value.slice(0, 60); try { localStorage.setItem('ssbhs_taunt0', CUSTOM_TAUNT); } catch (err) {} renderTList(); });
+$('#taunt0').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); else if (e.key === 'Escape') { e.target.blur(); go('mode'); } });
 $('#bAdm').onclick = tryUnlock;
 $('#admPass').addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); else if (e.key === 'Escape') { e.target.blur(); go('mode'); } });
 $('#bUlt').onclick = () => { BETA.ult = !BETA.ult; saveBeta(); SFX.ok(); refreshSettings(); };
