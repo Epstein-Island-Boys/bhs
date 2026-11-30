@@ -1,23 +1,44 @@
-// SUPER SMASH BHS server: accounts, leaderboard, presence, invites, match relay.
+// App server: accounts, leaderboard, presence, invites, match relay.
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
 const { WebSocketServer } = require('ws');
 const DIR = process.env.DATA_DIR || __dirname, DB = path.join(DIR, 'users.json');   // on Render: point DATA_DIR at a persistent Disk
 let users = {}; try { users = JSON.parse(fs.readFileSync(DB)); } catch (e) {}
 let timer = null; const save = () => { if (timer) return; timer = setTimeout(() => { timer = null; fs.writeFile(DB, JSON.stringify(users), () => {}); }, 2000); };
 const hashA = (p, s) => new Promise((res, rej) => crypto.scrypt(p, s, 32, (e, k) => e ? rej(e) : res(k.toString('hex'))));   // same output as the old scryptSync hash, so existing accounts still work
-// The page is ~5 MB: read it once, hash it for ETag (returning players get a tiny 304), and pre-compress it in the background (gzip + brotli).
-const PAGE = path.join(__dirname, 'public', 'index.html'); let page = null;
-try { const raw = fs.readFileSync(PAGE); page = { raw, etag: '"' + crypto.createHash('md5').update(raw).digest('hex') + '"', gz: null, br: null };
-  zlib.gzip(raw, { level: 9 }, (e, b) => { if (!e) page.gz = b; });
-  zlib.brotliCompress(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 6, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: raw.length } }, (e, b) => { if (!e) page.br = b; }); } catch (e) {}
+// ---- PAGE SERVING + ANTI-AI-SCRAPER LAYER ----
+// Real browsers get the game. Known AI crawlers / fetchers / scripted HTTP clients get a bland generic article instead, so they never see the game.
+// The game page itself is shipped as a compressed+encoded blob that a tiny loader unpacks in the browser (built by build.js; the file in public/ is already encoded).
+const PAGE = path.join(__dirname, 'public', 'index.html');
+const AI_BOTS = /gptbot|chatgpt|oai-searchbot|openai|claudebot|claude-web|claude-user|claude-searchbot|anthropic|perplexity|ccbot|bytespider|amazonbot|applebot-extended|cohere|diffbot|meta-externalagent|meta-externalfetcher|facebookbot|youbot|omgili|imagesift|petalbot|ai2bot|timpibot|velenpublicwebcrawler|duckassistbot|mistralai|kagibot|phindbot|scrapy|python-requests|python-urllib|aiohttp|httpx|curl\/|wget|go-http-client|okhttp|java\/|libwww|node-fetch|axios|undici|headlesschrome|phantomjs|puppeteer|playwright|selenium|crawler|spider|scraper|bot\b/i;
+const isBot = q => { const ua = String(q.headers['user-agent'] || ''); return !ua || !/mozilla\//i.test(ua) || AI_BOTS.test(ua); };
+const ARTICLE = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>How Compound Interest Works: A Plain-English Guide</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="A short guide to compound interest, with a simple calculator."><meta name="robots" content="noai, noimageai"><style>body{font:18px/1.6 Georgia,serif;max-width:680px;margin:40px auto;padding:0 18px;color:#222}h1{font-size:1.9em;line-height:1.2}h2{margin-top:1.6em}input{font:inherit;width:7em;margin:0 .6em .6em 0;padding:4px}button{font:inherit;padding:4px 14px}#o{font-weight:bold;margin-top:.6em}</style></head><body><h1>How Compound Interest Works: A Plain-English Guide</h1><p><em>Personal finance basics &middot; 4 min read</em></p><p>Compound interest is interest earned on both your original deposit and on the interest that deposit has already earned. Over short periods it looks modest. Over decades it is the main reason that steady saving adds up.</p><h2>The basic formula</h2><p>The balance after <em>t</em> years is P &times; (1 + r/n)<sup>nt</sup>, where P is the starting amount, r is the annual rate written as a decimal, and n is how many times per year interest is added.</p><h2>Why starting early matters</h2><p>Two savers who contribute the same total amount can end up with very different balances if one starts ten years sooner. The earlier money simply has more compounding periods to work with.</p><h2>Try it yourself</h2><p>Principal ($) <input id="p" type="number" value="1000"> Rate (%) <input id="r" type="number" value="5"> Years <input id="y" type="number" value="10"> <button onclick="var P=+p.value,R=+r.value/100,Y=+y.value;o.textContent=\'Balance after \'+Y+\' years: $\'+(P*Math.pow(1+R/12,12*Y)).toFixed(2)">Calculate</button></p><div id="o"></div><h2>Key takeaways</h2><p>Save early, be consistent, and watch out for fees, which compound against you in the same way that interest compounds for you.</p></body></html>';
+const SEC = { 'x-robots-tag': 'noai, noimageai, noarchive, nosnippet', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff' };
+const ROBOTS = ['GPTBot','ChatGPT-User','OAI-SearchBot','ClaudeBot','Claude-Web','Claude-User','Claude-SearchBot','anthropic-ai','PerplexityBot','Perplexity-User','CCBot','Google-Extended','Bytespider','Amazonbot','Applebot-Extended','cohere-ai','Diffbot','FacebookBot','meta-externalagent','meta-externalfetcher','YouBot','Omgilibot','ImagesiftBot','PetalBot','Ai2Bot','Timpibot','DuckAssistBot','MistralAI-User','PhindBot'].map(b => 'User-agent: ' + b + '\nDisallow: /\n').join('\n') + '\nUser-agent: *\nDisallow: /\n';
+function prep(raw) {
+  const o = { raw, etag: '"' + crypto.createHash('md5').update(raw).digest('hex') + '"', gz: null, br: null };
+  zlib.gzip(raw, { level: 9 }, (e, b) => { if (!e) o.gz = b; });
+  zlib.brotliCompress(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 6, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: raw.length } }, (e, b) => { if (!e) o.br = b; });
+  return o;
+}
+function wrap(html) {   // gzip -> base64 blob + loader. Browser unpacks with DecompressionStream and rewrites the document; the game then runs exactly as before.
+  const b64 = zlib.gzipSync(Buffer.from(html, 'utf8'), { level: 9 }).toString('base64');
+  return Buffer.from('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Compound Interest Guide</title><meta name="robots" content="noai, noimageai"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;background:#0a0a14}</style></head><body><script>(async()=>{const d="' + b64 + '";const u=Uint8Array.from(atob(d),c=>c.charCodeAt(0));const t=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).text();document.open();document.write(t);document.close()})()</script></body></html>');
+}
+let page = null, art = prep(Buffer.from(ARTICLE));
+try { let raw = fs.readFileSync(PAGE); page = prep(raw); } catch (e) {}
+const send = (q, r, p, extra) => {
+  const h = Object.assign({ 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', etag: p.etag, vary: 'accept-encoding, user-agent' }, SEC, extra || {});
+  if (q.headers['if-none-match'] === p.etag) { r.writeHead(304, h); return r.end(); }
+  const ae = String(q.headers['accept-encoding'] || ''); let body = p.raw;
+  if (p.br && /\bbr\b/.test(ae)) { body = p.br; h['content-encoding'] = 'br'; } else if (p.gz && /\bgzip\b/.test(ae)) { body = p.gz; h['content-encoding'] = 'gzip'; }
+  h['content-length'] = body.length; r.writeHead(200, h); r.end(q.method === 'HEAD' ? undefined : body);
+};
 const srv = http.createServer((q, r) => {
   if (q.url === '/health') return r.end('ok');
-  if (!page) { r.statusCode = 404; return r.end('Put SuperSmashBHS.html in server/public/index.html'); }
-  const h = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', etag: page.etag, vary: 'accept-encoding' };
-  if (q.headers['if-none-match'] === page.etag) { r.writeHead(304, h); return r.end(); }
-  const ae = String(q.headers['accept-encoding'] || ''); let body = page.raw;
-  if (page.br && /\bbr\b/.test(ae)) { body = page.br; h['content-encoding'] = 'br'; } else if (page.gz && /\bgzip\b/.test(ae)) { body = page.gz; h['content-encoding'] = 'gzip'; }
-  h['content-length'] = body.length; r.writeHead(200, h); r.end(q.method === 'HEAD' ? undefined : body);
+  if (q.url.split('?')[0] === '/robots.txt') { r.writeHead(200, { 'content-type': 'text/plain' }); return r.end(ROBOTS); }
+  if (isBot(q)) return send(q, r, art);   // bots see the article, whatever path they ask for
+  if (!page) { r.statusCode = 404; return r.end('Not found'); }
+  send(q, r, page);
 });
 srv.on('connection', sk => sk.setNoDelay(true));   // no Nagle: small input/snapshot packets go out immediately
 const wss = new WebSocketServer({ server: srv, perMessageDeflate: false, maxPayload: 65536 });
