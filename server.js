@@ -1,9 +1,9 @@
 // SUPER SMASH BHS server: serves the game page, runs the LAN lobby (grouped by Wi-Fi) and relays matches.
-// Run it on one computer (npm start), then everyone on the same Wi-Fi opens one of the addresses it prints.
+// Run it on one computer (node server.js, or npm start; no npm install needed), then everyone on the same Wi-Fi opens one of the addresses it prints.
 // If you host it online instead (e.g. Render), players are still grouped by their network, so only people
 // on the same Wi-Fi / router see each other in the LAN lobby.
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib'), os = require('os');
-const { WebSocketServer } = require('ws');
+const { WebSocketServer } = require('./ws-lite');   // built-in WebSocket server: no npm install needed
 // The page is ~5 MB: read it once, hash it for ETag (returning players get a tiny 304), and pre-compress it in the background (gzip + brotli).
 const PAGE = path.join(__dirname, 'public', 'index.html'); let page = null;
 try { const raw = fs.readFileSync(PAGE); page = { raw, etag: '"' + crypto.createHash('md5').update(raw).digest('hex') + '"', gz: null, br: null };
@@ -11,6 +11,11 @@ try { const raw = fs.readFileSync(PAGE); page = { raw, etag: '"' + crypto.create
   zlib.brotliCompress(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 6, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: raw.length } }, (e, b) => { if (!e) page.br = b; }); } catch (e) {}
 const srv = http.createServer((q, r) => {
   if (q.url === '/health') return r.end('ok');
+  if (q.url === '/ice') {   // optional TURN relay for room codes: set TURN_URLS (comma separated), TURN_USER, TURN_PASS on the host
+    const urls = String(process.env.TURN_URLS || '').split(',').map(x => x.trim()).filter(Boolean);
+    r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+    return r.end(JSON.stringify(urls.length ? [{ urls, username: process.env.TURN_USER || '', credential: process.env.TURN_PASS || '' }] : []));
+  }
   if (!page) { r.statusCode = 404; return r.end('Put SuperSmashBHS.html in server/public/index.html'); }
   const h = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', etag: page.etag, vary: 'accept-encoding' };
   if (q.headers['if-none-match'] === page.etag) { r.writeHead(304, h); return r.end(); }
@@ -34,6 +39,11 @@ function netOf(req) {
 }
 const cleanName = n => String(n == null ? '' : n).replace(/[^A-Za-z0-9_ \-]/g, '').replace(/ {2,}/g, ' ').trim().slice(0, 16);   // custom names: letters, numbers, _ - and spaces
 
+/* ---- players online: every open game page keeps one tiny 'pres' socket; the count is pushed to all of them when it changes ---- */
+let presTm = null, presLast = -1;
+const presCount = () => { let n = 0; wss.clients.forEach(w => { if (w.pres && w.readyState === 1) n++; }); return n; };
+function presPush() { presTm = null; const n = presCount(); if (n === presLast) return; presLast = n; const msg = JSON.stringify({ t: 'online', n }); wss.clients.forEach(w => { if (w.pres && w.readyState === 1) w.send(msg); }); }
+const presChanged = () => { if (!presTm) presTm = setTimeout(presPush, 400); };   // batch bursts of joins / leaves into one broadcast
 const on = new Map(), matches = new Map(), invs = new Map(); let mid = 1;   // on: key -> {ws, n, g, status, match}; key = group|name
 const key = (g, n) => g + '|' + String(n || '').trim().toLowerCase();
 const tx = (w, o) => { if (w && w.readyState === 1) w.send(JSON.stringify(o)); };
@@ -57,6 +67,7 @@ wss.on('connection', (ws, req) => {
     }
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     if (!m || typeof m.t !== 'string') return;
+    if (m.t === 'pres') { if (!ws.pres) { ws.pres = true; tx(ws, { t: 'online', n: presCount() }); presChanged(); } return; }   // a game page announcing itself
     if (m.t === 'lan') {   // join the LAN lobby with any custom name (no account)
       if (me) return;
       const base = cleanName(m.name);
@@ -86,6 +97,7 @@ wss.on('connection', (ws, req) => {
     // 'started' / 'result' / 'ping': nothing to record, LAN matches don't touch any leaderboard
   });
   ws.on('close', () => {
+    if (ws.pres) { ws.pres = false; presChanged(); }
     if (!me || !on.get(me) || on.get(me).ws !== ws) return;
     const c = on.get(me); endFor(me); on.delete(me);
     for (const [id, iv] of invs) if (id.startsWith(me + '>')) { clearTimeout(iv.tm); invs.delete(id); to(id.split('>')[1], { t: 'invite_gone', from: c.n }); }
