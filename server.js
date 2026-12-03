@@ -72,12 +72,13 @@ wss.on('connection', (ws, req) => {
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     if (!m || typeof m.t !== 'string') return;
     if (m.t === 'pres') { if (!ws.pres) { ws.pres = true; tx(ws, { t: 'online', n: presCount() }); presChanged(); } return; }   // a game page announcing itself
-    if (m.t === 'lan') {   // join the LAN lobby with any custom name (no account)
+    if (m.t === 'lan' || m.t === 'global') {   // join the Wi-Fi lobby, a private room, or the one GLOBAL lobby (its own group: it can never collide with a room code)
       if (me) return;
-      if (typeof m.room === 'string') { const rc = m.room.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); if (rc.length < 3) return tx(ws, { t: 'lan', ok: 0, err: 'Room code: 3-12 letters or numbers' }); g = 'room:' + rc; }   // room code: lobby is keyed by the code instead of the network
+      const glob = m.t === 'global'; if (glob) g = 'global';
+      else if (typeof m.room === 'string') { const rc = m.room.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); if (rc.length < 3) return tx(ws, { t: 'lan', ok: 0, err: 'Room code: 3-12 letters or numbers' }); g = 'room:' + rc; }   // room code: lobby is keyed by the code instead of the network
       const base = cleanName(m.name);
       if (!base) return tx(ws, { t: 'lan', ok: 0, err: 'Pick a name: letters, numbers and spaces (1-16)' });
-      if ([...on.values()].filter(c => c.g === g).length >= 32) return tx(ws, { t: 'lan', ok: 0, err: 'This Wi-Fi lobby is full' });
+      if ([...on.values()].filter(c => c.g === g).length >= (glob ? 150 : 32)) return tx(ws, { t: 'lan', ok: 0, err: glob ? 'The global lobby is full, try again in a minute' : 'This lobby is full' });
       let n = base, i = 2; while (on.has(key(g, n)) && i < 100) n = base.slice(0, 14) + i++;
       if (on.has(key(g, n))) return tx(ws, { t: 'lan', ok: 0, err: 'That name is taken, try another' });
       me = key(g, n); on.set(me, { ws, n, g, status: 'menu', match: null });

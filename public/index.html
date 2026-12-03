@@ -628,12 +628,12 @@ body.mob #title::before{background:var(--homeImg) 100% 100% / auto 68% no-repeat
 
   <section id="mode" class="screen menu hidden"><div class="onl hidden"><i></i><span></span></div><h2 class="mh">GAME MODE</h2><div class="mlist"><button class="btn" id="bBots">PLAY AGAINST BOTS</button><button class="btn" id="bMulti">MULTIPLAYER</button><button class="btn" id="bSet">SETTINGS</button></div><div class="mfoot"><b>↑ ↓</b> + <b>ENTER</b> or click · <b>ESC</b> back</div></section>
   <section id="diff" class="screen menu hidden"><h2 class="mh">BOT DIFFICULTY</h2><div class="mlist"><button class="btn">EASY</button><button class="btn">MEDIUM</button><button class="btn">HARD</button><button class="btn">EXTREME</button></div><div class="mfoot"><b>ESC</b> back</div></section>
-  <section id="auth" class="screen menu hidden"><h2 class="mh">MULTIPLAYER</h2><div class="mlist"><button class="btn" id="bRoomOpen" style="font-size:calc(4.2*var(--u))">PLAY WITH A ROOM CODE</button><div class="mnote">Multiplayer is still in beta, there might still be some lag, bugs, etc.</div></div><div class="mfoot"><b>ESC</b> back</div></section>
+  <section id="auth" class="screen menu hidden"></section>
   <section id="lanname" class="screen menu hidden"><h2 class="mh">LAN MULTIPLAYER</h2><div class="mlist"><input id="lName" maxlength="16" placeholder="YOUR NAME" autocomplete="off" spellcheck="false"><button class="btn" id="bLanJoin">FIND PLAYERS ON MY WI-FI</button><div id="lanMsg"></div></div><div class="mfoot">Pick any name you like · same Wi-Fi = same lobby · <b>ESC</b> back</div></section>
   <section id="lanlobby" class="screen menu hidden"><div class="lob-top"><h2 class="mh">LAN <small id="lanMe"></small></h2><button class="btn sm" id="bLanName">CHANGE NAME</button><button class="btn sm" id="bLanLeave">LEAVE</button></div><div class="lob one"><div class="panel"><h3>PLAYERS ON YOUR WI-FI</h3><div id="lanHint" class="rhint"></div><div id="lanList"></div></div></div><div class="mfoot">Invite someone to a 1v1 · LAN matches don't count toward any leaderboard · <b>ESC</b> leave</div></section>
 
-  <section id="room" class="screen menu hidden"><h2 class="mh">ROOM CODE</h2><div class="mlist"><input id="rName" maxlength="16" placeholder="YOUR NAME" autocomplete="off" spellcheck="false"><input id="rCode" maxlength="12" placeholder="ROOM CODE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="bRoomJoin">JOIN ROOM</button><button class="btn" id="bRoomPub">PUBLIC LOBBY</button><button class="btn sm" id="bRoomRand">MAKE A RANDOM CODE</button><div id="roomMsg"></div></div><div class="mfoot">Same code = same room · no account needed · <b>ESC</b> back</div></section>
-  <section id="rlobby" class="screen menu hidden"><div class="lob-top"><h2 class="mh">ROOM <small id="rlCode"></small></h2><button class="btn sm" id="bRoomLeave">LEAVE ROOM</button></div><div class="lob one"><div class="panel"><h3>PLAYERS IN ROOM</h3><div id="rlHint" class="rhint"></div><div id="rlist"></div></div></div><div class="mfoot">Invite someone to a 1v1 · room matches don't count toward the leaderboard · <b>ESC</b> leave</div></section>
+  <section id="room" class="screen menu hidden"><h2 class="mh">ROOM CODE</h2><div class="mlist"><input id="rName" maxlength="16" placeholder="YOUR NAME" autocomplete="off" spellcheck="false"><input id="rCode" maxlength="12" placeholder="ROOM CODE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="bRoomJoin">JOIN ROOM</button><button class="btn sm" id="bRoomRand">MAKE A RANDOM CODE</button><button class="btn sm" id="bRoomBack">BACK TO GLOBAL LOBBY</button><div id="roomMsg"></div></div><div class="mfoot">Same code = same room · no account needed · <b>ESC</b> back</div></section>
+  <section id="rlobby" class="screen menu hidden"><div class="lob-top"><h2 class="mh"><span id="rlTitle">GLOBAL LOBBY</span> <small id="rlCode"></small></h2><button class="btn sm" id="bGlRoom">PRIVATE ROOM</button><button class="btn sm" id="bRoomLeave">BACK</button></div><div class="lob one"><div class="panel"><h3 id="rlHead">PLAYERS ONLINE</h3><div id="glNameRow" style="display:flex;gap:calc(1.2*var(--u));margin-bottom:calc(1.4*var(--u))"><input id="glName" maxlength="16" placeholder="YOUR NAME" autocomplete="off" spellcheck="false" style="flex:1;min-width:0;font-size:calc(2.8*var(--u));padding:calc(.8*var(--u)) calc(1.4*var(--u))"><button class="btn sm" id="bGlName">SET NAME</button></div><div id="rlHint" class="rhint"></div><div id="rlist"></div></div></div><div class="mfoot" id="rlFoot"></div></section>
 
   <section id="settings" class="screen menu hidden"><h2 class="mh">SETTINGS</h2>
     <div class="set-box">
@@ -3600,10 +3600,10 @@ function step(rdt) {
   if (scene === 'title') { if (gotEnter || edgeAny || inputs[0].okP) { SFX.ok(); go('mode'); } }
   else if (scene === 'select') { selectInput(rdt, inputs); if (gotEsc) selectBack(); }
   else if (scene === 'mode' || scene === 'diff' || scene === 'settings' || scene === 'auth') { menuNav(inputs[0], gotEnter); if (gotEsc) menuBack(); }
-  else if (scene === 'lanname') { if (gotEsc) go('auth'); }
+  else if (scene === 'lanname') { if (gotEsc) go('mode'); }
   else if (scene === 'lanlobby') { if (gotEsc) lanLeave(); }
-  else if (scene === 'room') { if (gotEsc) { rmLeaveQuiet(); go('auth'); } }
-  else if (scene === 'rlobby') { if (gotEsc) rmExit(); }
+  else if (scene === 'room') { if (gotEsc) glBack(); }
+  else if (scene === 'rlobby') { if (gotEsc) lbExit(); }
   else if (scene === 'vs') { vsT += rdt; if (vsT > 2.3) { scene = 'transition'; fadeTo(beginMatch); } }
   else if (scene === 'match') matchTick(rdt, gotEsc, gotQ);
   else if (scene === 'result') {
@@ -3865,9 +3865,9 @@ function botExtreme(f, o, dt) {
             leave '' if the server itself hosts this page)
    ===================================================================== */
 const SERVER_URL = 'wss://smashbhs-1013441680060.us-east4.run.app';
-const send = o => { if (net.p2p && !net.p2p.srv && P2P_T[o.t]) return p2pSend(net.p2p, o); if (net.ws && net.ws.readyState === 1) net.ws.send(JSON.stringify(o)); };
+const send = o => { if (net.ws && net.ws.readyState === 1) net.ws.send(JSON.stringify(o)); };
 const SNAP_DT = 1 / 40;   // host -> guest state updates per second (was ~64: more packets, more queueing, never looked smoother)
-const netBacklog = () => { try { const c = net.p2p && !net.p2p.srv ? net.p2p.mc && net.p2p.mc.dataChannel : net.ws; return c ? c.bufferedAmount | 0 : 0; } catch (e) { return 0; } };   // bytes still waiting to leave this device
+const netBacklog = () => { try { const c = net.ws; return c ? c.bufferedAmount | 0 : 0; } catch (e) { return 0; } };   // bytes still waiting to leave this device
 const rel = d => send({ t: 'rel', d });
 const setStatus = s => send({ t: 'status', s });
 function serverUrl() { const q = new URLSearchParams(location.search).get('server'); if (q) return q; if (SERVER_URL) return SERVER_URL; return location.protocol.startsWith('http') ? (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host : 'ws://localhost:3000'; }
@@ -3881,9 +3881,16 @@ function connect(cb) {
   clearInterval(net.hb); net.hb = setInterval(() => send({ t: 'ping' }), 25000);
 }
 function netDown(ws) {
-  if (net.ws !== ws) return; net.ws = null; net.user = null; if (net.p2p && !net.p2p.srv) return; if (net.p2p) { net.p2p.dead = true; net.p2p = null; } info('Disconnected from server');
-  if (net.role) { net.role = null; MODE = ''; el.pause.classList.add('hidden'); }
-  if (['lanlobby', 'rlobby', 'select', 'vs', 'match', 'result'].includes(scene) && MODE !== 'bot') go('auth');
+  if (net.ws !== ws) return; net.ws = null; net.user = null;
+  const R = net.lb, wasOnline = MODE === 'online';
+  if (net.role) { net.role = null; MODE = ''; el.pause.classList.add('hidden'); ovl = false; }
+  if (R && !R.dead) {   // we were in a lobby: stay on its screen and reconnect by ourselves
+    R.ready = false; R.mem = [];
+    if (wasOnline && ['select', 'vs', 'match', 'result'].includes(scene)) go('rlobby'); else if (scene === 'rlobby') renderRoom();
+    lbReconnect(R); return;
+  }
+  info('Disconnected from server');
+  if (['lanlobby', 'rlobby', 'select', 'vs', 'match', 'result'].includes(scene) && MODE !== 'bot') go('mode');
 }
 function info(txt) { const d = document.createElement('div'); d.className = 'toast info'; d.textContent = txt; $('#toasts').appendChild(d); setTimeout(() => d.remove(), 3500); }
 function addInvite(from) {
@@ -3895,18 +3902,18 @@ function addInvite(from) {
   $('#toasts').appendChild(d); SFX.ok(); setTimeout(() => d.remove(), 30000);
 }
 const NH = {
-  lan(m) {   // the server's answer to our LAN join
-    const R = net.p2p;
-    if (R && R.srv) {   // room-code join: same server lobby, keyed by the code
+  lan(m) {   // the server's answer to a lobby join (global lobby, private room or Wi-Fi lobby)
+    const R = net.lb;
+    if (R) {
       if (!m.ok) { if (R.onErr) R.onErr(new Error(m.err || 'Could not join')); return; }
-      R.name = R.want = m.n; net.user = m.n; R.ready = true; if (R.onReady) { R.onReady(); R.onReady = null; } if (scene === 'rlobby') renderRoom(); return;
+      R.name = R.want = m.n; net.user = m.n; R.ready = true; if (R.onReady) R.onReady(); if (scene === 'rlobby') renderRoom(); return;
     }
     if (!m.ok) { $('#lanMsg').textContent = m.err || 'Could not join'; return; }
     const want = lanClean($('#lName').value).trim(); net.user = m.n; $('#lanMsg').textContent = '';
     if (want && want.toLowerCase() !== String(m.n).toLowerCase()) info('That name is taken on your Wi-Fi, you are ' + m.n);
     go('lanlobby');
   },
-  players(m) { net.players = Array.isArray(m.l) ? m.l : []; if (net.p2p && net.p2p.srv) { net.p2p.mem = net.players.slice(0, 32).map(p => ({ n: rmClean(p && p.n), s: p && (p.s === 'bot' || p.s === 'match') ? p.s : 'menu' })).filter(p => p.n); if (scene === 'rlobby') renderRoom(); } else if (scene === 'lanlobby') renderLan(); },
+  players(m) { net.players = Array.isArray(m.l) ? m.l : []; if (net.lb) { net.lb.mem = net.players.slice(0, 200).map(p => ({ n: rmClean(p && p.n), s: p && (p.s === 'bot' || p.s === 'match') ? p.s : 'menu' })).filter(p => p.n); if (scene === 'rlobby') renderRoom(); } else if (scene === 'lanlobby') renderLan(); },
   invited(m) { addInvite(m.from); },
   invite_gone(m) { $$('.toast[data-from="' + m.from + '"]').forEach(x => x.remove()); },
   declined(m) { info(m.n + ' declined your invite'); },
@@ -3919,7 +3926,7 @@ const NH = {
     if (!net.role) return; net.gone = true;
     if (scene === 'result') { info('Opponent left the match'); net.role = null; return; }   // the match was already decided: stay on the result screen
     if (scene === 'match') { forfeitWin(); return; }   // they quit mid-fight: the player who stayed wins
-    info('Opponent left, you win by forfeit!'); net.role = null; MODE = ''; el.pause.classList.add('hidden'); ovl = false; go(net.p2p ? 'rlobby' : 'lanlobby');
+    info('Opponent left, you win by forfeit!'); net.role = null; MODE = ''; el.pause.classList.add('hidden'); ovl = false; go(net.lb ? 'rlobby' : 'lanlobby');
   },
   rel(m) {
     const d = m.d;
@@ -4079,7 +4086,7 @@ function forfeitWin() {   // the opponent left a live match: end it right now wi
   el.pause.classList.add('hidden'); ovl = paused = false; net.role = null;   // role off = nothing more to relay (the server already credits the forfeit)
   endMatch(me); $('#resWin').textContent = 'YOU WIN'; $('#resScore').textContent = 'OPPONENT LEFT · WIN BY FORFEIT'; info('Opponent left the match, you win!');
 }
-function leaveOnline() { send({ t: 'leave' }); net.role = null; net.ping = 0; pingEl.classList.add('hidden'); MODE = ''; el.pause.classList.add('hidden'); ovl = false; go(net.p2p ? 'rlobby' : 'lanlobby'); }
+function leaveOnline() { send({ t: 'leave' }); net.role = null; net.ping = 0; pingEl.classList.add('hidden'); MODE = ''; el.pause.classList.add('hidden'); ovl = false; go(net.lb ? 'rlobby' : 'lanlobby'); }
 function afterLock() {
   if (!(locked[0] && locked[1])) return;
   if (MODE === 'bot') setTimeout(() => { if (scene === 'select' && locked[0] && locked[1]) { scene = 'transition'; fadeTo(() => { scene = 'diff'; show('diff'); focusI = 1; }); } }, 350);
@@ -4101,9 +4108,9 @@ function renderLan() {
   $('#lanList').innerHTML = net.players.map(p => `<div class="pl"><span>${esc(p.n)}</span><i>${S[p.s] || ''}</i>${p.n === net.user ? '<em>YOU</em>' : `<button data-n="${esc(p.n)}">INVITE</button>`}</div>`).join('') || '<div class="pl">CONNECTING…</div>';
 }
 $('#lanList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; send({ t: 'invite', to: b.dataset.n }); b.textContent = 'SENT'; info('Invite sent to ' + b.dataset.n); SFX.ok(); });
-function lanDrop() { const w = net.ws; net.ws = null; net.players = []; clearInterval(net.hb); if (!net.p2p) net.user = null; if (w) { try { w.close(); } catch (e) {} } }
-function lanLeave() { lanDrop(); go('auth'); }
-function lanOpen() { rmLeaveQuiet(); lanDrop(); $('#lName').value = lanClean(rmSaved('ssbhs_lanname')).trim(); $('#lanMsg').textContent = ''; go('lanname'); }
+function lanDrop() { const w = net.ws; net.ws = null; net.players = []; clearInterval(net.hb); if (!net.lb) net.user = null; if (w) { try { w.close(); } catch (e) {} } }
+function lanLeave() { lanDrop(); go('mode'); }
+function lanOpen() { lbLeaveQuiet(); lanDrop(); $('#lName').value = lanClean(rmSaved('ssbhs_lanname')).trim(); $('#lanMsg').textContent = ''; go('lanname'); }
 let lanBusy = false;
 function lanEnter() {
   if (lanBusy) return;
@@ -4120,7 +4127,7 @@ function lanEnter() {
 { const lo = $('#bLanOpen'); if (lo) lo.onclick = lanOpen; } $('#bLanJoin').onclick = lanEnter;
 $('#bLanLeave').onclick = lanLeave; $('#bLanName').onclick = () => { lanDrop(); $('#lName').value = lanClean(rmSaved('ssbhs_lanname')).trim(); $('#lanMsg').textContent = ''; go('lanname'); };
 $('#lName').addEventListener('input', e => { e.target.value = lanClean(e.target.value); });
-$('#lName').addEventListener('keydown', e => { if (e.key === 'Enter') lanEnter(); else if (e.key === 'Escape') { e.target.blur(); go('auth'); } });
+$('#lName').addEventListener('keydown', e => { if (e.key === 'Enter') lanEnter(); else if (e.key === 'Escape') { e.target.blur(); go('mode'); } });
 function renderTList() { $('#tlist').innerHTML = TAUNTS.map((t, i) => `<div><b>${i + 1}</b>${t}</div>`).join('') + '<div><b>0</b><span id="tl0"></span></div>'; $('#tl0').textContent = CUSTOM_TAUNT.trim() || '(set your own in Settings)'; }
 renderTList();
 function renderKb() {
@@ -4185,330 +4192,111 @@ $('#bSetBack').onclick = () => go('mode');
 $('#bSet').onclick = () => go('settings');
 applyBindLabels();
 $('#bBots').onclick = () => { scene = 'transition'; fadeTo(() => { MODE = 'bot'; enterSelect(); }); };
-$('#bMulti').onclick = () => { MODE = ''; go('auth'); };
 /* =====================================================================
-   ROOM CODE MODE  (no server needed)
-   Type a code: everyone who types the same code lands in the same room. Inside, you see who is
-   there, invite them, and they ACCEPT or DECLINE a 1v1. Built on WebRTC through the free PeerJS
-   broker. The first player into a room also hosts that room's member list (a tiny lobby that
-   lives in their browser); the 1v1 itself then runs directly between the two players.
-   Room matches are not recorded on the leaderboard (there is no server to record them).
+   MULTIPLAYER LOBBIES  (everything is relayed by the game server: no WebRTC, no TURN, no PeerJS)
+   GLOBAL LOBBY : pressing MULTIPLAYER joins it automatically. It is its own thing on the server, not a room.
+   PRIVATE ROOM : a button inside the global lobby opens the room-code screen; same code = same private lobby.
+   net.lb is the current lobby session: { kind: 'global' | 'room', code, name, want, mem, ready, dead }.
+   If the connection drops we reconnect by ourselves (a few tries) and then give up cleanly back to the main menu.
    ===================================================================== */
-const PEER_SRC = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'];
-let peerLibP = null;
-function loadPeerLib() {
-  if (window.Peer) return Promise.resolve();
-  if (peerLibP) return peerLibP;
-  peerLibP = new Promise((res, rej) => {
-    let i = 0;
-    const next = () => {
-      if (window.Peer) return res();
-      if (i >= PEER_SRC.length) { peerLibP = null; return rej(new Error('Could not load the room code library. Check your connection.')); }
-      const s = document.createElement('script'); s.src = PEER_SRC[i++];
-      s.onload = () => (window.Peer ? res() : next()); s.onerror = () => { s.remove(); next(); };
-      document.head.appendChild(s);
-    };
-    next();
-  });
-  return peerLibP;
-}
 const rmClean = s => String(s == null ? '' : s).replace(/[^A-Za-z0-9_]/g, '').slice(0, 16);
 const rmCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
-const rmHubId = c => 'ssbhs-room-' + c;
 const rmSleep = ms => new Promise(r => setTimeout(r, ms));
-// ICE servers: the stock PeerJS setup only has one shared TURN relay, so many network pairs (school Wi-Fi, phones on cellular) could never open
-// a direct line to the room host. We list several STUN + TURN relays, plus anything the game server hands out at /ice (set TURN_URLS / TURN_USER / TURN_PASS).
-const RM_ICE_DEFAULT = [
-  { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:global.stun.twilio.com:3478'] },
-  { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' },
-  { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turns:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }
-];
-// >>> PUT YOUR OWN TURN RELAY HERE (free account at metered.ca or Cloudflare Realtime TURN). Example:
-// const RM_TURN = [{ urls: ['turn:YOUR-HOST:80', 'turn:YOUR-HOST:443', 'turns:YOUR-HOST:443?transport=tcp'], username: 'YOUR_USER', credential: 'YOUR_PASS' }];
-const RM_TURN = [];   // your own TURN relay goes here if you ever get one (see comment above); the old Metered account was full and its login was public
-
-let RM_ICE = [...RM_TURN, ...RM_ICE_DEFAULT];
-async function rmLoadIce() {
-  try { const c = new AbortController(), t = setTimeout(() => c.abort(), 2500); const r = await fetch('/ice', { signal: c.signal, cache: 'no-store' }); clearTimeout(t);
-    const j = r.ok ? await r.json() : null; if (Array.isArray(j) && j.length) RM_ICE = [...j, ...RM_TURN, ...RM_ICE_DEFAULT]; } catch (e) {}
+const rmSaved = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+const lbOpen = ms => new Promise(res => { const tm = setTimeout(() => { lanDrop(); res(false); }, ms); connect(ok => { clearTimeout(tm); res(!!ok); }); });
+async function lbConnect(R, status) {   // free hosts sleep when idle and can take up to a minute to wake, so keep trying for a while
+  for (let a = 0; a < 7 && !R.dead; a++) {
+    status(a ? 'Waking up the server… (can take up to a minute)' : 'Connecting…');
+    if (await lbOpen(10000)) return;
+    lanDrop(); await rmSleep(1500);
+  }
+  if (!R.dead) throw new Error('Could not reach the game server. Check your internet and try again.');
 }
-const rmOpts = () => ({ config: { iceServers: RM_ICE, iceCandidatePoolSize: 4, sdpSemantics: 'unified-plan' } });
-const rmTx = (m, o) => { try { if (m && m.conn && m.conn.open !== false) m.conn.send(o); } catch (e) {} };
-const rmHubSend = (R, o) => { try { if (R.hc && R.hc.open !== false) R.hc.send(o); } catch (e) {} };
-
-// opens a Peer; rejects with the PeerJS error (type 'unavailable-id' means that id is already taken)
-function rmPeer(id) {
+function lbSendJoin(R) {
   return new Promise((res, rej) => {
-    let p, done = false;
-    const fail = e => { if (done) return; done = true; try { p && p.destroy(); } catch (x) {} rej(e || new Error('peer')); };
-    try { p = new Peer(id || undefined, rmOpts()); } catch (e) { return fail(e); }
-    p.on('open', () => { if (done) { try { p.destroy(); } catch (x) {} return; } done = true; res(p); });
-    p.on('error', fail);
-    setTimeout(() => fail(Object.assign(new Error('Could not reach the room service. Try again.'), { type: 'timeout' })), 12000);
+    let done = false;
+    const fin = (f, v) => { if (done) return; done = true; clearTimeout(tm); R.onReady = R.onErr = null; f(v); };
+    const tm = setTimeout(() => fin(rej, new Error(R.kind === 'global' ? 'The server did not answer. Make sure the newest server.js is deployed.' : 'That room did not answer. Try again.')), 10000);
+    R.onReady = () => fin(res); R.onErr = e => fin(rej, e);
+    send(R.kind === 'global' ? { t: 'global', name: R.want } : { t: 'lan', name: R.want, room: R.code });
   });
 }
-// connect to the room's host (rejects when nobody is hosting that code yet)
-function rmDial(R) {
-  return new Promise((res, rej) => {
-    let done = false, c, tm;
-    const onErr = e => { if (e && e.type === 'peer-unavailable') fin(false, e); };
-    const fin = (ok, e) => { if (done) return; done = true; clearTimeout(tm); R.peer.off('error', onErr); if (ok) res(c); else { try { c && c.close(); } catch (x) {} rej(e || new Error('dial')); } };
-    R.peer.on('error', onErr);
-    tm = setTimeout(() => fin(false, new Error('timeout')), 10000);
-    try { c = R.peer.connect(rmHubId(R.code), { reliable: true, serialization: 'json' }); } catch (e) { return fin(false, e); }
-    c.on('open', () => fin(true)); c.on('error', e => fin(false, e)); c.on('close', () => fin(false, new Error('closed')));
-  });
-}
-// join the room's host, or become the host if nobody is
-async function rmAttach(R) {
-  let bad = 0;
-  for (let a = 0; a < 10 && !R.dead; a++) {
-    let nobody = false;
-    try { const c = await rmDial(R); if (R.dead) { try { c.close(); } catch (e) {} return; } rmHook(R, c); return; }
-    catch (e) { nobody = !!(e && e.type === 'peer-unavailable'); try { console.warn('[room] dial failed:', e && (e.type || e.message), nobody ? '(no host yet)' : '(host exists but connection did not open: needs a working TURN relay)'); } catch (x) {} }
-    if (R.dead) return;
-    if (!nobody) {   // a host exists (or its registration is still fading) but the direct line did not open: retry the dial, do NOT try to take over the room
-      if (++bad >= 4) throw new Error('Found the room but could not connect to its host. A school or firewall network may be blocking direct connections.');
-      await rmSleep(500 + Math.random() * 500); continue;
-    }
-    try { const hp = await rmPeer(rmHubId(R.code)); if (R.dead) { hp.destroy(); return; } R.hubPeer = hp; rmStartHub(R); rmHookLocal(R); return; } catch (e) { /* id taken = someone just became host: loop and join them */ }
-    await rmSleep(500 + Math.random() * 900);
-  }
-  if (!R.dead) throw new Error('Could not set up the room. Check your connection and try again.');
-}
-function rmHello(R) { rmHubSend(R, { t: 'hello', name: R.want, pid: R.peer.id, m: net.role ? 1 : 0 }); }
-function rmHook(R, c) {
-  R.hc = c;
-  c.on('data', d => { if (d && typeof d === 'object') rmRx(R, d); });
-  c.on('close', () => rmHubLost(R, c)); c.on('error', () => rmHubLost(R, c));
-  rmHello(R);
-}
-function rmHookLocal(R) {   // we ARE the host: talk to our own member list directly, no network hop
-  const selfConn = { local: true, open: true, send: o => setTimeout(() => { if (!R.dead) rmRx(R, o); }, 0) };
-  R.hc = { local: true, open: true, send: o => setTimeout(() => { if (!R.dead && R.hub) rmHubMsg(R, selfConn, o); }, 0), close() {} };
-  rmHello(R);
-}
-function rmHubLost(R, c) {
-  if (R.dead || R.hc !== c) return;
-  R.hc = null; R.ready = false; R.mem = [];
-  if (scene === 'rlobby') renderRoom();
-  info('Room host left. Reconnecting…');
-  setTimeout(async () => {   // everyone retries with a random delay; whoever is first becomes the new host
-    if (R.dead) return;
-    try { await rmAttach(R); } catch (e) { if (!R.dead) { info('Room closed'); rmExit(); } }
-  }, 600 + Math.random() * 1400);
-}
-
-/* ---- the room host's member list (runs in one player's browser) ---- */
-function rmStartHub(R) {
-  R.hub = { mem: new Map(), invs: new Map() };
-  R.hubPeer.on('connection', conn => {
-    conn.on('data', d => { if (d && typeof d === 'object') rmHubMsg(R, conn, d); });
-    conn.on('close', () => rmHubDrop(R, conn)); conn.on('error', () => rmHubDrop(R, conn));
-  });
-  R.hubPeer.on('error', () => {});
-  R.hubPeer.on('disconnected', () => { if (!R.dead) try { R.hubPeer.reconnect(); } catch (e) {} });
-}
-function rmHubPlayers(R) {
-  const H = R.hub; if (!H) return;
-  const l = [...H.mem.values()].map(m => ({ n: m.n, s: m.match ? 'match' : m.s }));
-  H.mem.forEach(m => rmTx(m, { t: 'players', l }));
-}
-function rmHubDrop(R, conn) {
-  const H = R.hub; if (!H || !conn.mk) return;
-  const m = H.mem.get(conn.mk); if (!m || m.conn !== conn) return;
-  H.mem.delete(m.k);
-  for (const [id, tm] of [...H.invs]) {
-    const [a, b] = id.split('>'); if (a !== m.k && b !== m.k) continue;
-    clearTimeout(tm); H.invs.delete(id);
-    if (a === m.k) rmTx(H.mem.get(b), { t: 'invite_gone', from: m.n });
-  }
-  rmHubPlayers(R);
-}
-function rmHubMsg(R, conn, d) {
-  const H = R.hub; if (!H || typeof d.t !== 'string') return;
-  if (d.t === 'hello') {
-    const pid = String(d.pid || '').slice(0, 80);
-    for (const [k, m] of H.mem) if (m.pid === pid) H.mem.delete(k);   // same player announcing again: replace the old entry
-    if (H.mem.size >= 16) { rmTx({ conn }, { t: 'err', msg: 'Room is full' }); try { conn.close(); } catch (e) {} return; }
-    const base = rmClean(d.name) || 'Player'; let n = base, i = 2;
-    while (H.mem.has(n.toLowerCase())) n = base.slice(0, 13) + i++;
-    const m = { n, k: n.toLowerCase(), pid, conn, s: 'menu', match: !!d.m };
-    conn.mk = m.k; H.mem.set(m.k, m);
-    rmTx(m, { t: 'welcome', n }); rmHubPlayers(R); return;
-  }
-  const me = H.mem.get(conn.mk); if (!me || me.conn !== conn) return;
-  if (d.t === 'status') { if (d.s === 'menu' || d.s === 'bot') { me.s = d.s; rmHubPlayers(R); } }
-  else if (d.t === 'leave') { me.match = false; rmHubPlayers(R); }
-  else if (d.t === 'invite') {
-    const t = H.mem.get(String(d.to || '').toLowerCase());
-    if (!t || t === me) return rmTx(me, { t: 'err', msg: 'Player is not in the room' });
-    if (t.match) return rmTx(me, { t: 'err', msg: t.n + ' is in a match' });
-    if (me.match) return rmTx(me, { t: 'err', msg: 'Finish your match first' });
-    const id = me.k + '>' + t.k; clearTimeout(H.invs.get(id));
-    H.invs.set(id, setTimeout(() => { H.invs.delete(id); rmTx(t, { t: 'invite_gone', from: me.n }); }, 30000));
-    rmTx(t, { t: 'invited', from: me.n });
-  } else if (d.t === 'invite_reply') {
-    const f = H.mem.get(String(d.from || '').toLowerCase()); if (!f) return;
-    const id = f.k + '>' + me.k; if (!H.invs.has(id)) return;
-    clearTimeout(H.invs.get(id)); H.invs.delete(id);
-    if (!d.accept) return rmTx(f, { t: 'declined', n: me.n });
-    if (me.match || f.match) return rmTx(me, { t: 'err', msg: 'That match is no longer available' });
-    me.match = f.match = true; rmHubPlayers(R);
-    rmTx(f, { t: 'dial', pid: me.pid, opp: me.n });      // the inviter becomes the match host and calls the invitee directly
-    rmTx(me, { t: 'expect', pid: f.pid, opp: f.n });
-  }
-}
-
-/* ---- member side: messages from the room host ---- */
-function rmRx(R, d) {
-  if (R.dead || !d) return;
-  switch (d.t) {
-    case 'welcome': R.name = rmClean(d.n) || R.name; R.want = R.name; net.user = R.name; R.ready = true; if (R.onReady) { R.onReady(); R.onReady = null; } if (scene === 'rlobby') renderRoom(); break;
-    case 'players': R.mem = (Array.isArray(d.l) ? d.l : []).slice(0, 32).map(p => ({ n: rmClean(p && p.n), s: p && (p.s === 'bot' || p.s === 'match') ? p.s : 'menu' })).filter(p => p.n); if (scene === 'rlobby') renderRoom(); break;
-    case 'invited': { const f = rmClean(d.from); if (f) addInvite(f); break; }
-    case 'invite_gone': NH.invite_gone({ from: rmClean(d.from) }); break;
-    case 'declined': NH.declined({ n: rmClean(d.n) }); break;
-    case 'err': info(String(d.msg || '').slice(0, 80)); break;
-    case 'dial': rmDialMatch(R, rmClean(d.opp), String(d.pid || '')); break;
-    case 'expect': rmExpect(R, rmClean(d.opp), String(d.pid || '')); break;
-  }
-}
-function rmDialMatch(R, opp, pid) {   // inviter side: open the direct line to the opponent
-  if (!pid) return;
-  let done = false, c, tm;
-  const onErr = e => { if (e && e.type === 'peer-unavailable') fin(false); };
-  const fin = ok => { if (done) return; done = true; clearTimeout(tm); R.peer.off('error', onErr); if (!ok) { try { c && c.close(); } catch (e) {} info('Could not connect to ' + opp); rmHubSend(R, { t: 'leave' }); } };
-  R.peer.on('error', onErr);
-  tm = setTimeout(() => fin(false), 15000);
-  try { c = R.peer.connect(pid, { reliable: false, serialization: 'json', metadata: { ssbhs: 1 } }); } catch (e) { return fin(false); }
-  rmMatchHook(R, c, 1, opp, () => fin(true));
-}
-function rmExpect(R, opp, pid) {   // invitee side: wait for the inviter's direct call
-  if (!pid) return;
-  clearTimeout(R.expTm); R.exp = { pid, opp };
-  R.expTm = setTimeout(() => { if (R.exp && R.exp.pid === pid) { R.exp = null; info('Could not connect to ' + opp); rmHubSend(R, { t: 'leave' }); } }, 15000);
-  const p = R.pend; if (p && p.peer === pid) { R.pend = null; rmAcceptMatch(R, p); }
-}
-function rmAcceptMatch(R, c) { const e = R.exp; R.exp = null; clearTimeout(R.expTm); rmMatchHook(R, c, 0, e.opp, null); }
-function rmMatchHook(R, c, host, opp, onOpen) {
-  let began = false;
-  const begin = () => {
-    if (began || R.dead) return; began = true;
-    if (R.mc && R.mc !== c) { try { R.mc.close(); } catch (e) {} }
-    R.mc = c; if (onOpen) onOpen();
-    NH.match_start({ host, opp, id: ++R.mid });
-  };
-  c.on('data', d => { if (R.mc !== c || !d) return; if (d.t === 'rel') NH.rel(d); else if (d.t === 'leave') rmOppGone(R, c); });
-  c.on('close', () => { if (R.mc === c) rmOppGone(R, c); });
-  c.on('error', () => { if (R.mc === c) rmOppGone(R, c); });
-  if (c.open) begin(); else c.on('open', begin);
-}
-function rmOppGone(R, c) { if (R.mc !== c) return; R.mc = null; rmHubSend(R, { t: 'leave' }); NH.opp_left(); }
-
-/* ---- what send() does while a room session is active (match traffic goes straight to the opponent) ---- */
-const P2P_T = { rel: 1, status: 1, invite: 1, invite_reply: 1, leave: 1, started: 1, result: 1 };
-function p2pSend(R, o) {
-  if (o.t === 'rel') { const c = R.mc; if (c && c.open) { try { c.send(o); } catch (e) {} } }
-  else if (o.t === 'leave') {
-    const c = R.mc; R.mc = null;
-    if (c) { try { c.send({ t: 'leave' }); } catch (e) {} setTimeout(() => { try { c.close(); } catch (e) {} }, 300); }
-    rmHubSend(R, { t: 'leave' });
-  } else if (o.t === 'status' || o.t === 'invite' || o.t === 'invite_reply') rmHubSend(R, o);
-  // 'started' / 'result': nothing to report to, so room matches never touch the leaderboard
-}
-
-/* ---- session start / stop ---- */
-async function rmJoinP2P(name, code, status) {
-  rmLeaveQuiet();
-  const R = net.p2p = { code, name, want: name, peer: null, hubPeer: null, hub: null, hc: null, mc: null, mem: [], exp: null, pend: null, mid: 0, dead: false, ready: false, onReady: null, onDead: null };
+async function lbJoin(kind, name, code, status) {
+  lbLeaveQuiet();
+  const R = net.lb = { kind, code: code || '', name, want: name, mem: [], dead: false, ready: false, retrying: false, onReady: null, onErr: null };
   try {
-    status('Loading…'); await Promise.all([loadPeerLib(), rmLoadIce()]); if (R.dead) throw new Error('cancelled');
-    status('Connecting…'); R.peer = await rmPeer(); if (R.dead) { try { R.peer.destroy(); } catch (e) {} throw new Error('cancelled'); }
-    R.peer.on('error', () => {});
-    R.peer.on('disconnected', () => { if (!R.dead) try { R.peer.reconnect(); } catch (e) {} });
-    R.peer.on('connection', c => {
-      if (R.dead || !(c.metadata && c.metadata.ssbhs)) { try { c.close(); } catch (e) {} return; }
-      if (R.exp && R.exp.pid === c.peer) rmAcceptMatch(R, c);
-      else { R.pend = c; setTimeout(() => { if (R.pend === c) { R.pend = null; try { c.close(); } catch (e) {} } }, 6000); }   // the call can beat the host's "expect" message
-    });
-    status('Joining room…');
-    const ready = new Promise((res, rej) => { R.onReady = res; R.onDead = () => rej(new Error('cancelled')); setTimeout(() => rej(new Error('That room did not answer. Try again.')), 20000); });
-    ready.catch(() => {});
-    await rmAttach(R);
-    await ready;
-  } catch (e) { if (net.p2p === R) rmLeaveQuiet(); throw e; }
+    await lbConnect(R, status); if (R.dead) throw new Error('cancelled');
+    status(kind === 'global' ? 'Joining the lobby…' : 'Joining room…');
+    await lbSendJoin(R); if (R.dead) throw new Error('cancelled');
+  } catch (e) { if (net.lb === R) lbLeaveQuiet(); throw e; }
 }
-async function rmJoinSrv(name, code, status) {
-  rmLeaveQuiet();
-  const R = net.p2p = { code, name, want: name, mem: [], dead: false, ready: false, srv: 1, onReady: null, onDead: null, onErr: null };
-  try {
-    const explicit = !!(SERVER_URL || new URLSearchParams(location.search).get('server'));   // a real game server is configured: it may be asleep, so be patient
-    let up = false;
-    for (let a = 0; a < (explicit ? 7 : 1) && !up && !R.dead; a++) {
-      status(a ? 'Waking up the server… (can take up to a minute)' : 'Connecting…');
-      up = await new Promise(res => { const tm = setTimeout(() => { lanDrop(); res(false); }, explicit ? 10000 : 4000); connect(ok => { clearTimeout(tm); res(ok); }); });
-      if (!up) { lanDrop(); if (explicit) await rmSleep(1500); }
-    }
-    if (R.dead) throw new Error('cancelled'); if (!up) throw new Error('noserver');
-    status('Joining room…');
-    await new Promise((res, rej) => { R.onReady = res; R.onErr = rej; R.onDead = () => rej(new Error('cancelled')); setTimeout(() => rej(new Error('That room did not answer. Try again.')), 10000); send({ t: 'lan', name, room: code }); });
-  } catch (e) { if (net.p2p === R) rmLeaveQuiet(); throw e; }
-}
-async function rmJoin(name, code, status, pub) {
-  try { await rmJoinSrv(name, code, status); }
-  catch (e) {
-    if (!e || e.message !== 'noserver') throw e;
-    if (pub) throw new Error('Could not reach the game server. Check that it is running, then try again.');   // public lobby is server-only: no peer-to-peer fallback, so a failure shows the real problem   // no WebSocket server here (static hosting): use the serverless room-code link
-    lanDrop(); status('Connecting…'); await rmJoinP2P(name, code, status);
-  }
-}
-function rmLeaveQuiet() {
-  const R = net.p2p; if (!R) return;
-  R.dead = true; net.p2p = null; net.user = null; clearTimeout(R.expTm); if (R.srv) { send({ t: 'leave' }); lanDrop(); }
-  if (R.onDead) R.onDead();
-  [R.mc, R.pend].forEach(c => { try { c && c.close(); } catch (e) {} });
-  try { R.hc && !R.hc.local && R.hc.close(); } catch (e) {}
-  if (R.hub) for (const tm of R.hub.invs.values()) clearTimeout(tm);
-  try { R.hubPeer && R.hubPeer.destroy(); } catch (e) {}
-  try { R.peer && R.peer.destroy(); } catch (e) {}
+function lbLeaveQuiet() {   // drop the lobby session and the socket; always safe to call
+  const R = net.lb; if (!R) return;
+  R.dead = true; net.lb = null; net.user = null; send({ t: 'leave' }); lanDrop();
+  if (R.onErr) R.onErr(new Error('cancelled'));
   if (net.role) { net.role = null; MODE = ''; el.pause.classList.add('hidden'); ovl = false; }
   $$('.toast[data-from]').forEach(x => x.remove());
 }
-function rmExit() { rmLeaveQuiet(); go('room'); }
+async function lbReconnect(R) {   // the socket dropped while we were in a lobby: rejoin with the same name, a few tries, then give up cleanly
+  if (R.retrying) return; R.retrying = true; info('Connection lost. Reconnecting…');
+  try {
+    for (let a = 0; a < 6 && !R.dead; a++) {
+      await rmSleep(Math.min(1000 * (a + 1), 4000)); if (R.dead) return;
+      try { if (!(await lbOpen(10000))) throw 0; if (R.dead) { lanDrop(); return; } await lbSendJoin(R); if (R.dead) return; info('Reconnected'); if (scene === 'rlobby') renderRoom(); return; }
+      catch (e) { lanDrop(); }
+    }
+  } finally { R.retrying = false; }
+  if (!R.dead && net.lb === R) { lbLeaveQuiet(); info('Could not reconnect to the server'); go('mode'); }
+}
+let lbBusy = false;
+async function glEnter(nm) {   // join the GLOBAL lobby (MULTIPLAYER button, back from a private room, or a name change)
+  if (lbBusy) return; lbBusy = true;
+  const name = rmClean(nm || rmSaved('ssbhs_rname') || net.user || '') || 'Player' + (100 + Math.random() * 900 | 0); let last = '';
+  try { localStorage.setItem('ssbhs_rname', name); } catch (e) {}
+  try { await lbJoin('global', name, '', t => { if (t !== last) { last = t; info(t); } }); if (!net.lb) return; if (scene === 'rlobby') renderRoom(); else go('rlobby'); }
+  catch (e) { if (!e || e.message !== 'cancelled') { info(e && e.message && !/^(peer|dial|closed|timeout)$/.test(e.message) ? e.message : 'Could not connect. Check your internet and try again.'); if (scene !== 'mode') go('mode'); } }
+  finally { lbBusy = false; }
+}
+function lbExit() { const R = net.lb; if (R && R.kind === 'room') glEnter(); else { lbLeaveQuiet(); go('mode'); } }   // leave a private room -> back to the global lobby; leave the global lobby -> main menu
+function glBack() { const R = net.lb; if (R && R.kind === 'global' && !R.dead && R.ready) go('rlobby'); else glEnter(); }   // from the room-code screen back to the global lobby
 
 /* ---- screens ---- */
 function renderRoom() {
-  const R = net.p2p, S = { menu: 'IN MENUS', bot: 'VS BOT', match: 'IN A 1V1' };
-  $('#rlCode').textContent = R ? '· ' + R.code : '';
-  $('#rlHint').textContent = R ? 'Friends join by typing the code ' + R.code + ' on the ROOM CODE screen.' : '';
+  const R = net.lb, g = !!R && R.kind === 'global', S = { menu: 'IN MENUS', bot: 'VS BOT', match: 'IN A 1V1' };
+  $('#rlTitle').textContent = g ? 'GLOBAL LOBBY' : 'ROOM'; $('#rlCode').textContent = R && !g ? '· ' + R.code : '';
+  $('#rlHead').textContent = g ? 'PLAYERS ONLINE' + (R.mem.length ? ' · ' + R.mem.length : '') : 'PLAYERS IN ROOM';
+  $('#rlHint').textContent = !R ? '' : !R.ready ? 'Reconnecting…' : g ? 'Everyone here can invite you to a 1v1. Want to play with friends only? Press PRIVATE ROOM.' : 'Friends join by pressing PRIVATE ROOM and typing the code ' + R.code + '.';
+  $('#glNameRow').style.display = g ? 'flex' : 'none'; $('#bGlRoom').style.display = g ? '' : 'none'; $('#bRoomLeave').textContent = g ? 'BACK' : 'LEAVE ROOM';
+  $('#rlFoot').innerHTML = (g ? 'Public lobby' : 'Private room') + " · matches here don't count toward the leaderboard · <b>ESC</b> " + (g ? 'back' : 'leave');
+  if (g && document.activeElement !== $('#glName')) $('#glName').value = R.name || '';
   $('#rlist').innerHTML = R && R.mem.length
     ? R.mem.map(p => `<div class="pl"><span>${p.n}</span><i>${S[p.s] || ''}</i>${p.n === R.name ? '<em>YOU</em>' : `<button data-n="${p.n}">INVITE</button>`}</div>`).join('')
     : '<div class="pl">' + (R && R.ready ? 'JUST YOU SO FAR' : 'CONNECTING…') + '</div>';
 }
-$('#rlist').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !net.p2p) return; send({ t: 'invite', to: b.dataset.n }); b.textContent = 'SENT'; info('Invite sent to ' + b.dataset.n); SFX.ok(); });
-const rmSaved = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
-function rmOpen() { lanDrop(); $('#rName').value = rmClean(rmSaved('ssbhs_rname') || net.user || ''); $('#rCode').value = rmCode(rmSaved('ssbhs_rcode')); $('#roomMsg').textContent = ''; go('room'); }
-let rmBusy = false, rmPubNext = false;
-async function rmEnter() {
-  const pub = rmPubNext; rmPubNext = false;
-  if (rmBusy) return;
-  const name = rmClean($('#rName').value), code = pub ? 'PUBLIC' : rmCode($('#rCode').value), msg = $('#roomMsg');
+$('#rlist').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !net.lb) return; send({ t: 'invite', to: b.dataset.n }); b.textContent = 'SENT'; info('Invite sent to ' + b.dataset.n); SFX.ok(); });
+$('#bMulti').onclick = () => { MODE = ''; glEnter(); };
+$('#bGlRoom').onclick = () => { $('#rName').value = rmClean(rmSaved('ssbhs_rname') || net.user || ''); $('#rCode').value = rmCode(rmSaved('ssbhs_rcode')); $('#roomMsg').textContent = ''; go('room'); };
+$('#bRoomLeave').onclick = lbExit; $('#bRoomBack').onclick = glBack;
+const glSetName = () => { const n = rmClean($('#glName').value), R = net.lb; if (!n || !R || R.kind !== 'global' || n === R.name) return; glEnter(n); };
+$('#bGlName').onclick = glSetName;
+$('#glName').addEventListener('input', e => { e.target.value = rmClean(e.target.value); });
+$('#glName').addEventListener('keydown', e => { if (e.key === 'Enter') { glSetName(); e.target.blur(); } else if (e.key === 'Escape') e.target.blur(); });
+async function rmEnter() {   // PRIVATE ROOM: join the room code typed on the room-code screen (leaves the global lobby first)
+  if (lbBusy) return;
+  const name = rmClean($('#rName').value), code = rmCode($('#rCode').value), msg = $('#roomMsg');
   if (!name) { msg.textContent = 'Pick a name (letters, numbers, _)'; return; }
   if (code.length < 3) { msg.textContent = 'Room code: 3-12 letters or numbers'; return; }
-  try { localStorage.setItem('ssbhs_rname', name); if (!pub) localStorage.setItem('ssbhs_rcode', code); } catch (e) {}
-  rmBusy = true; $('#bRoomJoin').disabled = true; $('#bRoomPub').disabled = true;
-  try { await rmJoin(name, code, t => { msg.textContent = t; }, pub); if (!net.p2p) return; msg.textContent = ''; go('rlobby'); }
+  try { localStorage.setItem('ssbhs_rname', name); localStorage.setItem('ssbhs_rcode', code); } catch (e) {}
+  lbBusy = true; $('#bRoomJoin').disabled = true;
+  try { await lbJoin('room', name, code, t => { msg.textContent = t; }); if (!net.lb) return; msg.textContent = ''; go('rlobby'); }
   catch (e) { if (!e || e.message !== 'cancelled') msg.textContent = (e && e.message && !/^(peer|dial|closed|timeout)$/.test(e.message)) ? e.message : 'Could not connect. Check your internet and try again.'; }
-  finally { rmBusy = false; $('#bRoomJoin').disabled = false; $('#bRoomPub').disabled = false; }
+  finally { lbBusy = false; $('#bRoomJoin').disabled = false; }
 }
-$('#bRoomPub').onclick = () => { rmPubNext = true; rmEnter(); };
-$('#bRoomOpen').onclick = rmOpen;
-$('#bRoomJoin').onclick = rmEnter; $('#bRoomLeave').onclick = rmExit;
+$('#bRoomJoin').onclick = rmEnter;
 $('#bRoomRand').onclick = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += a[Math.random() * a.length | 0]; $('#rCode').value = s; SFX.ok(); };
 $('#rCode').addEventListener('input', e => { e.target.value = rmCode(e.target.value); });
 $('#rName').addEventListener('input', e => { e.target.value = rmClean(e.target.value); });
-['#rName', '#rCode'].forEach(s => $(s).addEventListener('keydown', e => { if (e.key === 'Enter') rmEnter(); else if (e.key === 'Escape') { e.target.blur(); rmLeaveQuiet(); go('auth'); } }));
+['#rName', '#rCode'].forEach(s => $(s).addEventListener('keydown', e => { if (e.key === 'Enter') rmEnter(); else if (e.key === 'Escape') { e.target.blur(); glBack(); } }));
 
 $$('#diff .btn').forEach((b, i) => b.onclick = () => { BOT.lv = i; SFX.ok(); startVS(); });
 

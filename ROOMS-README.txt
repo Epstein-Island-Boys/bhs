@@ -1,9 +1,8 @@
-ROOM CODES - how they connect now
-1) If the game page can reach a WebSocket server (this repo's server.js), rooms go through it. No TURN, no quota.
-2) If not (miinideck / nudgehost / any static host), rooms fall back to direct peer-to-peer. Works on most home/phone networks,
-   but strict school Wi-Fi may block it, because there is no TURN relay any more.
-
-To make rooms reliable while the page stays on miinideck/nudgehost:
-  - run server.js somewhere that allows WebSockets (Fly.io, Koyeb, Hugging Face Space using the Dockerfile, or your own PC)
-  - open index.html, find   const SERVER_URL = '';   and set it to   'wss://your-server-host'  (already set to your Cloud Run URL in V52)
-    (or test first by opening the page with  ?server=wss://your-server-host  on the end of the link)
+MULTIPLAYER (V56)
+- MULTIPLAYER on the main menu joins the GLOBAL lobby on your game server automatically.
+- PRIVATE ROOM (button inside the global lobby) opens the room-code screen. Leaving a room returns to the global lobby.
+- Everything is relayed by server.js: no TURN / PeerJS / WebRTC. If the connection drops, the game reconnects by itself (a few tries),
+  then returns to the main menu.
+- IMPORTANT: redeploy server.js to Cloud Run with this version (it adds the global lobby). Cloud Run settings: max instances = 1,
+  request timeout = 3600 s, allow unauthenticated access.
+- The server address is set in index.html:  const SERVER_URL = 'wss://smashbhs-1013441680060.us-east4.run.app';
