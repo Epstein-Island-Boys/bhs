@@ -11,11 +11,6 @@ try { const raw = fs.readFileSync(PAGE); page = { raw, etag: '"' + crypto.create
   zlib.brotliCompress(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 6, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: raw.length } }, (e, b) => { if (!e) page.br = b; }); } catch (e) {}
 const srv = http.createServer((q, r) => {
   if (q.url === '/health') return r.end('ok');
-  if (q.url === '/ice') {   // optional TURN relay for room codes: set TURN_URLS (comma separated), TURN_USER, TURN_PASS on the host
-    const urls = String(process.env.TURN_URLS || '').split(',').map(x => x.trim()).filter(Boolean);
-    r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
-    return r.end(JSON.stringify(urls.length ? [{ urls, username: process.env.TURN_USER || '', credential: process.env.TURN_PASS || '' }] : []));
-  }
   if (!page) { r.statusCode = 404; return r.end('Put SuperSmashBHS.html in server/public/index.html'); }
   const h = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', etag: page.etag, vary: 'accept-encoding' };
   if (q.headers['if-none-match'] === page.etag) { r.writeHead(304, h); return r.end(); }

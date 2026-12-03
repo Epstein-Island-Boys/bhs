@@ -632,7 +632,7 @@ body.mob #title::before{background:var(--homeImg) 100% 100% / auto 68% no-repeat
   <section id="lanname" class="screen menu hidden"><h2 class="mh">LAN MULTIPLAYER</h2><div class="mlist"><input id="lName" maxlength="16" placeholder="YOUR NAME" autocomplete="off" spellcheck="false"><button class="btn" id="bLanJoin">FIND PLAYERS ON MY WI-FI</button><div id="lanMsg"></div></div><div class="mfoot">Pick any name you like · same Wi-Fi = same lobby · <b>ESC</b> back</div></section>
   <section id="lanlobby" class="screen menu hidden"><div class="lob-top"><h2 class="mh">LAN <small id="lanMe"></small></h2><button class="btn sm" id="bLanName">CHANGE NAME</button><button class="btn sm" id="bLanLeave">LEAVE</button></div><div class="lob one"><div class="panel"><h3>PLAYERS ON YOUR WI-FI</h3><div id="lanHint" class="rhint"></div><div id="lanList"></div></div></div><div class="mfoot">Invite someone to a 1v1 · LAN matches don't count toward any leaderboard · <b>ESC</b> leave</div></section>
 
-  <section id="room" class="screen menu hidden"><h2 class="mh">ROOM CODE</h2><div class="mlist"><input id="rName" maxlength="16" placeholder="YOUR NAME" autocomplete="off" spellcheck="false"><input id="rCode" maxlength="12" placeholder="ROOM CODE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="bRoomJoin">JOIN ROOM</button><button class="btn sm" id="bRoomRand">MAKE A RANDOM CODE</button><div id="roomMsg"></div></div><div class="mfoot">Same code = same room · no account needed · <b>ESC</b> back</div></section>
+  <section id="room" class="screen menu hidden"><h2 class="mh">ROOM CODE</h2><div class="mlist"><input id="rName" maxlength="16" placeholder="YOUR NAME" autocomplete="off" spellcheck="false"><input id="rCode" maxlength="12" placeholder="ROOM CODE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="bRoomJoin">JOIN ROOM</button><button class="btn" id="bRoomPub">PUBLIC LOBBY</button><button class="btn sm" id="bRoomRand">MAKE A RANDOM CODE</button><div id="roomMsg"></div></div><div class="mfoot">Same code = same room · no account needed · <b>ESC</b> back</div></section>
   <section id="rlobby" class="screen menu hidden"><div class="lob-top"><h2 class="mh">ROOM <small id="rlCode"></small></h2><button class="btn sm" id="bRoomLeave">LEAVE ROOM</button></div><div class="lob one"><div class="panel"><h3>PLAYERS IN ROOM</h3><div id="rlHint" class="rhint"></div><div id="rlist"></div></div></div><div class="mfoot">Invite someone to a 1v1 · room matches don't count toward the leaderboard · <b>ESC</b> leave</div></section>
 
   <section id="settings" class="screen menu hidden"><h2 class="mh">SETTINGS</h2>
@@ -3864,7 +3864,7 @@ function botExtreme(f, o, dt) {
    ONLINE  (set SERVER_URL to your Render URL, e.g. 'wss://my-game.onrender.com';
             leave '' if the server itself hosts this page)
    ===================================================================== */
-const SERVER_URL = '';
+const SERVER_URL = 'wss://smashbhs-1013441680060.us-east4.run.app';
 const send = o => { if (net.p2p && !net.p2p.srv && P2P_T[o.t]) return p2pSend(net.p2p, o); if (net.ws && net.ws.readyState === 1) net.ws.send(JSON.stringify(o)); };
 const SNAP_DT = 1 / 40;   // host -> guest state updates per second (was ~64: more packets, more queueing, never looked smoother)
 const netBacklog = () => { try { const c = net.p2p && !net.p2p.srv ? net.p2p.mc && net.p2p.mc.dataChannel : net.ws; return c ? c.bufferedAmount | 0 : 0; } catch (e) { return 0; } };   // bytes still waiting to leave this device
@@ -4225,10 +4225,8 @@ const RM_ICE_DEFAULT = [
 ];
 // >>> PUT YOUR OWN TURN RELAY HERE (free account at metered.ca or Cloudflare Realtime TURN). Example:
 // const RM_TURN = [{ urls: ['turn:YOUR-HOST:80', 'turn:YOUR-HOST:443', 'turns:YOUR-HOST:443?transport=tcp'], username: 'YOUR_USER', credential: 'YOUR_PASS' }];
-const RM_TURN = [
-  { urls: 'stun:stun.relay.metered.ca:80' },
-  { urls: ['turn:na.relay.metered.ca:80', 'turn:na.relay.metered.ca:80?transport=tcp', 'turn:na.relay.metered.ca:443', 'turns:na.relay.metered.ca:443?transport=tcp'], username: 'f5ea06f64b8a20c3350d22bc', credential: 'NCv6ikB120XUWsGU' }
-];
+const RM_TURN = [];   // your own TURN relay goes here if you ever get one (see comment above); the old Metered account was full and its login was public
+
 let RM_ICE = [...RM_TURN, ...RM_ICE_DEFAULT];
 async function rmLoadIce() {
   try { const c = new AbortController(), t = setTimeout(() => c.abort(), 2500); const r = await fetch('/ice', { signal: c.signal, cache: 'no-store' }); clearTimeout(t);
@@ -4445,15 +4443,23 @@ async function rmJoinSrv(name, code, status) {
   rmLeaveQuiet();
   const R = net.p2p = { code, name, want: name, mem: [], dead: false, ready: false, srv: 1, onReady: null, onDead: null, onErr: null };
   try {
-    status('Connecting…'); await new Promise((res, rej) => { const tm = setTimeout(() => rej(new Error('noserver')), 4000); connect(ok => { clearTimeout(tm); ok ? res() : rej(new Error('noserver')); }); }); if (R.dead) throw new Error('cancelled');
+    const explicit = !!(SERVER_URL || new URLSearchParams(location.search).get('server'));   // a real game server is configured: it may be asleep, so be patient
+    let up = false;
+    for (let a = 0; a < (explicit ? 7 : 1) && !up && !R.dead; a++) {
+      status(a ? 'Waking up the server… (can take up to a minute)' : 'Connecting…');
+      up = await new Promise(res => { const tm = setTimeout(() => { lanDrop(); res(false); }, explicit ? 10000 : 4000); connect(ok => { clearTimeout(tm); res(ok); }); });
+      if (!up) { lanDrop(); if (explicit) await rmSleep(1500); }
+    }
+    if (R.dead) throw new Error('cancelled'); if (!up) throw new Error('noserver');
     status('Joining room…');
     await new Promise((res, rej) => { R.onReady = res; R.onErr = rej; R.onDead = () => rej(new Error('cancelled')); setTimeout(() => rej(new Error('That room did not answer. Try again.')), 10000); send({ t: 'lan', name, room: code }); });
   } catch (e) { if (net.p2p === R) rmLeaveQuiet(); throw e; }
 }
-async function rmJoin(name, code, status) {
+async function rmJoin(name, code, status, pub) {
   try { await rmJoinSrv(name, code, status); }
   catch (e) {
-    if (!e || e.message !== 'noserver') throw e;   // no WebSocket server here (static hosting): use the serverless room-code link
+    if (!e || e.message !== 'noserver') throw e;
+    if (pub) throw new Error('Could not reach the game server. Check that it is running, then try again.');   // public lobby is server-only: no peer-to-peer fallback, so a failure shows the real problem   // no WebSocket server here (static hosting): use the serverless room-code link
     lanDrop(); status('Connecting…'); await rmJoinP2P(name, code, status);
   }
 }
@@ -4483,18 +4489,20 @@ function renderRoom() {
 $('#rlist').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !net.p2p) return; send({ t: 'invite', to: b.dataset.n }); b.textContent = 'SENT'; info('Invite sent to ' + b.dataset.n); SFX.ok(); });
 const rmSaved = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
 function rmOpen() { lanDrop(); $('#rName').value = rmClean(rmSaved('ssbhs_rname') || net.user || ''); $('#rCode').value = rmCode(rmSaved('ssbhs_rcode')); $('#roomMsg').textContent = ''; go('room'); }
-let rmBusy = false;
+let rmBusy = false, rmPubNext = false;
 async function rmEnter() {
+  const pub = rmPubNext; rmPubNext = false;
   if (rmBusy) return;
-  const name = rmClean($('#rName').value), code = rmCode($('#rCode').value), msg = $('#roomMsg');
+  const name = rmClean($('#rName').value), code = pub ? 'PUBLIC' : rmCode($('#rCode').value), msg = $('#roomMsg');
   if (!name) { msg.textContent = 'Pick a name (letters, numbers, _)'; return; }
   if (code.length < 3) { msg.textContent = 'Room code: 3-12 letters or numbers'; return; }
-  try { localStorage.setItem('ssbhs_rname', name); localStorage.setItem('ssbhs_rcode', code); } catch (e) {}
-  rmBusy = true; $('#bRoomJoin').disabled = true;
-  try { await rmJoin(name, code, t => { msg.textContent = t; }); if (!net.p2p) return; msg.textContent = ''; go('rlobby'); }
+  try { localStorage.setItem('ssbhs_rname', name); if (!pub) localStorage.setItem('ssbhs_rcode', code); } catch (e) {}
+  rmBusy = true; $('#bRoomJoin').disabled = true; $('#bRoomPub').disabled = true;
+  try { await rmJoin(name, code, t => { msg.textContent = t; }, pub); if (!net.p2p) return; msg.textContent = ''; go('rlobby'); }
   catch (e) { if (!e || e.message !== 'cancelled') msg.textContent = (e && e.message && !/^(peer|dial|closed|timeout)$/.test(e.message)) ? e.message : 'Could not connect. Check your internet and try again.'; }
-  finally { rmBusy = false; $('#bRoomJoin').disabled = false; }
+  finally { rmBusy = false; $('#bRoomJoin').disabled = false; $('#bRoomPub').disabled = false; }
 }
+$('#bRoomPub').onclick = () => { rmPubNext = true; rmEnter(); };
 $('#bRoomOpen').onclick = rmOpen;
 $('#bRoomJoin').onclick = rmEnter; $('#bRoomLeave').onclick = rmExit;
 $('#bRoomRand').onclick = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += a[Math.random() * a.length | 0]; $('#rCode').value = s; SFX.ok(); };
