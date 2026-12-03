@@ -54,6 +54,7 @@ class WS extends EventEmitter {
     this._raw(frame(text ? 1 : 2, typeof data === 'string' ? Buffer.from(data) : Buffer.from(data)));
     if (cb) cb();
   }
+  get bufferedAmount() { return this.socket.writableLength; }   // bytes queued for this client that its connection has not taken yet
   ping() { if (this.readyState === 1) this._raw(frame(9, Buffer.alloc(0))); }
   close(code = 1000) {
     if (this.readyState !== 1) return; this.readyState = 2;

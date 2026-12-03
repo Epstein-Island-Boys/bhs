@@ -25,6 +25,9 @@ const srv = http.createServer((q, r) => {
 });
 srv.on('connection', sk => sk.setNoDelay(true));   // no Nagle: small input/snapshot packets go out immediately
 const wss = new WebSocketServer({ server: srv, perMessageDeflate: false, maxPayload: 65536 });
+// Only messages that carry no one-shot information may be dropped under congestion: a state snapshot with no events in it (the next one replaces it)
+// and an input heartbeat with no key changes. Anything holding key presses, hits, KOs, lock-ins etc. is always delivered.
+const droppable = raw => { const h = raw.toString('latin1', 0, 90); return (h.includes('"k":"s"') && h.includes('"e":[],"f"')) || (raw.length < 56 && h.includes('"k":"in"') && !h.includes('"c"') && !h.includes('"e"')); };
 
 /* ---- which "Wi-Fi" is this player on? ----
    Devices on one Wi-Fi share a router, so they either reach this server from private addresses (server on your own LAN: everyone is "local")
@@ -62,7 +65,13 @@ wss.on('connection', (ws, req) => {
     // FAST PATH: in-match relay ({"t":"rel",...} ~120 msgs/s) is forwarded as-is: no JSON.parse / re-stringify, which keeps small instances from stalling
     if (me && raw.length > 10 && raw.length < 8192 && raw.toString('latin1', 0, 10) === '{"t":"rel"') {
       const c0 = on.get(me); if (!c0 || c0.ws !== ws) return; const mt0 = matches.get(c0.match);
-      if (mt0) { const oc = on.get(mt0.a === me ? mt0.b : mt0.a); if (oc && oc.ws.readyState === 1) oc.ws.send(raw, { binary: false }); }
+      if (mt0) {
+        const oc = on.get(mt0.a === me ? mt0.b : mt0.a);
+        if (oc && oc.ws.readyState === 1) {
+          if (oc.ws.bufferedAmount > 24576 && droppable(raw)) return;   // that player's connection is backed up: don't pile stale updates on top (they would arrive late, all at once = lag spike)
+          oc.ws.send(raw, { binary: false });
+        }
+      }
       return;
     }
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
