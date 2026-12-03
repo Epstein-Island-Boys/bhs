@@ -1354,7 +1354,7 @@ const ATK = {
   uair: { dur: .36, hs: .05, he: .22, cw: .28, dmg: 7, base: 7, gr: .14, ang: 84, box: [0, 2.9, 1.1, .9], flip: true, air: true, pow: 6 },
   dair: { dur: .46, hs: .10, he: .32, cw: .38, dmg: 9, base: 7.5, gr: .14, ang: -68, box: [.3, .5, .9, .8], dive: true, air: true, pow: 8 },
   upb: { dur: .62, hs: .04, he: .42, dmg: 5, base: 7, gr: .10, ang: 78, box: [0, 1.7, 1.1, 1.6], pow: 5 },
-  paper: { dmg: 7, base: 5.5, gr: .08, ang: 18, pow: 4 },
+  paper: { dmg: 7, base: +(5.5 * 1.3).toFixed(3), gr: +(.08 * 1.3).toFixed(3), ang: 18, pow: 4 },   // buffed: 1.3x knockback
   pj1: { light: 1, chain: 'pj2', punch: 1, dur: .17, hs: .03, he: .08, cw: .08, dmg: 2.5, base: 3, gr: .04, ang: 8, box: [1.3, 1.7, .9, .5], pow: 3 },
   pj2: { light: 1, chain: 'pj3', punch: 1, dur: .18, hs: .03, he: .08, cw: .08, dmg: 3, base: 3.4, gr: .05, ang: 10, box: [1.35, 1.6, .9, .5], pow: 3 },
   pj3: { punch: 1, dur: .33, hs: .06, he: .14, cw: .19, dmg: 6, base: 7.5, gr: .15, ang: 18, box: [1.6, 1.6, 1., .6], lunge: 4, pow: 6 },
@@ -1366,15 +1366,18 @@ const SP = [
   { n: 'HAYMAKER', d: 'Winds up, then lands one huge punch. Massive knockback.', cd: 7, dur: .75, hs: .4, he: .55, a: { dmg: 15, base: 15.4, gr: .33, ang: 20, box: [1.6, 1.5, 1.3, 1.1], pow: 10 } },
   { n: 'FLIP KICK', d: 'Springs into a flying flip kick that launches upward. Doubles as a mini recovery.', cd: 7, dur: .6, hs: .08, he: .4, fly: 1, a: { dmg: 12, base: 12.1, gr: .264, ang: 48, box: [.8, 1.4, 1.3, 1.4], pow: 8 } },
   { n: 'DETENTION STUN', d: 'Freezes the opponent in front of you for 2.5s (a raised shield blocks it).', cd: 12, dur: .6, stun: 1 },
-  { n: 'POP QUIZ', d: 'Throws a pop-quiz paper across the stage. Fast cooldown.', cd: 5, dur: .45, paper: 1 },
+  { n: 'POP QUIZ', d: 'Throws a pop-quiz paper across the stage. Fast cooldown.', cd: +(5 / 1.15).toFixed(2), dur: .45, paper: 1 },
   { n: 'HALL RUSH', d: 'Sprints forward through the hall, smashing anything in the way (stops at ledges).', cd: 8, dur: .55, hs: .05, he: .5, dash: 1, a: { dmg: 9, base: 9, gr: .2, ang: 20, box: [.9, 1, 1.1, 1], pow: 7 } },
   { n: 'SEISMIC SLAM', d: 'Leaps up and slams down. The shockwave launches nearby enemies.', cd: 9, dur: 1.4, slam: 1 },
   { n: 'ESPRESSO RUSH', d: '6s of haste: run faster and jump higher.', cd: 14, dur: .4, buff: 'haste' },
   { n: 'RAGE MODE', d: '6s of rage: +50% damage and +20% knockback.', cd: 16, dur: .4, buff: 'rage' },
 ];
 // Jay Mathis' own special: a Pop Quiz-style burst of 4 hardware items. 1.25x knockback, cooldown 1.15x faster (5s / 1.15).
-const PAPER_KB = { base: 5.5, gr: .08 };
+const PAPER_KB = { base: 5.5, gr: .08 };   // ORIGINAL Pop Quiz knockback: Mathis / Lewis specials scale from this, so the Pop Quiz buff doesn't change them
 const SP_MATHIS = { n: 'HARDWARE TOSS', d: 'Fast hardware burst attack.', cd: +(5 / 1.15).toFixed(2), dur: .8, burst: 4 };
+// Greg Lewis' own special: YAM YEET. Two big yams / sweet potatoes (~2x the Pop Quiz paper). Recharges 1.2x faster than Pop Quiz (5s / 1.2), 1.45x the Pop Quiz knockback.
+const SP_LEWIS = { n: 'YAM YEET', d: 'Hurls two huge yams across the stage. Heavy knockback. If both land, the target is stunned 1.5s.', cd: +(5 / 1.2).toFixed(2), dur: .8, yams: 2 };
+const YAM_HIT = { dmg: 7, base: PAPER_KB.base * 1.45, gr: PAPER_KB.gr * 1.45, ang: 18, pow: 4 };
 const BURST_HIT = { dmg: 4, base: PAPER_KB.base * 1.25, gr: PAPER_KB.gr * 1.25, ang: 18, pow: 4 };
 
 /* =====================================================================
@@ -1441,9 +1444,27 @@ const ramTex = canvasTex(512, 128, (c, w, h) => {
   // plastic sheen
   g = c.createLinearGradient(0, 8, 0, h * .4); g.addColorStop(0, 'rgba(255,255,255,.18)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(9, 9, w - 18, 30);
 });
-const PROJ_KINDS = ['paper', 'kb', 'ram'];   // index = wire id used in online snapshots
-const PROJ_SIZE = { kb: [1.9, .71], ram: [1.8, .45] };
-const PROJ_TEX = { paper: paperTex, kb: keyboardTex, ram: ramTex };
+function yamTexture(skin, skinDark, flesh, ends) {
+  return canvasTex(512, 300, (c, w, h) => {
+    c.lineJoin = 'round';
+    const body = (inset, fill) => { c.fillStyle = fill; c.beginPath(); c.moveTo(34 + inset, 160); c.bezierCurveTo(60, 40 + inset, 190, 30 + inset, 300, 62 + inset); c.bezierCurveTo(400, 88, 470 - inset, 100, 482 - inset, 150); c.bezierCurveTo(490 - inset, 215, 380, 262 - inset, 280, 254 - inset); c.bezierCurveTo(160, 250, 70, 270 - inset, 34 + inset, 160); c.closePath(); c.fill(); };
+    body(0, '#1a0d05');                                   // dark outline so it reads on any stage
+    body(7, skinDark); body(12, skin);
+    const g = c.createLinearGradient(0, 40, 0, 270); g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(.45, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.3)');
+    c.fillStyle = g; c.beginPath(); c.moveTo(46, 158); c.bezierCurveTo(70, 52, 190, 44, 300, 74); c.bezierCurveTo(390, 98, 450, 110, 468, 150); c.bezierCurveTo(300, 120, 140, 130, 46, 158); c.fill();
+    c.strokeStyle = skinDark; c.lineWidth = 4; c.lineCap = 'round';   // skin ridges + root hairs
+    for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(90 + i * 62, 90 + (i % 3) * 14); c.quadraticCurveTo(110 + i * 62, 150, 90 + i * 62 + 24, 214 - (i % 2) * 18); c.stroke(); }
+    c.lineWidth = 3; [[110, 230], [240, 250], [380, 232], [450, 170]].forEach(([x, y]) => { c.beginPath(); c.moveTo(x, y); c.lineTo(x + 14, y + 16); c.stroke(); });
+    c.fillStyle = ends; c.beginPath(); c.ellipse(46, 160, 13, 20, 0, 0, TAU); c.fill();      // cut tip showing the flesh
+    c.fillStyle = flesh; c.beginPath(); c.ellipse(46, 160, 8, 13, 0, 0, TAU); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.ellipse(220, 84, 80, 9, -.08, 0, TAU); c.fill();   // shine
+  });
+}
+const yamTex = yamTexture('#d9722b', '#9a4614', '#ffb347', '#7a3a10');       // orange yam
+const sweetTex = yamTexture('#a2456f', '#5e1f42', '#f3b45a', '#4a1a32');     // purple-skinned sweet potato
+const PROJ_KINDS = ['paper', 'kb', 'ram', 'yam', 'sweet'];   // index = wire id used in online snapshots
+const PROJ_SIZE = { kb: [1.9, .71], ram: [1.8, .45], yam: [2.5, 1.5], sweet: [2.3, 1.4] };
+const PROJ_TEX = { paper: paperTex, kb: keyboardTex, ram: ramTex, yam: yamTex, sweet: sweetTex };
 function makeProjMesh(kind) {
   const sz = PROJ_SIZE[kind];
   const m = new T.Mesh(sz ? new T.PlaneGeometry(sz[0], sz[1]) : new T.PlaneGeometry(1.1, 1.4), new T.MeshBasicMaterial({ map: PROJ_TEX[kind] || paperTex, side: T.DoubleSide, transparent: !!sz, alphaTest: sz ? .05 : 0 }));
@@ -1452,7 +1473,7 @@ function makeProjMesh(kind) {
 function setProjPose(m, kind, x, y, rot) {
   m.position.set(x, y, .3);
   if (kind === 'paper') m.rotation.set(0, rot, Math.sin(rot * .5) * .3);
-  else m.rotation.set(0, 0, kind === 'kb' ? -rot * .55 : rot * .8);   // hardware tumbles end over end (flat to camera)
+  else m.rotation.set(0, 0, kind === 'kb' ? -rot * .55 : kind === 'yam' || kind === 'sweet' ? -rot * .35 : rot * .8);   // hardware tumbles end over end (flat to camera)
 }
 const projectiles = [];
 function spawnPaper(f) {
@@ -1467,16 +1488,32 @@ function spawnHardware(f, kind, i) {
   const p = { m, kind, x: f.x + f.dir * 1.0, y: f.y + 1.9, vx: f.dir * vx, vy, life: 1.4, owner: f, rot: 0, hit: BURST_HIT };
   setProjPose(m, kind, p.x, p.y, 0); projectiles.push(p);
 }
+// one of Greg Lewis' two yams (i = 0, 1): alternating yam / sweet potato, lobbed on slightly different arcs; big hitbox
+function spawnYam(f, i) {
+  if (i === 0) f.yamVol = { hits: 0 };   // both yams of one throw share a volley counter
+  const kind = i % 2 ? 'sweet' : 'yam', m = makeProjMesh(kind); matchScene.add(m);
+  const p = { m, kind, x: f.x + f.dir * 1.2, y: f.y + 1.9, vx: f.dir * (i % 2 ? 15 : 17), vy: i % 2 ? .4 : 2.4, life: 1.5, owner: f, rot: 0, hit: YAM_HIT, hw: 1.5, hh: 1.9, vol: f.yamVol };
+  setProjPose(m, kind, p.x, p.y, 0); projectiles.push(p);
+}
 function updateProjectiles(dt) {
   updateRain(dt);
+  // yams smash enemy Pop Quiz papers they run into and keep flying
+  for (const y of projectiles) if (y.kind === 'yam' || y.kind === 'sweet') for (const q of projectiles) if (q.kind === 'paper' && !q.kill && q.owner !== y.owner && Math.abs(q.x - y.x) < 1.5 && Math.abs(q.y - y.y) < 1.4) { q.kill = true; if (!predicting) { fx.burst(q.x, q.y, 10, 0xfffdf5, 6, .5, 'spark'); SFX.block(); } }
+  // a Pop Quiz paper trades with the FIRST Mathis hardware piece it meets: both break (the paper is spent, so it can never stop a second one)
+  for (const q of projectiles) if (q.kind === 'paper' && !q.kill) for (const h of projectiles) if ((h.kind === 'kb' || h.kind === 'ram') && !h.kill && h.owner !== q.owner && Math.abs(q.x - h.x) < 1.3 && Math.abs(q.y - h.y) < 1.1) { q.kill = h.kill = true; if (!predicting) { fx.burst((q.x + h.x) / 2, (q.y + h.y) / 2, 12, 0xfffdf5, 7, .5, 'spark'); SFX.block(); } break; }
   for (let i = projectiles.length - 1; i >= 0; i--) {
-    const p = projectiles[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 2.5 * dt; p.rot += dt * 14;
+    const p = projectiles[i]; p.life -= dt; if (p.kill) p.life = 0; p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 2.5 * dt; p.rot += dt * 14;
     setProjPose(p.m, p.kind, p.x, p.y, p.rot);
     let dead = p.life <= 0 || Math.abs(p.x) > 34;
     const o = p.owner.opp;
-    if (!dead && o && o.alive && Math.abs(p.x - o.x) < 1.0 && Math.abs(p.y - (o.y + 1.5)) < 1.6) {
+    if (!dead && o && o.alive && Math.abs(p.x - o.x) < (p.hw || 1.0) && Math.abs(p.y - (o.y + 1.5)) < (p.hh || 1.6)) {
       const h = Object.assign({}, p.hit || ATK.paper); p.owner.dirOverride = Math.sign(p.vx);
-      if (o.receive(h, p.owner, p.x, p.y, Math.sign(p.vx))) dead = true;
+      if (o.receive(h, p.owner, p.x, p.y, Math.sign(p.vx))) {
+        dead = true;
+        if (p.vol && ++p.vol.hits >= 2 && o.alive) {   // BOTH yams landed: stun 1.5s (same stun as Detention Stun)
+          p.vol.hits = -99; o.setState('stun'); o.stunT = 1.5; o.vx = 0; o.flash = 1; fx.burst(o.x, o.y + 3, 10, 0x66e0ff, 5, .6); SFX.break();
+        }
+      }
     }
     if (dead) { matchScene.remove(p.m); p.m.geometry.dispose(); p.m.material.dispose(); projectiles.splice(i, 1); fx.burst(p.x, p.y, 4, 0xffffff, 5, .4, 'spark'); }
   }
@@ -1576,7 +1613,7 @@ function clearCine() { clearCbProps(); CINE = null; const c = $('#cine'); if (c)
    BALANCE: ultimates are a big chunk of damage + a launch that only KILLS at high damage (a heavy hit is ~15 knockback at 0%,
    ~28 at 60%, ~40 at 120%).  Every ultimate has a way to reach a grounded, airborne or platform opponent, so none whiff by default.
    CHARGE: ULT_TAKE / ULT_DEAL per point of damage taken / dealt (1.5x the previous .22 / .11), and the meter carries between rounds. */
-const ULT_TAKE = .33, ULT_DEAL = .165;
+const ULT_TAKE = .04, ULT_DEAL = +(.165 * 1.2).toFixed(3);   // dealing: .198 per point (1.2x the old .165). Taking: only .04 per point (~1/5 of dealing), so hitting is what builds the meter
 /* ULT_DMG: every ultimate deals this many times its old DAMAGE (2.25x).  Knockback is NOT buffed: knockback grows with the victim's %
    (kb = base + growth * %), so a hit tagged dm:ULT_DMG measures that % WITHOUT the extra damage the buff added during the current ultimate
    (o.ultX tracks it, and is reset when an ultimate starts) - the launch feels exactly like before, the % just climbs faster. */
@@ -2024,7 +2061,39 @@ ULTS.doug = { name: 'THREE-POINTER', sub: 'GRAB IT · BALL IT · SINK IT', dur: 
     return null;
   },
   onEnd(f) { const o = f.opp; cineEnd(); DP.hush = 0; if (o && o.state === 'grabbed') { freeOpp(o); o.setState('fall'); o.vx = o.vy = 0; o.y = Math.max(o.y, 0); } } };
-function ultFor(f) { if (f.teacher.id === 'best_teacher_lewis') return ULTS.yam; if (f.teacher.id === 'doug_day') return ULTS.doug; if (f.teacher.id === 'deobrah_showalter') return ULTS.deb; if (f.teacher.id === 'colin_baker') return ULTS.colin; if (f.teacher.id === 'chad_conner') return ULTS.chad; const i = TE.findIndex(x => x.id === f.teacher.id); return ULTS[(i < 0 ? 0 : i) % 8]; }
+/* Jay Mathis' own ultimate: FIREWALL BREACH.  He charges, then a huge wall of fire rolls out and homes on the opponent's X wherever they are
+   (platform, air, off-stage) - the wall is tall enough to cover every height, and it always connects.  Huge launch (only kills at higher damage, like the others). */
+ULTS.mathis = { name: 'FIREWALL BREACH', sub: 'ACCESS DENIED', safe: true, free: true, dur: 2.3,
+  tick(f, t, dt) {
+    const o = f.opp, s = f.ust; f.vx = 0; f.vy = 0;
+    if (s.d === undefined) { s.d = Math.sign(o.x - f.x) || f.dir; f.dir = s.d; s.wx = f.x; }
+    const sm = slowMul();
+    const col = (x, n, sp) => { for (let i = 0; i < n * sm; i++) fx.spawn('spark', x + rnd(-.8, .8), rnd(-5, 13), { life: rnd(.35, .7), size: rnd(2.5, 5), grow: -4, color: [0xff3010, 0xff7a10, 0xffc030, 0xffffff][(Math.random() * 4) | 0], vx: s.d * rnd(1, sp), vy: rnd(1, 6), z: rnd(.7, 1.7) }); };
+    if (t < .7) {   // charge: flames gather at his hands
+      if (Math.random() < .8) fx.spawn('ring', f.x + s.d * .6, f.y + 1.6, { life: .3, size: 4, grow: -12, color: 0xff6a20 });
+      for (let i = 0; i < 2; i++) fx.spawn('spark', f.x + s.d * rnd(.4, 1.6), f.y + rnd(.8, 2.6), { life: .4, size: rnd(1.5, 3), color: i ? 0xffc030 : 0xff4010, vy: rnd(1, 4) });
+      if (!s.w) { s.w = 1; SFX.swing(); } return 0;
+    }
+    if (!s.hit) {
+      if (!s.go) { s.go = 1; SFX.boom(1.4); shake = Math.max(shake, .5); cineFlash(60); }
+      s.wx += s.d * 34 * dt;                                  // the wall rolls out...
+      const ahead = (o.x - s.wx) * s.d;                       // ...and steers: it never overshoots or misses
+      if (!o.alive || ahead < 1.2 || t > 1.7) {
+        if (o.alive) { s.wx = o.x; ultHit(f, UH(20, 24, .38, 34, 14), o.x, o.y + 1.5); fx.burst(o.x, o.y + 1.5, 30, 0xff7a10, 14, .8, 'spark'); SFX.hit(1); shake = Math.max(shake, 1); hitstop = Math.max(hitstop, .16); }
+        s.hit = t; s.tr = 1.2;
+      }
+      col(s.wx, 16, 9); if (Math.random() < .5) fx.spawn('ring', s.wx, 3, { life: .3, size: 8, grow: -20, color: 0xff6a20 });
+      return 0;
+    }
+    if (t < s.hit + .5) col(s.wx, 8, 5);                      // wall burns out where it hit
+    ultTrail(f, dt, s.d);
+    if (t > s.hit + .6) s.done = 1; return 0;
+  },
+  pose(f, k, d, s) {
+    if (k < .7) { const q = ez(ramp(k, 0, .6)); return { uz: -d * .35 * q, hy: -.2 * q, sy: 1 - .08 * q, L: .8 * q, R: -.8 * q }; }
+    return { uz: d * .5, ux: -.1, sy: 1.03, L: -1.4, R: -1.4, hz: d * .15 };
+  } };
+function ultFor(f) { if (f.teacher.id === 'mr_mathis') return ULTS.mathis; if (f.teacher.id === 'best_teacher_lewis') return ULTS.yam; if (f.teacher.id === 'doug_day') return ULTS.doug; if (f.teacher.id === 'deobrah_showalter') return ULTS.deb; if (f.teacher.id === 'colin_baker') return ULTS.colin; if (f.teacher.id === 'chad_conner') return ULTS.chad; const i = TE.findIndex(x => x.id === f.teacher.id); return ULTS[(i < 0 ? 0 : i) % 8]; }
 
 
 /* =====================================================================
@@ -2902,7 +2971,7 @@ class Fighter {
     const spr = (t, ro) => { const s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthTest: false })); s.renderOrder = ro; s.visible = false; this.root.add(s); return s; };
     this.arm = spr(armTex, 8); this.fist = spr(fistTex, 9);
     this.pose = { L: 0, R: 0, uz: 0, ux: 0, hz: 0, hy: this.m.hipBase, sy: 1, yaw: 0, fz: 0 };
-    this.spec = teacher.id === 'mr_mathis' ? SP_MATHIS : SP[TE.findIndex(x => x.id === teacher.id) % SP.length]; this.opp = null; this.spawn(0);
+    this.spec = teacher.id === 'mr_mathis' ? SP_MATHIS : teacher.id === 'best_teacher_lewis' ? SP_LEWIS : SP[TE.findIndex(x => x.id === teacher.id) % SP.length]; this.opp = null; this.spawn(0);
   }
   spawn(x) {
     this.x = x; this.y = 0; this.vx = this.vy = 0; this.dir = x < 0 ? 1 : -1; this.damage = 0; this.state = 'idle'; this.t = 0; this.at = 0;
@@ -3048,6 +3117,7 @@ class Fighter {
     if (!s.dash && !s.fly && !s.slam) this.vx = approach(this.vx, 0, 30 * dt);
     if (s.paper && this.at >= .14 && !this.thrown) { this.thrown = true; if (!predicting) spawnPaper(this); SFX.throw(); }
     if (s.burst) { const n = this.burstN | 0, tt = .12 + n * .14; if (n < s.burst && this.at >= tt) { this.burstN = n + 1; if (!predicting) spawnHardware(this, Math.random() < .5 ? 'kb' : 'ram', n); SFX.throw(); } }
+    if (s.yams) { const n = this.burstN | 0, tt = .14 + n * .22; if (n < s.yams && this.at >= tt) { this.burstN = n + 1; if (!predicting) spawnYam(this, n); SFX.throw(); } }
     if (s.stun && this.at >= .25 && !this.thrown) { this.thrown = true; this.doStun(); }
     if (s.buff && this.at >= .2 && !this.thrown) { this.thrown = true; this[s.buff] = 6; fx.burst(this.x, this.y + 1.5, 14, s.buff === 'rage' ? 0xff3030 : 0xffe040, 8, .6, 'spark'); SFX.ok(); }
     if (s.dash) { this.vx = this.dir * (this.at < s.he ? 20 * as : 0); grav = 3; }
@@ -3748,7 +3818,7 @@ function botExtreme(f, o, dt) {
       if (xHits(f, ATK.up, o, -.1) && ax < 1.7) { cur.u = true; mv(face); press('atk'); }
       else if (xHits(f, ATK.jab3, o, -.2) && ax < 3.2) { mv(face); press('atk'); }
       else if (xHits(f, ATK.down, o, -.1) && o.y > -.5) { cur.d = true; mv(face); press('atk'); }
-      else if ((sp.paper || sp.burst) && f.spCd <= 0 && ax > 4 && ax < 14 && Math.abs(dy) < 3) press('sp');
+      else if ((sp.paper || sp.burst || sp.yams) && f.spCd <= 0 && ax > 4 && ax < 14 && Math.abs(dy) < 3) press('sp');
     }
     return done();
   }
@@ -3759,7 +3829,7 @@ function botExtreme(f, o, dt) {
       const clear = o.state !== 'shield';
       if (sp.buff) { if (ax < 9) { press('sp'); return done(); } }
       else if (sp.stun) { if (clear && ax < 3.9 && Math.abs(dy) < 2.2) { press('sp'); return done(); } }
-      else if (sp.paper || sp.burst) { if (clear && ax > 4.5 && ax < 14 && Math.abs(dy) < 2) { press('sp'); return done(); } }
+      else if (sp.paper || sp.burst || sp.yams) { if (clear && ax > 4.5 && ax < 14 && Math.abs(dy) < 2) { press('sp'); return done(); } }
       else if (sp.dash) { if (clear && ax > 2.8 && ax < 7 && Math.abs(dy) < 1.8) { press('sp'); return done(); } }
       else if (sp.slam) { if (vuln && ax < 3.6 && o.y <= f.y + .5) { press('sp'); return done(); } }
       else if (sp.a && (vuln || o.state === 'shield') && xHits(f, sp.a, o, -.2) && o.state !== 'roll') { mv(face); press('sp'); return done(); }
@@ -3795,9 +3865,9 @@ function botExtreme(f, o, dt) {
             leave '' if the server itself hosts this page)
    ===================================================================== */
 const SERVER_URL = '';
-const send = o => { if (net.p2p && P2P_T[o.t]) return p2pSend(net.p2p, o); if (net.ws && net.ws.readyState === 1) net.ws.send(JSON.stringify(o)); };
+const send = o => { if (net.p2p && !net.p2p.srv && P2P_T[o.t]) return p2pSend(net.p2p, o); if (net.ws && net.ws.readyState === 1) net.ws.send(JSON.stringify(o)); };
 const SNAP_DT = 1 / 40;   // host -> guest state updates per second (was ~64: more packets, more queueing, never looked smoother)
-const netBacklog = () => { try { const c = net.p2p ? net.p2p.mc && net.p2p.mc.dataChannel : net.ws; return c ? c.bufferedAmount | 0 : 0; } catch (e) { return 0; } };   // bytes still waiting to leave this device
+const netBacklog = () => { try { const c = net.p2p && !net.p2p.srv ? net.p2p.mc && net.p2p.mc.dataChannel : net.ws; return c ? c.bufferedAmount | 0 : 0; } catch (e) { return 0; } };   // bytes still waiting to leave this device
 const rel = d => send({ t: 'rel', d });
 const setStatus = s => send({ t: 'status', s });
 function serverUrl() { const q = new URLSearchParams(location.search).get('server'); if (q) return q; if (SERVER_URL) return SERVER_URL; return location.protocol.startsWith('http') ? (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host : 'ws://localhost:3000'; }
@@ -3811,9 +3881,9 @@ function connect(cb) {
   clearInterval(net.hb); net.hb = setInterval(() => send({ t: 'ping' }), 25000);
 }
 function netDown(ws) {
-  if (net.ws !== ws) return; net.ws = null; net.user = null; if (net.p2p) return; info('Disconnected from server');
+  if (net.ws !== ws) return; net.ws = null; net.user = null; if (net.p2p && !net.p2p.srv) return; if (net.p2p) { net.p2p.dead = true; net.p2p = null; } info('Disconnected from server');
   if (net.role) { net.role = null; MODE = ''; el.pause.classList.add('hidden'); }
-  if (['lanlobby', 'select', 'vs', 'match', 'result'].includes(scene) && MODE !== 'bot') go('auth');
+  if (['lanlobby', 'rlobby', 'select', 'vs', 'match', 'result'].includes(scene) && MODE !== 'bot') go('auth');
 }
 function info(txt) { const d = document.createElement('div'); d.className = 'toast info'; d.textContent = txt; $('#toasts').appendChild(d); setTimeout(() => d.remove(), 3500); }
 function addInvite(from) {
@@ -3826,12 +3896,17 @@ function addInvite(from) {
 }
 const NH = {
   lan(m) {   // the server's answer to our LAN join
+    const R = net.p2p;
+    if (R && R.srv) {   // room-code join: same server lobby, keyed by the code
+      if (!m.ok) { if (R.onErr) R.onErr(new Error(m.err || 'Could not join')); return; }
+      R.name = R.want = m.n; net.user = m.n; R.ready = true; if (R.onReady) { R.onReady(); R.onReady = null; } if (scene === 'rlobby') renderRoom(); return;
+    }
     if (!m.ok) { $('#lanMsg').textContent = m.err || 'Could not join'; return; }
     const want = lanClean($('#lName').value).trim(); net.user = m.n; $('#lanMsg').textContent = '';
     if (want && want.toLowerCase() !== String(m.n).toLowerCase()) info('That name is taken on your Wi-Fi, you are ' + m.n);
     go('lanlobby');
   },
-  players(m) { net.players = Array.isArray(m.l) ? m.l : []; if (scene === 'lanlobby') renderLan(); },
+  players(m) { net.players = Array.isArray(m.l) ? m.l : []; if (net.p2p && net.p2p.srv) { net.p2p.mem = net.players.slice(0, 32).map(p => ({ n: rmClean(p && p.n), s: p && (p.s === 'bot' || p.s === 'match') ? p.s : 'menu' })).filter(p => p.n); if (scene === 'rlobby') renderRoom(); } else if (scene === 'lanlobby') renderLan(); },
   invited(m) { addInvite(m.from); },
   invite_gone(m) { $$('.toast[data-from="' + m.from + '"]').forEach(x => x.remove()); },
   declined(m) { info(m.n + ' declined your invite'); },
@@ -4346,7 +4421,7 @@ function p2pSend(R, o) {
 }
 
 /* ---- session start / stop ---- */
-async function rmJoin(name, code, status) {
+async function rmJoinP2P(name, code, status) {
   rmLeaveQuiet();
   const R = net.p2p = { code, name, want: name, peer: null, hubPeer: null, hub: null, hc: null, mc: null, mem: [], exp: null, pend: null, mid: 0, dead: false, ready: false, onReady: null, onDead: null };
   try {
@@ -4366,9 +4441,25 @@ async function rmJoin(name, code, status) {
     await ready;
   } catch (e) { if (net.p2p === R) rmLeaveQuiet(); throw e; }
 }
+async function rmJoinSrv(name, code, status) {
+  rmLeaveQuiet();
+  const R = net.p2p = { code, name, want: name, mem: [], dead: false, ready: false, srv: 1, onReady: null, onDead: null, onErr: null };
+  try {
+    status('Connecting…'); await new Promise((res, rej) => { const tm = setTimeout(() => rej(new Error('noserver')), 4000); connect(ok => { clearTimeout(tm); ok ? res() : rej(new Error('noserver')); }); }); if (R.dead) throw new Error('cancelled');
+    status('Joining room…');
+    await new Promise((res, rej) => { R.onReady = res; R.onErr = rej; R.onDead = () => rej(new Error('cancelled')); setTimeout(() => rej(new Error('That room did not answer. Try again.')), 10000); send({ t: 'lan', name, room: code }); });
+  } catch (e) { if (net.p2p === R) rmLeaveQuiet(); throw e; }
+}
+async function rmJoin(name, code, status) {
+  try { await rmJoinSrv(name, code, status); }
+  catch (e) {
+    if (!e || e.message !== 'noserver') throw e;   // no WebSocket server here (static hosting): use the serverless room-code link
+    lanDrop(); status('Connecting…'); await rmJoinP2P(name, code, status);
+  }
+}
 function rmLeaveQuiet() {
   const R = net.p2p; if (!R) return;
-  R.dead = true; net.p2p = null; net.user = null; clearTimeout(R.expTm);
+  R.dead = true; net.p2p = null; net.user = null; clearTimeout(R.expTm); if (R.srv) { send({ t: 'leave' }); lanDrop(); }
   if (R.onDead) R.onDead();
   [R.mc, R.pend].forEach(c => { try { c && c.close(); } catch (e) {} });
   try { R.hc && !R.hc.local && R.hc.close(); } catch (e) {}

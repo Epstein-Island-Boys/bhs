@@ -58,7 +58,7 @@ function endFor(k) {   // leave current match; the opponent is told
   to(o, { t: 'opp_left' }); bcast(c.g);
 }
 wss.on('connection', (ws, req) => {
-  let me = null; const g = netOf(req); ws.alive = true;
+  let me = null; let g = netOf(req); ws.alive = true;
   ws.on('error', () => {}); ws.on('pong', () => { ws.alive = true; });
   ws.on('message', raw => {
     ws.alive = true;
@@ -79,6 +79,7 @@ wss.on('connection', (ws, req) => {
     if (m.t === 'pres') { if (!ws.pres) { ws.pres = true; tx(ws, { t: 'online', n: presCount() }); presChanged(); } return; }   // a game page announcing itself
     if (m.t === 'lan') {   // join the LAN lobby with any custom name (no account)
       if (me) return;
+      if (typeof m.room === 'string') { const rc = m.room.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); if (rc.length < 3) return tx(ws, { t: 'lan', ok: 0, err: 'Room code: 3-12 letters or numbers' }); g = 'room:' + rc; }   // room code: lobby is keyed by the code instead of the network
       const base = cleanName(m.name);
       if (!base) return tx(ws, { t: 'lan', ok: 0, err: 'Pick a name: letters, numbers and spaces (1-16)' });
       if ([...on.values()].filter(c => c.g === g).length >= 32) return tx(ws, { t: 'lan', ok: 0, err: 'This Wi-Fi lobby is full' });
