@@ -257,7 +257,14 @@ body:not(.mob) .tile.l1::before,body:not(.mob) .tile.l2::before{font-size:calc(2
 .pl{display:flex;align-items:center;gap:calc(1.4*var(--u));padding:calc(.8*var(--u)) 0;border-bottom:1px solid rgba(255,255,255,.12)}
 .pl span{flex:1;font-size:calc(2.8*var(--u))}.pl i{font-size:calc(1.8*var(--u));color:#8fdcff}.pl em{font-size:calc(2*var(--u));color:#ffd400}
 .pl button{font:inherit;font-size:calc(2.2*var(--u));padding:calc(.5*var(--u)) calc(1.6*var(--u));background:#1f7dff;color:#fff;border:0;cursor:pointer}
-#roomMsg{min-height:calc(3.4*var(--u));font-size:calc(2.6*var(--u));color:#ffd6d6;text-align:center}
+#roomMsg,#rkMsg{min-height:calc(3.4*var(--u));font-size:calc(2.6*var(--u));color:#ffd6d6;text-align:center}
+.rkcard{background:rgba(2,12,60,.8);border-left:calc(1*var(--u)) solid #ffd400;padding:calc(2*var(--u)) calc(2.4*var(--u));text-align:center}
+.rkcard .rkn{font-size:calc(6.4*var(--u));font-style:italic;color:#ffd400;line-height:1}.rkcard .rke{font-size:calc(3.6*var(--u));color:#8fdcff;margin-top:calc(.6*var(--u))}
+.rkcard .rkbar{height:calc(1.2*var(--u));background:#06164f;border:1px solid #8fdcff;margin:calc(1.2*var(--u)) 0 calc(.6*var(--u))}.rkcard .rkbar i{display:block;height:100%;background:#ffd400;width:0}
+.rkcard .rkx{font-size:calc(2.2*var(--u));color:#cfe9ff}
+#rkWait{font-size:calc(4.2*var(--u));font-style:italic;color:#ffd400;text-align:center;padding:calc(5*var(--u)) 0 calc(2*var(--u));animation:blink 1.4s infinite}
+#rkWaitSub,#rkQN{font-size:calc(2.2*var(--u));color:#8fdcff;text-align:center;margin-bottom:calc(1*var(--u))}
+#rkBoard{margin-top:calc(2*var(--u))}#rkBoard h4{font-size:calc(2.4*var(--u));font-style:italic;color:#8fdcff;margin-bottom:calc(.4*var(--u))}#rkBoard .pl.me{background:rgba(63,155,255,.25)}#rkBoard .pl span{font-size:calc(2.4*var(--u))}
 .lob.one{width:min(calc(80*var(--u)),calc(94*var(--w)))}
 .rhint{font-size:calc(2*var(--u));color:#8fdcff;margin-bottom:calc(1*var(--u))}
 #toasts{position:absolute;right:calc(1.5*var(--u));top:calc(12*var(--u));width:calc(30*var(--u));display:flex;flex-direction:column;gap:calc(1*var(--u));z-index:50}
@@ -481,7 +488,7 @@ body.mob .panel{font-size:calc(3*var(--u))}body.mob .panel h3{font-size:calc(3.8
 body.mob .pl span{font-size:calc(3.6*var(--u))}body.mob .pl button{font-size:calc(3*var(--u));padding:calc(.8*var(--u)) calc(2*var(--u))}
 body.mob .pl i,body.mob .pl em{font-size:calc(2.6*var(--u))}
 #mBack{position:absolute;left:calc(2.4*var(--u));top:calc(2.4*var(--u));z-index:60;pointer-events:auto;font-family:var(--display);font-weight:800;font-style:italic;font-size:calc(3.6*var(--u));letter-spacing:.06em;color:#fff;background:rgba(0,0,0,.7);border:calc(.4*var(--u)) solid #8fdcff;padding:calc(.8*var(--u)) calc(2.4*var(--u));transform:skewX(-8deg);cursor:pointer}
-body.mob[data-scr="mode"] #mBack,body.mob[data-scr="diff"] #mBack,body.mob[data-scr="auth"] #mBack,body.mob[data-scr="lanname"] #mBack,body.mob[data-scr="lanlobby"] #mBack,body.mob[data-scr="room"] #mBack,body.mob[data-scr="rlobby"] #mBack,body.mob[data-scr="settings"] #mBack,body.mob[data-scr="select"] #mBack{display:block}
+body.mob[data-scr="mode"] #mBack,body.mob[data-scr="diff"] #mBack,body.mob[data-scr="auth"] #mBack,body.mob[data-scr="lanname"] #mBack,body.mob[data-scr="lanlobby"] #mBack,body.mob[data-scr="room"] #mBack,body.mob[data-scr="ranked"] #mBack,body.mob[data-scr="rlobby"] #mBack,body.mob[data-scr="settings"] #mBack,body.mob[data-scr="select"] #mBack{display:block}
 body.mob[data-scr="lanlobby"] #mBack,body.mob[data-scr="rlobby"] #mBack{display:none}
 body.mob #toasts{right:calc(1.5*var(--u));left:calc(1.5*var(--u));width:auto;top:10%}
 body.mob .toast{font-size:calc(3.4*var(--u))}body.mob .tb button{font-size:calc(3.2*var(--u));padding:calc(1*var(--u))}
@@ -626,12 +633,17 @@ body.mob #title::before{background:var(--homeImg) 100% 100% / auto 68% no-repeat
     <div class="legal">Controllers supported · <b>M</b> mute music · <b>F11</b> fullscreen</div>
   </section>
 
-  <section id="mode" class="screen menu hidden"><div class="onl hidden"><i></i><span></span></div><h2 class="mh">GAME MODE</h2><div class="mlist"><button class="btn" id="bBots">PLAY AGAINST BOTS</button><button class="btn" id="bMulti">MULTIPLAYER</button><button class="btn" id="bSet">SETTINGS</button></div><div class="mfoot"><b>↑ ↓</b> + <b>ENTER</b> or click · <b>ESC</b> back</div></section>
+  <section id="mode" class="screen menu hidden"><div class="onl hidden"><i></i><span></span></div><h2 class="mh">GAME MODE</h2><div class="mlist"><button class="btn" id="bBots">PLAY AGAINST BOTS</button><button class="btn" id="bMulti">MULTIPLAYER</button><button class="btn" id="bRanked">RANKED</button><button class="btn" id="bSet">SETTINGS</button></div><div class="mfoot"><b>↑ ↓</b> + <b>ENTER</b> or click · <b>ESC</b> back</div></section>
   <section id="diff" class="screen menu hidden"><h2 class="mh">BOT DIFFICULTY</h2><div class="mlist"><button class="btn">EASY</button><button class="btn">MEDIUM</button><button class="btn">HARD</button><button class="btn">EXTREME</button></div><div class="mfoot"><b>ESC</b> back</div></section>
   <section id="auth" class="screen menu hidden"></section>
   <section id="lanname" class="screen menu hidden"><h2 class="mh">LAN MULTIPLAYER</h2><div class="mlist"><input id="lName" maxlength="16" placeholder="YOUR NAME" autocomplete="off" spellcheck="false"><button class="btn" id="bLanJoin">FIND PLAYERS ON MY WI-FI</button><div id="lanMsg"></div></div><div class="mfoot">Pick any name you like · same Wi-Fi = same lobby · <b>ESC</b> back</div></section>
   <section id="lanlobby" class="screen menu hidden"><div class="lob-top"><h2 class="mh">LAN <small id="lanMe"></small></h2><button class="btn sm" id="bLanName">CHANGE NAME</button><button class="btn sm" id="bLanLeave">LEAVE</button></div><div class="lob one"><div class="panel"><h3>PLAYERS ON YOUR WI-FI</h3><div id="lanHint" class="rhint"></div><div id="lanList"></div></div></div><div class="mfoot">Invite someone to a 1v1 · LAN matches don't count toward any leaderboard · <b>ESC</b> leave</div></section>
 
+  <section id="ranked" class="screen menu hidden"><h2 class="mh">RANKED</h2><div class="mlist">
+    <div id="rkOut"><input id="kUser" maxlength="16" placeholder="USERNAME" autocomplete="username" spellcheck="false"><input id="kPass" type="password" maxlength="40" placeholder="PASSWORD" autocomplete="current-password" style="margin-top:calc(1.6*var(--u))"><button class="btn" id="bRkLogin" style="margin-top:calc(1.6*var(--u))">LOG IN</button><button class="btn sm" id="bRkSignup" style="margin-top:calc(1.6*var(--u))">CREATE ACCOUNT</button></div>
+    <div id="rkIn" class="hidden"><div class="rkcard"><div class="rkn" id="rkRank">STUDENT</div><div class="rke" id="rkElo">1000 ELO</div><div class="rkbar"><i id="rkBar"></i></div><div class="rkx" id="rkNext"></div><div class="rkx" id="rkWL"></div></div><button class="btn" id="bRkQueue" style="margin-top:calc(2*var(--u))">QUEUE</button><button class="btn sm" id="bRkLogout" style="margin-top:calc(1.6*var(--u))">LOG OUT</button><div id="rkBoard"></div></div>
+    <div id="rkQ" class="hidden"><div id="rkWait">LOOKING FOR OPPONENT…</div><div id="rkWaitSub"></div><div id="rkQN"></div><button class="btn" id="bRkCancel" style="margin-top:calc(1.6*var(--u))">CANCEL</button></div>
+    <div id="rkMsg"></div></div><div class="mfoot">Two games per match · you swap sides for game 2 · <b>ESC</b> back</div></section>
   <section id="room" class="screen menu hidden"><h2 class="mh">ROOM CODE</h2><div class="mlist"><input id="rName" maxlength="16" placeholder="YOUR NAME" autocomplete="off" spellcheck="false"><input id="rCode" maxlength="12" placeholder="ROOM CODE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="bRoomJoin">JOIN ROOM</button><button class="btn sm" id="bRoomRand">MAKE A RANDOM CODE</button><button class="btn sm" id="bRoomBack">BACK TO GLOBAL LOBBY</button><div id="roomMsg"></div></div><div class="mfoot">Same code = same room · no account needed · <b>ESC</b> back</div></section>
   <section id="rlobby" class="screen menu hidden"><div class="lob-top"><h2 class="mh"><span id="rlTitle">GLOBAL LOBBY</span> <small id="rlCode"></small></h2><button class="btn sm" id="bGlRoom">PRIVATE ROOM</button><button class="btn sm" id="bRoomLeave">BACK</button></div><div class="lob one"><div class="panel"><h3 id="rlHead">PLAYERS ONLINE</h3><div id="glNameRow" style="display:flex;gap:calc(1.2*var(--u));margin-bottom:calc(1.4*var(--u))"><input id="glName" maxlength="16" placeholder="YOUR NAME" autocomplete="off" spellcheck="false" style="flex:1;min-width:0;font-size:calc(2.8*var(--u));padding:calc(.8*var(--u)) calc(1.4*var(--u))"><button class="btn sm" id="bGlName">SET NAME</button></div><div id="rlHint" class="rhint"></div><div id="rlist"></div></div></div><div class="mfoot" id="rlFoot"></div></section>
 
@@ -3319,14 +3331,14 @@ const M = { phase: '', t: 0, round: 1, stocks: [STOCKS, STOCKS], wins: [0, 0], t
 const preview = [null, null];
 let stageBuilt = false;
 
-const el = { settings: $('#settings'), title: $('#title'), mode: $('#mode'), diff: $('#diff'), auth: $('#auth'), lanname: $('#lanname'), lanlobby: $('#lanlobby'), room: $('#room'), rlobby: $('#rlobby'), select: $('#select'), vs: $('#vs'), hud: $('#hud'), result: $('#result'), pause: $('#pause'), ann: $('#announce'), sub: $('#sub'), flash: $('#flash'), fade: $('#fade'), loading: $('#loading') };
+const el = { settings: $('#settings'), title: $('#title'), mode: $('#mode'), diff: $('#diff'), auth: $('#auth'), lanname: $('#lanname'), lanlobby: $('#lanlobby'), room: $('#room'), ranked: $('#ranked'), rlobby: $('#rlobby'), select: $('#select'), vs: $('#vs'), hud: $('#hud'), result: $('#result'), pause: $('#pause'), ann: $('#announce'), sub: $('#sub'), flash: $('#flash'), fade: $('#fade'), loading: $('#loading') };
 function syncVid(first) {
-  const menu = ['mode', 'diff', 'auth', 'lanname', 'lanlobby', 'room', 'rlobby', 'settings'].includes(first);
+  const menu = ['mode', 'diff', 'auth', 'lanname', 'lanlobby', 'room', 'ranked', 'rlobby', 'settings'].includes(first);
   document.body.classList.toggle('menuvid', menu);
   document.body.classList.toggle('onvs', first === 'vs');   // blurred school photo behind menu screens (not the title page)
 }
 $('#bPlay').addEventListener('click', e => { e.stopPropagation(); if (scene === 'title') { SFX.ok(); go('mode'); } });
-function show(...ids) { syncVid(ids[0]); document.body.dataset.scr = ids[0]; for (const k of ['settings', 'title', 'mode', 'diff', 'auth', 'lanname', 'lanlobby', 'room', 'rlobby', 'select', 'vs', 'hud', 'result', 'pause', 'loading']) el[k].classList.toggle('hidden', !ids.includes(k)); }
+function show(...ids) { syncVid(ids[0]); document.body.dataset.scr = ids[0]; for (const k of ['settings', 'title', 'mode', 'diff', 'auth', 'lanname', 'lanlobby', 'room', 'ranked', 'rlobby', 'select', 'vs', 'hud', 'result', 'pause', 'loading']) el[k].classList.toggle('hidden', !ids.includes(k)); }
 function announce(txt, cls = '') { ev('ann', txt, cls); const a = el.ann; a.className = 'announce'; void a.offsetWidth; a.textContent = txt; a.className = 'announce show ' + cls; }
 function clearAnn() { ev('clr'); el.ann.textContent = ''; el.ann.className = 'announce'; el.sub.innerHTML = ''; }
 function sub(txt) { ev('sub', txt); el.sub.innerHTML = txt ? '<span>' + txt + '</span>' : ''; }
@@ -3543,13 +3555,14 @@ function nextRoundOrEnd() {
 }
 function endMatch(fw) {
   const w = fw ?? (stocksOn() ? (M.stocks[0] > M.stocks[1] ? 0 : 1) : (M.wins[0] > M.wins[1] ? 0 : 1)), wf = F[w], lf = F[1 - w];
-  ev('end', w); if (MODE === 'online' && net.role === 'host') send({ t: 'result', id: net.id, w, kos: M.kos, dmg: M.dmg });
+  ev('end', w, M.wins[0], M.wins[1]); if (MODE === 'online' && net.role === 'host') send({ t: 'result', id: net.id, w, kos: M.kos, dmg: M.dmg });
   scene = 'result'; M.phase = 'end'; clearCine(); clearRain(); clearAnn(); fx.clear(); for (const p of projectiles) matchScene.remove(p.m); projectiles.length = 0;
   lf.root.visible = false; lf.alive = false; wf.alive = true; wf.spawn(0); wf.x = 0; wf.setState('win'); wf.tag.visible = false; wf.root.visible = true; M.winnerIdx = w;
   $('#resWho').textContent = TE[picks[w]].name; $('#resWho').style.color = w ? '#6c9bff' : '#ff5d6c';
   $('#resWin').textContent = LBL[w] === 'YOU' ? 'YOU WIN' : LBL[w] + ' WINS'; $('.res-opts').innerHTML = MODE === 'online' ? '<span><b>ESC</b> BACK TO LOBBY</span>' : '<span><b>ENTER</b> REMATCH</span><span><b>ESC</b> CHARACTER SELECT</span>';
   $('#resScore').textContent = stocksOn() ? `LIVES LEFT  ${M.stocks[0]}  –  ${M.stocks[1]}` : `${M.wins[0]}  –  ${M.wins[1]}`;
   show('result'); SFX.win(); camSnap = true;
+  if (RK.on && !RK.ff && !RK.done) rkGameEnd(w);
 }
 $('#fade').addEventListener('click', () => { });
 
@@ -3603,6 +3616,7 @@ function step(rdt) {
   else if (scene === 'lanname') { if (gotEsc) go('mode'); }
   else if (scene === 'lanlobby') { if (gotEsc) lanLeave(); }
   else if (scene === 'room') { if (gotEsc) glBack(); }
+  else if (scene === 'ranked') { if (gotEsc) rkBack(); else if (gotEnter && RKUI.me && !RKUI.q && !rkBusy) rkQueue(); }
   else if (scene === 'rlobby') { if (gotEsc) lbExit(); }
   else if (scene === 'vs') { vsT += rdt; if (vsT > 2.3) { scene = 'transition'; fadeTo(beginMatch); } }
   else if (scene === 'match') matchTick(rdt, gotEsc, gotQ);
@@ -3884,6 +3898,7 @@ function netDown(ws) {
   if (net.ws !== ws) return; net.ws = null; net.user = null;
   const R = net.lb, wasOnline = MODE === 'online';
   if (net.role) { net.role = null; MODE = ''; el.pause.classList.add('hidden'); ovl = false; }
+  if (R && R.kind === 'ranked' && !R.dead) { rkConnLost(); return; }   // ranked never silently reconnects: a match in progress is a forfeit, a queue is simply left
   if (R && !R.dead) {   // we were in a lobby: stay on its screen and reconnect by ourselves
     R.ready = false; R.mem = [];
     if (wasOnline && ['select', 'vs', 'match', 'result'].includes(scene)) go('rlobby'); else if (scene === 'rlobby') renderRoom();
@@ -3921,9 +3936,12 @@ const NH = {
   match_start(m) {
     MODE = 'online'; net.gone = false; net.role = m.host ? 'host' : 'guest'; net.opp = m.opp; net.id = m.id; net.ev = []; net.evq = []; net.snap = null; net.rin = { cur: {}, pe: {} }; net.q = 1; net.hist = []; net.hs = 0; net.hsQ = 0; net.ph = []; net.phT = 0; net.phS = 0; net.skipSfxHit = 0; net.lastSend = 0; net.lastIn = null; net.sn = 0; net.qt = new Float64Array(512); net.ping = 0; net.acc = 0;
     $('#toasts').innerHTML = ''; el.pause.classList.add('hidden'); ovl = paused = false; scene = 'transition'; fadeTo(enterSelect);
+    if (m.rk) rkMatchStart(m);   // ranked: the server paired us (game 1) or flipped the sides (game 2)
   },
+  rkcount(m) { RKUI.n = m.n | 0; if (scene === 'ranked' && RKUI.q) rkRender(); },
   opp_left() {
     if (!net.role) return; net.gone = true;
+    if (RK.on && !RK.done && scene !== 'match') { rkOppLeftIdle(); return; }
     if (scene === 'result') { info('Opponent left the match'); net.role = null; return; }   // the match was already decided: stay on the result screen
     if (scene === 'match') { forfeitWin(); return; }   // they quit mid-fight: the player who stayed wins
     info('Opponent left, you win by forfeit!'); net.role = null; MODE = ''; el.pause.classList.add('hidden'); ovl = false; go(net.lb ? 'rlobby' : 'lanlobby');
@@ -4042,7 +4060,7 @@ function procEv() {
     else if (k === 'ko') { $('#card' + (e[1] + 1)).classList.add('ko'); el.flash.classList.add('on'); setTimeout(() => el.flash.classList.remove('on'), 60); shake = .8; }
     else if (k === 'rsp') { $('#card' + (e[1] + 1)).classList.remove('ko'); }
     else if (k === 'rnd') { fx.clear(); $('#card1').classList.remove('ko'); $('#card2').classList.remove('ko'); }
-    else if (k === 'end') { endMatch(e[1]); return; }
+    else if (k === 'end') { if (e.length > 3) M.wins = [e[2] | 0, e[3] | 0]; endMatch(e[1]); return; }   // the host sends the final round score along, so ranked counts the same rounds on both sides
   }
 }
 function guestTick(dt) {
@@ -4070,7 +4088,7 @@ function updatePing(dt) {
    MENUS
    ===================================================================== */
 let focusI = 0;
-function go(name) { kbListen = null; scene = 'transition'; fadeTo(() => { scene = name; show(name); focusI = 0; setStatus('menu'); if (name === 'settings') refreshSettings(); if (name === 'lanlobby') renderLan(); if (name === 'rlobby') renderRoom(); }); }
+function go(name) { kbListen = null; scene = 'transition'; fadeTo(() => { scene = name; show(name); focusI = 0; setStatus('menu'); if (name === 'settings') refreshSettings(); if (name === 'lanlobby') renderLan(); if (name === 'rlobby') renderRoom(); if (name === 'ranked') rkRender(); }); }
 function menuNav(inp, enter) { const b = $$('.btn', el[scene]).filter(x => x.offsetParent); if (!b.length) return; focusI = Math.min(focusI, b.length - 1); if (inp.dP || inp.uP) { focusI = (focusI + (inp.dP ? 1 : -1) + b.length) % b.length; SFX.move(); } b.forEach((x, i) => x.classList.toggle('foc', i === focusI)); if (enter) b[focusI].click(); }
 function menuBack() { if (scene === 'settings' || scene === 'auth') go('mode'); else if (scene === 'mode') go('title'); else if (scene === 'diff') { scene = 'transition'; fadeTo(() => { scene = 'select'; show('select'); unlockPlayer(1); }); } }
 function enterSelect() {
@@ -4082,11 +4100,11 @@ function enterSelect() {
 }
 function selectBack() { if (MODE === 'bot') { if (locked[1]) unlockPlayer(1); else if (locked[0]) unlockPlayer(0); else go('mode'); } else if (locked[0]) unlockPlayer(0); else leaveOnline(); }
 function forfeitWin() {   // the opponent left a live match: end it right now with a win for whoever stayed
-  const me = myIdx(); if (ctrlOpen) toggleCtrl(false);
+  const me = myIdx(); if (RK.on && !RK.done) RK.ff = true; if (ctrlOpen) toggleCtrl(false);
   el.pause.classList.add('hidden'); ovl = paused = false; net.role = null;   // role off = nothing more to relay (the server already credits the forfeit)
-  endMatch(me); $('#resWin').textContent = 'YOU WIN'; $('#resScore').textContent = 'OPPONENT LEFT · WIN BY FORFEIT'; info('Opponent left the match, you win!');
+  endMatch(me); $('#resWin').textContent = 'YOU WIN'; $('#resScore').textContent = 'OPPONENT LEFT · WIN BY FORFEIT'; info('Opponent left the match, you win!'); if (RK.on && RK.ff && !RK.done) rkSettleForfeit();
 }
-function leaveOnline() { send({ t: 'leave' }); net.role = null; net.ping = 0; pingEl.classList.add('hidden'); MODE = ''; el.pause.classList.add('hidden'); ovl = false; go(net.lb ? 'rlobby' : 'lanlobby'); }
+function leaveOnline() { if (RK.on) { rkLeave(); return; } send({ t: 'leave' }); net.role = null; net.ping = 0; pingEl.classList.add('hidden'); MODE = ''; el.pause.classList.add('hidden'); ovl = false; go(net.lb ? 'rlobby' : 'lanlobby'); }
 function afterLock() {
   if (!(locked[0] && locked[1])) return;
   if (MODE === 'bot') setTimeout(() => { if (scene === 'select' && locked[0] && locked[1]) { scene = 'transition'; fadeTo(() => { scene = 'diff'; show('diff'); focusI = 1; }); } }, 350);
@@ -4216,9 +4234,9 @@ function lbSendJoin(R) {
   return new Promise((res, rej) => {
     let done = false;
     const fin = (f, v) => { if (done) return; done = true; clearTimeout(tm); R.onReady = R.onErr = null; f(v); };
-    const tm = setTimeout(() => fin(rej, new Error(R.kind === 'global' ? 'The server did not answer. Make sure the newest server.js is deployed.' : 'That room did not answer. Try again.')), 10000);
+    const tm = setTimeout(() => fin(rej, new Error(R.kind === 'global' || R.kind === 'ranked' ? 'The server did not answer. Make sure the newest server.js is deployed.' : 'That room did not answer. Try again.')), 10000);
     R.onReady = () => fin(res); R.onErr = e => fin(rej, e);
-    send(R.kind === 'global' ? { t: 'global', name: R.want } : { t: 'lan', name: R.want, room: R.code });
+    send(R.kind === 'ranked' ? { t: 'ranked', name: R.want, uid: FB.prof ? FB.prof.uid : '', elo: FB.prof ? FB.prof.elo | 0 : 0, last: RKS.last || '' } : R.kind === 'global' ? { t: 'global', name: R.want } : { t: 'lan', name: R.want, room: R.code });
   });
 }
 async function lbJoin(kind, name, code, status) {
@@ -4297,6 +4315,208 @@ $('#bRoomRand').onclick = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; 
 $('#rCode').addEventListener('input', e => { e.target.value = rmCode(e.target.value); });
 $('#rName').addEventListener('input', e => { e.target.value = rmClean(e.target.value); });
 ['#rName', '#rCode'].forEach(s => $(s).addEventListener('keydown', e => { if (e.key === 'Enter') rmEnter(); else if (e.key === 'Escape') { e.target.blur(); glBack(); } }));
+
+/* =====================================================================
+   RANKED MODE  (the game server runs the queue, accounts + Elo live in Firebase)
+   RANKED button -> log in -> QUEUE: the server pairs you with the closest Elo it can find (never the player you
+   just fought; the allowed gap widens the longer you wait) -> you play TWO games, the server swaps who is
+   player 1 / player 2 for game 2 -> Elo is saved to your Firebase account.
+   ===================================================================== */
+// >>> PASTE YOUR FIREBASE WEB APP CONFIG HERE (Firebase console > Project settings > Your apps > Web app > "firebaseConfig"):
+//     const FIREBASE_CONFIG = { apiKey: '...', authDomain: '...', projectId: '...', storageBucket: '...', messagingSenderId: '...', appId: '...' };
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCAV9Op3iIWhyxVPiDmukdl7kt4ZDYNkW8",
+  authDomain: "smashbhsranked.firebaseapp.com",
+  databaseURL: "https://smashbhsranked-default-rtdb.firebaseio.com",
+  projectId: "smashbhsranked",
+  storageBucket: "smashbhsranked.firebasestorage.app",
+  messagingSenderId: "989930848635",
+  appId: "1:989930848635:web:4b3f297c87c5b03eacbdde"
+};
+// Rank ladder: [name, Elo needed]. Edit freely. Everyone starts at RK_START (Student).
+const RK_START = 1000;
+const RANKS = [['STUDENT', 0], ['JANITOR', 1100], ['SUBSTITUTE', 1220], ['TEACHER', 1360], ['COUNCILOR', 1520], ['VICE PRINCIPAL', 1700], ['PRINCIPAL', 1900]];
+const rkRankOf = e => { let r = 0; RANKS.forEach((x, i) => { if (e >= x[1]) r = i; }); return r; };
+// winner gains (winner's rounds won over both games * 2); every 5 Elo of difference moves that by 1 (favourite wins: less, underdog wins: more); loser loses the same; always at least 1
+const rkDelta = (winElo, loseElo, winRounds) => { const base = winRounds * 2, skew = Math.floor(Math.abs(winElo - loseElo) / 5); return Math.max(1, winElo >= loseElo ? base - skew : base + skew); };
+
+/* ---- Firebase accounts (username + password; a username becomes username@ssbhs.game behind the scenes) ---- */
+const FB = { auth: null, db: null, p: null, user: null, prof: null };
+const FB_SRC = ['https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js', 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js', 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'];
+function fbLoad() {
+  if (window.firebase && window.firebase.firestore && window.firebase.auth) return Promise.resolve();
+  if (FB.p) return FB.p;
+  FB.p = (async () => { for (const u of FB_SRC) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = u; sc.onload = res; sc.onerror = () => { sc.remove(); rej(new Error('Could not load accounts. Check your connection.')); }; document.head.appendChild(sc); }); })().catch(e => { FB.p = null; throw e; });
+  return FB.p;
+}
+async function fbInit() {
+  if (!FIREBASE_CONFIG) throw new Error('Accounts are not set up yet.');
+  if (FB.auth) return;
+  await fbLoad();
+  const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+  FB.auth = firebase.auth(app); FB.db = firebase.firestore(app);
+  await new Promise(res => { const un = FB.auth.onAuthStateChanged(u => { FB.user = u; un(); res(); }); });
+  FB.auth.onAuthStateChanged(u => { FB.user = u; if (!u) FB.prof = null; });
+}
+const fbEmail = n => String(n).toLowerCase() + '@ssbhs.game';
+async function fbLoadProf() {
+  const u = FB.user; if (!u) { FB.prof = null; return null; }
+  const ref = FB.db.collection('users').doc(u.uid), d = await ref.get();
+  if (d.exists) FB.prof = d.data(); else { FB.prof = { name: rmClean(u.displayName) || 'Player', elo: RK_START, w: 0, l: 0, d: 0 }; await ref.set(FB.prof); }
+  FB.prof.uid = u.uid; return FB.prof;
+}
+async function fbSignup(name, pw) { await fbInit(); const c = await FB.auth.createUserWithEmailAndPassword(fbEmail(name), pw); FB.user = c.user; try { await c.user.updateProfile({ displayName: name }); } catch (e) {} const o = { name, elo: RK_START, w: 0, l: 0, d: 0 }; await FB.db.collection('users').doc(c.user.uid).set(o); FB.prof = Object.assign({ uid: c.user.uid }, o); }
+async function fbLogin(name, pw) { await fbInit(); const c = await FB.auth.signInWithEmailAndPassword(fbEmail(name), pw); FB.user = c.user; await fbLoadProf(); }
+async function fbApply(delta, res) {   // add Elo + a win / loss / draw to MY account (transaction, so it can never be lost to a stale copy)
+  await fbInit(); const ref = FB.db.collection('users').doc(FB.user.uid);
+  const nu = await FB.db.runTransaction(async t => {
+    const d = await t.get(ref), cur = d.exists ? d.data() : { name: rmClean(FB.user.displayName) || 'Player', elo: RK_START, w: 0, l: 0, d: 0 };
+    const o = { name: cur.name, elo: Math.max(0, (cur.elo | 0) + delta), w: (cur.w | 0) + (res === 'w' ? 1 : 0), l: (cur.l | 0) + (res === 'l' ? 1 : 0), d: (cur.d | 0) + (res === 'd' ? 1 : 0) };
+    t.set(ref, o); return o;
+  });
+  FB.prof = Object.assign({ uid: FB.user.uid }, nu); return FB.prof;
+}
+function rkErr(e) {
+  const c = e && e.code || '', m = {
+    'auth/email-already-in-use': 'That username is taken', 'auth/invalid-credential': 'Wrong username or password', 'auth/wrong-password': 'Wrong username or password',
+    'auth/user-not-found': 'Wrong username or password', 'auth/invalid-email': 'Username: letters, numbers and _ only', 'auth/weak-password': 'Password: at least 6 characters',
+    'auth/network-request-failed': 'Network error. Check your connection.', 'auth/too-many-requests': 'Too many tries. Wait a bit and try again.',
+    'auth/operation-not-allowed': 'Turn on Email/Password sign-in in the Firebase console', 'permission-denied': 'Firebase rules blocked that (see the setup notes)'
+  };
+  return m[c] || (e && e.message && !/^(peer|dial|closed|timeout|cancelled)$/.test(e.message) ? String(e.message).slice(0, 90) : 'Something went wrong. Try again.');
+}
+/* ---- one ranked match (two games) ---- */
+let RK = { on: false }, rkBusy = false;
+const RKS = { last: rmSaved('ssbhs_rklast') };   // uid of the opponent I fought last: never matched with them twice in a row (the server remembers it too)
+const RKUI = { me: false, q: false, n: 0 };
+const rkEloNow = () => FB.prof ? FB.prof.elo | 0 : RK_START;
+function rkPendSet() { try { localStorage.setItem('ssbhs_rkpend', JSON.stringify({ uid: RK.myUid, ouid: RK.ouid, oelo: RK.oelo, elo: RK.myElo })); } catch (e) {} }
+function rkPendClr() { try { localStorage.removeItem('ssbhs_rkpend'); } catch (e) {} }
+async function rkApplyPending() {   // closed the tab in the middle of a ranked match = forfeit, applied next time you open ranked
+  let p = null; try { p = JSON.parse(localStorage.getItem('ssbhs_rkpend') || 'null'); } catch (e) {}
+  if (!p || !FB.prof || p.uid !== FB.prof.uid) return;
+  rkPendClr(); RKS.last = p.ouid || ''; try { localStorage.setItem('ssbhs_rklast', RKS.last); } catch (e) {}
+  const d = rkDelta(p.oelo | 0, p.elo | 0, 4); await fbApply(-d, 'l'); info('You left your last ranked match early: -' + d + ' Elo');
+}
+function rkMatchStart(m) {   // match_start from the server: game 1 = a new pairing, game 2 = same two players with the sides swapped
+  if (!net.lb || net.lb.kind !== 'ranked' || !FB.prof) return;
+  if (m.game === 2 && RK.on) { RK.game = 2; clearTimeout(RK.tm); clearTimeout(RK.tm2); return; }
+  RK = { on: true, game: 1, gDone: 0, myR: 0, oppR: 0, myG: 0, oppG: 0, ouid: String(m.ouid || '').slice(0, 64), oelo: Math.max(0, m.oelo | 0), myElo: FB.prof.elo | 0, myUid: FB.prof.uid, done: false, ff: false, tm: 0, tm2: 0 };
+  RKUI.q = false; rkPendSet();
+  info('MATCH FOUND vs ' + net.opp + ' · ' + RANKS[rkRankOf(RK.oelo)][0] + ' · ' + RK.oelo + ' ELO');
+}
+function rkRememberOpp() { RKS.last = RK.ouid; try { localStorage.setItem('ssbhs_rklast', RK.ouid); } catch (e) {} }
+function rkGameEnd(w) {   // a game of the match finished (both players run this)
+  const mi = myIdx(); RK.myR += M.wins[mi] | 0; RK.oppR += M.wins[1 - mi] | 0; if (w === mi) RK.myG++; else RK.oppG++; RK.gDone++;
+  if (RK.gDone >= 2) return rkFinish();
+  $('.res-opts').innerHTML = '<span>GAME 2 OF 2 · SIDES SWAP · STARTING…</span>'; $('#resScore').textContent += '  ·  GAME 1 OF 2';
+  clearTimeout(RK.tm); clearTimeout(RK.tm2);
+  RK.tm = setTimeout(() => { if (RK.on && !RK.done) send({ t: 'rk2' }); }, 4500);   // let the result sink in, then tell the server we are ready: it starts game 2 once BOTH players are
+  RK.tm2 = setTimeout(() => { if (RK.on && !RK.done && RK.game === 1) rkOppLeftIdle(); }, 35000);   // the other player never got ready: treat it as them leaving
+}
+function rkFinish() {
+  let r; if (RK.myG !== RK.oppG) r = RK.myG > RK.oppG ? 'w' : 'l'; else r = RK.myR > RK.oppR ? 'w' : RK.myR < RK.oppR ? 'l' : 'd';
+  rkSettle(r, RK.myR, RK.oppR);
+}
+function rkSettleForfeit() { rkSettle('w', RK.myR + 2 * (2 - RK.gDone), RK.oppR); }   // opponent left: every game not finished counts 2-0 to the player who stayed
+function rkSettle(r, mine, opp) {
+  if (RK.done) return; RK.done = true; clearTimeout(RK.tm); clearTimeout(RK.tm2); rkPendClr(); rkRememberOpp();
+  let d = 0; if (r === 'w') d = rkDelta(RK.myElo, RK.oelo, mine); else if (r === 'l') d = -rkDelta(RK.oelo, RK.myElo, opp);
+  const rs = `ROUNDS ${mine} – ${opp}`;
+  $('.res-opts').innerHTML = '<span><b>ESC</b> BACK TO RANKED</span>';
+  $('#resWin').textContent = r === 'w' ? 'YOU WIN THE MATCH' : r === 'l' ? 'YOU LOSE THE MATCH' : 'MATCH DRAWN';
+  $('#resScore').textContent = rs + '  ·  SAVING ELO…';
+  const before = rkRankOf(RK.myElo);
+  fbApply(d, r).then(nu => {
+    const i = rkRankOf(nu.elo), sg = d >= 0 ? '+' : '';
+    $('#resScore').textContent = `${rs}  ·  ${sg}${d} ELO  ·  ${nu.elo}  ·  ${RANKS[i][0]}`;
+    if (scene !== 'result') info(`${sg}${d} ELO · ${nu.elo} · ${RANKS[i][0]}`);
+    if (i > before) info('RANK UP! You are now ' + RANKS[i][0]); else if (i < before) info('You dropped to ' + RANKS[i][0]);
+    rkRender(); rkBoard();
+  }).catch(e => { $('#resScore').textContent = rs + '  ·  ELO COULD NOT BE SAVED (' + rkErr(e) + ')'; });
+}
+function rkOppLeftIdle() {   // opponent gone while no fight was running (character select, VS screen, between the two games)
+  const onResult = scene === 'result'; rkSettleForfeit(); net.role = null; info('Opponent left, you win by forfeit!');
+  if (!onResult) { MODE = ''; el.pause.classList.add('hidden'); ovl = false; rkHome(); }
+}
+function rkHome() { RK = { on: false }; RKUI.q = false; const R = net.lb; setTimeout(() => { if (net.lb === R) lbLeaveQuiet(); }, 350); go('ranked'); }
+function rkLeave() {   // I left (ESC / quit): before the match is over that's a forfeit, after it it's just "back"
+  if (!RK.done) {
+    const d = rkDelta(RK.oelo, RK.myElo, RK.oppR + 2 * (2 - RK.gDone)); RK.done = true; clearTimeout(RK.tm); clearTimeout(RK.tm2); rkPendClr(); rkRememberOpp();
+    fbApply(-d, 'l').then(() => { info('You forfeited the ranked match: -' + d + ' Elo'); rkRender(); rkBoard(); }).catch(() => {});
+  }
+  send({ t: 'leave' }); net.role = null; net.ping = 0; pingEl.classList.add('hidden'); MODE = ''; el.pause.classList.add('hidden'); ovl = false; rkHome();
+}
+function rkConnLost() {   // the connection to the server dropped while ranked was open
+  const inMatch = RK.on && !RK.done;
+  if (inMatch) {
+    const d = rkDelta(RK.oelo, RK.myElo, RK.oppR + 2 * (2 - RK.gDone)); RK.done = true; clearTimeout(RK.tm); clearTimeout(RK.tm2); rkPendClr(); rkRememberOpp();
+    fbApply(-d, 'l').then(() => { info('Connection lost: that match counts as a forfeit, -' + d + ' Elo'); rkRender(); rkBoard(); }).catch(() => {});
+  }
+  RK = { on: false }; RKUI.q = false; lbLeaveQuiet(); MODE = ''; el.pause.classList.add('hidden'); ovl = false;
+  $('#rkMsg').textContent = inMatch ? 'Connection lost during the match' : 'Connection lost. Press QUEUE to try again.'; go('ranked');
+}
+
+/* ---- ranked screen ---- */
+function rkRender() {
+  const me = !!(FB.user && FB.prof), q = RKUI.q && me; RKUI.me = me;
+  $('#rkOut').classList.toggle('hidden', me); $('#rkIn').classList.toggle('hidden', !me || q); $('#rkQ').classList.toggle('hidden', !q);
+  if (!FIREBASE_CONFIG) $('#rkMsg').textContent = 'ACCOUNTS ARE NOT SET UP YET (Firebase config missing)';
+  if (!me) return;
+  const e = FB.prof.elo | 0, i = rkRankOf(e), nx = RANKS[i + 1], lo = RANKS[i][1];
+  $('#rkRank').textContent = RANKS[i][0]; $('#rkElo').textContent = FB.prof.name + ' · ' + e + ' ELO';
+  $('#rkBar').style.width = (nx ? Math.min(100, Math.max(0, (e - lo) / (nx[1] - lo) * 100)) : 100) + '%';
+  $('#rkNext').textContent = nx ? (nx[1] - e) + ' ELO TO ' + nx[0] : 'TOP RANK';
+  $('#rkWL').textContent = (FB.prof.w | 0) + ' W · ' + (FB.prof.l | 0) + ' L · ' + (FB.prof.d | 0) + ' D';
+  if (q) {
+    const R = net.lb; $('#rkWait').textContent = R && R.ready ? 'LOOKING FOR OPPONENT…' : 'CONNECTING…';
+    $('#rkWaitSub').textContent = RKS.last ? 'You will not be matched with the player you just fought' : '';
+    $('#rkQN').textContent = R && R.ready ? (RKUI.n > 1 ? RKUI.n + ' PLAYERS IN THE QUEUE' : 'YOU ARE THE ONLY ONE IN THE QUEUE') + ' · ' + RANKS[i][0] + ' · ' + e + ' ELO' : '';
+  }
+}
+async function rkBoard() {   // top 5 by Elo (needs the Firestore rules from FIREBASE-SETUP.txt; if they don't allow it the list just stays hidden)
+  const box = $('#rkBoard'); if (!box || !FB.db || !FB.user) return;
+  try {
+    const sn = await FB.db.collection('users').orderBy('elo', 'desc').limit(5).get(); let h = '', n = 0;
+    sn.forEach(d => { const u = d.data() || {}, you = d.id === FB.user.uid; n++; h += `<div class="pl${you ? ' me' : ''}"><span>${n}. ${esc(rmClean(u.name) || 'Player')}${you ? ' (YOU)' : ''}</span><i>${RANKS[rkRankOf(u.elo | 0)][0]}</i><em>${u.elo | 0}</em></div>`; });
+    box.innerHTML = n ? '<h4>TOP 5</h4>' + h : '';
+  } catch (e) { box.innerHTML = ''; }
+}
+async function rkOpen(msg) {
+  lbLeaveQuiet(); lanDrop(); RKUI.q = false; $('#rkMsg').textContent = msg || ''; go('ranked');
+  if (!FIREBASE_CONFIG) return;
+  try { await fbInit(); if (FB.user && !FB.prof) await fbLoadProf(); await rkApplyPending(); } catch (e) { $('#rkMsg').textContent = rkErr(e); }
+  rkRender(); rkBoard();
+}
+async function rkAuth(signup) {
+  if (rkBusy) return;
+  const name = rmClean($('#kUser').value), pw = $('#kPass').value, msg = $('#rkMsg');
+  if (!FIREBASE_CONFIG) { msg.textContent = 'ACCOUNTS ARE NOT SET UP YET (Firebase config missing)'; return; }
+  if (name.length < 3) { msg.textContent = 'Username: 3-16 letters, numbers or _'; return; }
+  if (pw.length < 6) { msg.textContent = 'Password: at least 6 characters'; return; }
+  rkBusy = true; msg.textContent = signup ? 'Creating account…' : 'Logging in…';
+  try { await (signup ? fbSignup : fbLogin)(name, pw); msg.textContent = ''; $('#kPass').value = ''; await rkApplyPending(); rkBoard(); }
+  catch (e) { msg.textContent = rkErr(e); }
+  finally { rkBusy = false; rkRender(); }
+}
+async function rkQueue() {
+  if (rkBusy || RKUI.q || !FB.prof) return;
+  const msg = $('#rkMsg'); rkBusy = true; $('#bRkQueue').disabled = true; SFX.ok(); msg.textContent = '';
+  try {
+    await rkApplyPending();
+    RKUI.q = true; RKUI.n = 0; rkRender();
+    await lbJoin('ranked', FB.prof.name, '', t => { msg.textContent = t; });
+    if (!net.lb) return; msg.textContent = ''; rkRender();
+  } catch (e) { RKUI.q = false; if (!e || e.message !== 'cancelled') msg.textContent = rkErr(e); rkRender(); }
+  finally { rkBusy = false; $('#bRkQueue').disabled = false; }
+}
+function rkCancel() { RKUI.q = false; lbLeaveQuiet(); $('#rkMsg').textContent = ''; rkRender(); }
+function rkBack() { if (RKUI.q) { rkCancel(); return; } if (rkBusy) return; lbLeaveQuiet(); go('mode'); }   // ESC: cancel the search first, then leave
+$('#bRanked').onclick = () => rkOpen();
+$('#bRkLogin').onclick = () => rkAuth(false); $('#bRkSignup').onclick = () => rkAuth(true); $('#bRkQueue').onclick = rkQueue; $('#bRkCancel').onclick = rkCancel;
+$('#bRkLogout').onclick = async () => { try { if (FB.auth) await FB.auth.signOut(); } catch (e) {} FB.user = null; FB.prof = null; $('#rkMsg').textContent = ''; $('#rkBoard').innerHTML = ''; rkRender(); };
+$('#kUser').addEventListener('input', e => { e.target.value = rmClean(e.target.value); });
+['#kUser', '#kPass'].forEach(q => $(q).addEventListener('keydown', e => { if (e.key === 'Enter') rkAuth(false); else if (e.key === 'Escape') { e.target.blur(); go('mode'); } }));
 
 $$('#diff .btn').forEach((b, i) => b.onclick = () => { BOT.lv = i; SFX.ok(); startVS(); });
 

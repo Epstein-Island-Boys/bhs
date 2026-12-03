@@ -1,4 +1,4 @@
-// SUPER SMASH BHS server: serves the game page, runs the LAN lobby (grouped by Wi-Fi) and relays matches.
+// SUPER SMASH BHS server: serves the game page, runs the lobbies (Wi-Fi / global / private rooms / RANKED queue) and relays matches.
 // Run it on one computer (node server.js, or npm start; no npm install needed), then everyone on the same Wi-Fi opens one of the addresses it prints.
 // If you host it online instead (e.g. Render), players are still grouped by their network, so only people
 // on the same Wi-Fi / router see each other in the LAN lobby.
@@ -42,16 +42,54 @@ let presTm = null, presLast = -1;
 const presCount = () => { let n = 0; wss.clients.forEach(w => { if (w.pres && w.readyState === 1) n++; }); return n; };
 function presPush() { presTm = null; const n = presCount(); if (n === presLast) return; presLast = n; const msg = JSON.stringify({ t: 'online', n }); wss.clients.forEach(w => { if (w.pres && w.readyState === 1) w.send(msg); }); }
 const presChanged = () => { if (!presTm) presTm = setTimeout(presPush, 400); };   // batch bursts of joins / leaves into one broadcast
-const on = new Map(), matches = new Map(), invs = new Map(); let mid = 1;   // on: key -> {ws, n, g, status, match}; key = group|name
+const on = new Map(), matches = new Map(), invs = new Map(); let mid = 1;
+const rpairs = new Map(), rkLast = new Map(); let rpid = 1;   // ranked: pairs (one pair = two games), and who each account fought last (uid -> uid)   // on: key -> {ws, n, g, status, match}; key = group|name
 const key = (g, n) => g + '|' + String(n || '').trim().toLowerCase();
 const tx = (w, o) => { if (w && w.readyState === 1) w.send(JSON.stringify(o)); };
 const to = (k, o) => { const c = on.get(k); if (c) tx(c.ws, o); };
-const bcast = g => { const l = [...on.values()].filter(c => c.g === g).map(c => ({ n: c.n, s: c.match ? 'match' : c.status })); on.forEach(c => { if (c.g === g) tx(c.ws, { t: 'players', l }); }); };
+const bcast = g => {
+  if (g === 'ranked') { const n = [...on.values()].filter(c => c.g === g && c.rk && !c.match).length; on.forEach(c => { if (c.g === g) tx(c.ws, { t: 'rkcount', n }); }); return; }   // the ranked queue is anonymous: nobody sees who is queued, nobody can be invited
+  const l = [...on.values()].filter(c => c.g === g).map(c => ({ n: c.n, s: c.match ? 'match' : c.status })); on.forEach(c => { if (c.g === g) tx(c.ws, { t: 'players', l }); });
+};
 function endFor(k) {   // leave current match; the opponent is told
-  const c = on.get(k); if (!c || !c.match) return; const m = matches.get(c.match); c.match = null; if (!m) return;
+  const c = on.get(k); if (!c || !c.match) return; const m = matches.get(c.match); c.match = null; rkEnd(c); if (!m) return;
   matches.delete(m.id); const o = m.a === k ? m.b : m.a, oc = on.get(o); if (oc && oc.match === m.id) oc.match = null;
   to(o, { t: 'opp_left' }); bcast(c.g);
 }
+
+/* ---- RANKED: a queue with no names shown. Pairs are made by closest Elo (the allowed gap widens the longer you wait, so nobody waits forever),
+   never the player you fought last, and every pair plays TWO games with the sides swapped (the game-1 host is random, game 2 flips it). ---- */
+function rkEnd(c) {   // c leaves / loses the ranked pair it is in
+  if (!c || !c.rp) return; const p = rpairs.get(c.rp); c.rp = null; if (!p) return; rpairs.delete(p.id);
+  const o = on.get(p.a === c.k ? p.b : p.a); if (o && o.rp === p.id) o.rp = null;
+}
+function rkGame(p) {   // start game p.game of a ranked pair (a fresh relay match each time)
+  const ca = on.get(p.a), cb = on.get(p.b); if (!ca || !cb) { rpairs.delete(p.id); if (ca) ca.rp = null; if (cb) cb.rp = null; return; }
+  const h = p.game === 1 ? p.h1 : (p.h1 === p.a ? p.b : p.a), ch = on.get(h), cg = on.get(h === p.a ? p.b : p.a);
+  const mt = { id: mid++, a: ch.k, b: cg.k }; matches.set(mt.id, mt); ch.match = cg.match = mt.id;
+  const st = (me, o, host) => ({ t: 'match_start', id: mt.id, host, opp: o.n, rk: 1, game: p.game, ouid: o.rk.uid, oelo: o.rk.elo });
+  tx(ch.ws, st(ch, cg, 1)); tx(cg.ws, st(cg, ch, 0));
+}
+function rkPair() {
+  const q = [...on.values()].filter(c => c.g === 'ranked' && c.rk && !c.match), now = Date.now(); let made = false;
+  for (;;) {
+    let best = null;
+    for (let i = 0; i < q.length; i++) for (let j = i + 1; j < q.length; j++) {
+      const a = q[i], b = q[j]; if (a.match || b.match) continue;
+      if (rkLast.get(a.rk.uid) === b.rk.uid || rkLast.get(b.rk.uid) === a.rk.uid || a.rk.last === b.rk.uid || b.rk.last === a.rk.uid) continue;   // never the same opponent twice in a row
+      const wait = (now - Math.min(a.rk.since, b.rk.since)) / 1000, d = Math.abs(a.rk.elo - b.rk.elo);
+      if (d > 150 + wait * 50) continue;   // starts at 150 Elo apart, +50 per second of waiting
+      if (!best || d < best.d) best = { a, b, d };
+    }
+    if (!best) break;
+    const { a, b } = best, p = { id: rpid++, a: a.k, b: b.k, h1: Math.random() < .5 ? a.k : b.k, game: 1, ready: {} };
+    rpairs.set(p.id, p); a.rp = b.rp = p.id; rkLast.set(a.rk.uid, b.rk.uid); rkLast.set(b.rk.uid, a.rk.uid);
+    if (rkLast.size > 4000) rkLast.delete(rkLast.keys().next().value);
+    rkGame(p); made = true;
+  }
+  if (made) bcast('ranked');
+}
+setInterval(rkPair, 1500);   // the allowed Elo gap grows with waiting time, so look again every moment
 wss.on('connection', (ws, req) => {
   let me = null; let g = netOf(req); ws.alive = true;
   ws.on('error', () => {}); ws.on('pong', () => { ws.alive = true; });
@@ -81,12 +119,26 @@ wss.on('connection', (ws, req) => {
       if ([...on.values()].filter(c => c.g === g).length >= (glob ? 150 : 32)) return tx(ws, { t: 'lan', ok: 0, err: glob ? 'The global lobby is full, try again in a minute' : 'This lobby is full' });
       let n = base, i = 2; while (on.has(key(g, n)) && i < 100) n = base.slice(0, 14) + i++;
       if (on.has(key(g, n))) return tx(ws, { t: 'lan', ok: 0, err: 'That name is taken, try another' });
-      me = key(g, n); on.set(me, { ws, n, g, status: 'menu', match: null });
+      me = key(g, n); on.set(me, { ws, n, g, k: me, status: 'menu', match: null });
       tx(ws, { t: 'lan', ok: 1, n }); bcast(g); return;
     }
+    if (m.t === 'ranked') {   // join the RANKED queue (account name + Firebase uid + current Elo come from the game page)
+      if (me) return; g = 'ranked';
+      const base = cleanName(m.name), uid = String(m.uid || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+      if (!base || uid.length < 6) return tx(ws, { t: 'lan', ok: 0, err: 'Log in to play ranked' });
+      for (const [k0, c0] of on) if (c0.g === 'ranked' && c0.rk && c0.rk.uid === uid) {   // same account again (reload, second tab): the newest connection replaces an idle old one
+        if (c0.match) return tx(ws, { t: 'lan', ok: 0, err: 'This account is already in a ranked match' });
+        on.delete(k0); try { c0.ws.terminate(); } catch (e) {}
+      }
+      if ([...on.values()].filter(c => c.g === g).length >= 150) return tx(ws, { t: 'lan', ok: 0, err: 'The ranked queue is full, try again in a minute' });
+      let n = base, i = 2; while (on.has(key(g, n)) && i < 100) n = base.slice(0, 14) + i++;
+      me = key(g, n); on.set(me, { ws, n, g, k: me, status: 'menu', match: null, rp: null, rk: { uid, elo: Math.max(0, Math.min(9999, m.elo | 0)), last: String(m.last || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64), since: Date.now() } });
+      tx(ws, { t: 'lan', ok: 1, n }); bcast(g); rkPair(); return;
+    }
     if (!me) return; const c = on.get(me); if (!c || c.ws !== ws) return;
-    if (m.t === 'status') { if (m.s === 'menu' || m.s === 'bot') { c.status = m.s; bcast(g); } }
+    if (m.t === 'status') { if (g !== 'ranked' && (m.s === 'menu' || m.s === 'bot')) { c.status = m.s; bcast(g); } }
     else if (m.t === 'invite') {   // always delivered, even if the target is mid-match or fighting a bot
+      if (g === 'ranked') return tx(ws, { t: 'err', msg: 'No invites in ranked' });
       const t = key(g, m.to); if (t === me || !on.has(t)) return tx(ws, { t: 'err', msg: 'Player is offline' });
       const id = me + '>' + t; clearTimeout((invs.get(id) || {}).tm);
       invs.set(id, { tm: setTimeout(() => { invs.delete(id); to(t, { t: 'invite_gone', from: c.n }); }, 30000) });
@@ -99,6 +151,12 @@ wss.on('connection', (ws, req) => {
       to(f, { t: 'match_start', id: mt.id, host: 1, opp: c.n }); to(me, { t: 'match_start', id: mt.id, host: 0, opp: on.get(f).n }); bcast(g);
     } else if (m.t === 'rel') {
       const mt = matches.get(c.match); if (mt) to(mt.a === me ? mt.b : mt.a, { t: 'rel', d: m.d });
+    } else if (m.t === 'rk2') {   // ranked: this player is ready for game 2; when BOTH are, the sides swap and the next game starts
+      const p = rpairs.get(c.rp); if (!p || p.game !== 1) return; p.ready[me] = 1;
+      if (p.ready[p.a] && p.ready[p.b]) {
+        const ca = on.get(p.a), cb = on.get(p.b); if (!ca || !cb) return;
+        matches.delete(ca.match); ca.match = cb.match = null; p.game = 2; rkGame(p);
+      }
     } else if (m.t === 'leave') endFor(me);
     // 'started' / 'result' / 'ping': nothing to record, LAN matches don't touch any leaderboard
   });

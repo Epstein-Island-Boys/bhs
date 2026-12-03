@@ -6,3 +6,14 @@ MULTIPLAYER (V56)
 - IMPORTANT: redeploy server.js to Cloud Run with this version (it adds the global lobby). Cloud Run settings: max instances = 1,
   request timeout = 3600 s, allow unauthenticated access.
 - The server address is set in index.html:  const SERVER_URL = 'wss://smashbhs-1013441680060.us-east4.run.app';
+
+RANKED MODE (added in V57, ported from V42 onto the V56 server-relay system)
+- Main menu > RANKED. Log in / create an account (see FIREBASE-SETUP.txt, one-time), then QUEUE.
+- The SERVER now runs the ranked queue (no PeerJS / room host any more). IMPORTANT: redeploy server.js to Cloud Run, the old one has no ranked queue.
+- Pairing: closest Elo first (starts at 150 apart, +50 per second of waiting, so nobody waits forever), never the player you fought last.
+  The queue is anonymous: no player list, no invites.
+- A match is TWO games. The server picks a random player 1 for game 1 and swaps the sides for game 2 (both pick characters again).
+- Elo: winner gains (rounds won across both games x 2), +1 for every 5 Elo the winner was BELOW the loser (-1 if above); loser loses the same; minimum 1.
+  Games won decide the match, rounds break a 1-1 tie, still equal = draw (no Elo change).
+- Leaving mid-match (ESC > Q), closing the tab or losing connection = forfeit: the other player is credited 2-0 on every unfinished game.
+- Ranks (edit RANKS near the bottom of index.html): Student 0, Janitor 1100, Substitute 1220, Teacher 1360, Councilor 1520, Vice Principal 1700, Principal 1900. Everyone starts at 1000.
