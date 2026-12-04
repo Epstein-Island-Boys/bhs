@@ -16,7 +16,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{uid} {
-      // any signed-in player can read profiles (the TOP 5 list on the ranked screen)
+      // any signed-in player can read profiles (the LEADERBOARD screen reads every player)
       allow read: if request.auth != null;
       // you can only create YOUR profile, and only as a fresh 1000-Elo Student
       allow create: if request.auth != null && request.auth.uid == uid
@@ -39,7 +39,7 @@ That is all. Test: open the game, RANKED, CREATE ACCOUNT, then QUEUE (use a seco
 If something goes wrong, the ranked screen shows the reason:
   "Turn on Email/Password sign-in in the Firebase console"  -> step 1
   "Firebase rules blocked that"                             -> step 2 (rules not published, or the database was not created)
-  TOP 5 list missing                                        -> the rules above were not published (everything else still works)
+  LEADERBOARD empty                                         -> the rules above were not published (everything else still works)
 
 HONEST LIMIT: Elo is saved from the player's own browser (there is no trusted server writing it), so a determined cheater
 could edit their own number within what the rules allow. The rules above stop the easy cheats (editing someone else, jumping
