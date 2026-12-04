@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- REMINDER FOR ANYONE EDITING THIS FILE (people and AI assistants): every change to the code must also bump GAME_VERSION in the main <script> (search for GAME_VERSION). -->
 <head>
 <meta charset="utf-8">
 <title>SUPER SMASH BHS</title>
@@ -752,7 +753,7 @@ body.mob .onl .onn{font-size:calc(4.4*var(--u))}body.mob .onl span{font-size:cal
 
   <!-- TITLE -->
   <section id="title" class="screen hidden">
-    <div class="tlogo"></div><div class="ver62"><span>V62</span></div>
+    <div class="tlogo"></div><div class="ver62"><span>V62.3</span></div>
     <div class="onl hidden"><i></i><b class="onn">0</b><span>PLAYERS ONLINE</span></div>
     <div class="title-play">
       <button class="play-btn" id="bPlay" type="button"><i class="tri"></i><span>PLAY</span></button>
@@ -765,7 +766,7 @@ body.mob .onl .onn{font-size:calc(4.4*var(--u))}body.mob .onl span{font-size:cal
     <div class="legal">Controllers supported · <b>M</b> mute music · <b>F11</b> fullscreen</div>
   </section>
 
-  <section id="mode" class="screen menu hidden"><div class="onl hidden"><i></i><b class="onn">0</b><span>PLAYERS ONLINE</span></div><h2 class="mh">GAME MODE <em class="vchip">V62</em></h2><div class="msub">PICK HOW YOU PLAY</div><div class="mlist"><button class="btn go" id="bBots">PLAY AGAINST BOTS</button><button class="btn go" id="bMulti">MULTIPLAYER</button><button class="btn go" id="bRanked">RANKED</button><button class="btn go" id="bSet">SETTINGS</button><button class="btn sm" id="bSkin">TEACHER SKIN REMOVAL FORM</button></div><div class="mfoot"><b>↑ ↓</b> + <b>ENTER</b> or click · <b>ESC</b> back</div></section>
+  <section id="mode" class="screen menu hidden"><div class="onl hidden"><i></i><b class="onn">0</b><span>PLAYERS ONLINE</span></div><h2 class="mh">GAME MODE <em class="vchip">V62.3</em></h2><div class="msub">PICK HOW YOU PLAY</div><div class="mlist"><button class="btn go" id="bBots">PLAY AGAINST BOTS</button><button class="btn go" id="bMulti">MULTIPLAYER</button><button class="btn go" id="bRanked">RANKED</button><button class="btn go" id="bSet">SETTINGS</button><button class="btn sm" id="bSkin">TEACHER SKIN REMOVAL FORM</button></div><div class="mfoot"><b>↑ ↓</b> + <b>ENTER</b> or click · <b>ESC</b> back</div></section>
   <section id="skin" class="screen menu hidden"><h2 class="mh skin-h">TEACHER SKIN REMOVAL FORM</h2><div class="mlist"><a class="btn skin-a" id="bSkinForm" href="https://forms.gle/AiqisN27djD3QoMT7" target="_blank" rel="noopener noreferrer">https://forms.gle/AiqisN27djD3QoMT7</a><div class="skin-note">We respect your choice if you don't want to be in this game. You can fill this out and we can remove you from the game &lt;3</div><button class="btn" id="bSkinBack">BACK</button></div><div class="mfoot"><b>ESC</b> back</div></section>
   <section id="opts" class="screen menu hidden"><h2 class="mh">MATCH OPTIONS</h2><div class="msub">SET UP YOUR FIGHT</div><div class="mlist"><button class="btn opt" id="oDiff" type="button"><span class="ol"></span><span class="ov"></span></button><div class="btn opt" id="oRounds"><span class="ol">ROUNDS <small>1 - 10</small></span><span class="ov"><button class="stp" id="oRM" type="button" tabindex="-1" aria-label="fewer rounds">&minus;</button><input id="oRIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" spellcheck="false" aria-label="Rounds, 1 to 10"><button class="stp" id="oRP" type="button" tabindex="-1" aria-label="more rounds">+</button></span></div><button class="btn opt" id="oUlt" type="button"><span class="ol"></span><span class="ov"></span></button><button class="btn opt" id="oMap" type="button"><span class="ol"></span><span class="ov"></span></button><div class="opt-hint" id="oHint"></div><button class="btn go" id="oStart">START MATCH</button></div><div class="mfoot"><b>&uarr; &darr;</b> pick &middot; <b>&larr; &rarr;</b> change &middot; <b>ENTER</b> on ROUNDS to type a number &middot; <b>ESC</b> back</div></section>
   <section id="auth" class="screen menu hidden"></section>
@@ -785,7 +786,7 @@ body.mob .onl .onn{font-size:calc(4.4*var(--u))}body.mob .onl span{font-size:cal
 .ldb-bar .btn.on{background:#ffd400;color:#06123a}
 #ldbQ{font:inherit;font-size:calc(2.4*var(--u));padding:calc(.8*var(--u)) calc(1.4*var(--u));width:calc(24*var(--u));max-width:50%;background:rgba(2,10,44,.85);color:#fff;border:2px solid #3f9bff;text-transform:none}
 #ldbMsg{min-height:calc(3*var(--u));font-size:calc(2.2*var(--u));color:#8fdcff;text-align:center}
-.ldr{display:grid;grid-template-columns:calc(6*var(--u)) 1fr calc(9*var(--u)) calc(7*var(--u)) calc(7*var(--u)) calc(9*var(--u));align-items:center;gap:calc(1*var(--u));padding:calc(.7*var(--u)) calc(1.4*var(--u));background:rgba(2,10,44,.7);border-bottom:1px solid rgba(255,255,255,.12);font-size:calc(2.4*var(--u))}
+.ldr{display:grid;grid-template-columns:calc(6*var(--u)) 1fr calc(9*var(--u)) calc(7*var(--u)) calc(7*var(--u)) calc(6*var(--u)) calc(9*var(--u));align-items:center;gap:calc(1*var(--u));padding:calc(.7*var(--u)) calc(1.4*var(--u));background:rgba(2,10,44,.7);border-bottom:1px solid rgba(255,255,255,.12);font-size:calc(2.4*var(--u))}
 .ldr>*{text-align:right;white-space:nowrap}.ldr>:nth-child(2){text-align:left;overflow:hidden;text-overflow:ellipsis}
 .ldr small{display:block;font-size:calc(1.5*var(--u));color:#8fdcff;line-height:1.1}
 .ldr.me{background:rgba(63,155,255,.28)}.ldr.hit{outline:3px solid #ffd400;background:rgba(255,212,0,.18)}
@@ -793,11 +794,11 @@ body.mob .onl .onn{font-size:calc(4.4*var(--u))}body.mob .onl span{font-size:cal
 .ldr .act{color:#ffd400}
 .ldb-pg{display:flex;justify-content:center;align-items:center;gap:calc(2*var(--u));font-size:calc(2.4*var(--u))}
 .ldb-pg .btn.sm{width:auto;padding:calc(.8*var(--u)) calc(2*var(--u));font-size:calc(2.2*var(--u))}
-body.mob .ldr{grid-template-columns:calc(7*var(--u)) 1fr calc(10*var(--u)) calc(7*var(--u)) calc(7*var(--u)) calc(10*var(--u));font-size:calc(2.6*var(--u))}
+body.mob .ldr{grid-template-columns:calc(7*var(--u)) 1fr calc(10*var(--u)) calc(7*var(--u)) calc(7*var(--u)) calc(7*var(--u)) calc(10*var(--u));font-size:calc(2.6*var(--u))}
 body.mob #lboard{overflow-y:auto}body.mob #ldbQ{width:46%;max-width:none}
 </style>
   <section id="lboard" class="screen menu hidden"><h2 class="mh">LEADERBOARD</h2><div class="msub" id="ldbCount"></div><div class="ldb-box">
-    <div class="ldb-bar" id="ldbSorts"><button class="btn sm on" data-s="elo">ELO</button><button class="btn sm" data-s="w">WINS</button><button class="btn sm" data-s="l">LOSSES</button><button class="btn sm" data-s="r">WIN/LOSS RATIO</button><button class="btn sm" id="ldbDir">▼ HIGHEST FIRST</button></div>
+    <div class="ldb-bar" id="ldbSorts"><button class="btn sm on" data-s="elo">ELO</button><button class="btn sm" data-s="w">WINS</button><button class="btn sm" data-s="l">LOSSES</button><button class="btn sm" data-s="d">DRAWS</button><button class="btn sm" data-s="r">WIN/LOSS RATIO</button><button class="btn sm" id="ldbDir">▼ HIGHEST FIRST</button></div>
     <div class="ldb-bar"><input id="ldbQ" maxlength="16" placeholder="SEARCH PLAYER" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn sm" id="ldbFind">FIND</button><button class="btn sm" id="ldbMe">FIND ME</button></div>
     <div id="ldbMsg"></div><div id="ldbRows"></div>
     <div class="ldb-pg"><button class="btn sm" id="ldbPrev">◀ PREV</button><span id="ldbPage"></span><button class="btn sm" id="ldbNext">NEXT ▶</button></div>
@@ -817,6 +818,10 @@ body.mob #lboard{overflow-y:auto}body.mob #ldbQ{width:46%;max-width:none}
        <h3>GRAPHICS</h3>
        <div class="gfx-row" id="gfxRow"></div>
        <div class="beta-d" id="gfxDesc"></div>
+       <h3>ONLINE PLAY (PLAYER 2)</h3>
+       <div class="gfx-row" id="netRow"><button class="btn sm" data-n="smooth">SMOOTH</button><button class="btn sm" data-n="responsive">RESPONSIVE</button></div>
+       <div class="beta-d" id="netDesc"></div>
+       <div class="beta-d"><b>NOTE:</b> this only changes how the game looks and feels for the player who joined (player 2). The player who hosts always sees the real game. <b>SMOOTH</b> can make your own controls feel delayed (about as long as your ping), especially on a slow connection. <b>RESPONSIVE</b> can make your fighter rubber band or snap back to a different spot when your game and the host's game disagree. Try both and keep whichever feels better. Saved on this device.</div>
        <div id="kbSec" style="display:flex;flex-direction:column;gap:calc(1.4*var(--u))"><h3>CONTROLS</h3>
        <div class="beta-d">Click a slot, then press the key you want. <b>BACKSPACE</b> clears a slot, <b>ESC</b> cancels. Every action can have up to 3 keys. Saved on this device.</div>
        <div id="kbList" class="kb-list"></div>
@@ -925,6 +930,15 @@ body.mob #lboard{overflow-y:auto}body.mob #ldbQ{width:46%;max-width:none}
 'use strict';
 const T = THREE, TE = window.TEACHERS;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+/* ==========================================================================
+   VERSION  -  *** UPDATE THIS EVERY TIME THE CODE CHANGES ***
+   Whoever edits this project (a person or an AI assistant) must bump GAME_VERSION below on EVERY change to the game or server (and set SERVER_VERSION at the top of server.js to the same value),
+   however small, and mention the new version in the reply / changelog. It is the only place to edit: the badge under the title
+   logo and the chip on the GAME MODE screen both read it. Format: V<major>.<minor>, e.g. V62.1 -> V62.2 for a small change, V63 for a big one.
+   (The zip name should match, e.g. blacksburgbhs-v62.2.zip.)
+   ========================================================================== */
+const GAME_VERSION = 'V62.3';
+$$('.ver62 span, .vchip').forEach(e => { e.textContent = GAME_VERSION; }); document.title = document.title.replace(/\s*V\d+(\.\d+)?$/i, '') + ' ' + GAME_VERSION;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const approach = (v, t, d) => v < t ? Math.min(v + d, t) : Math.max(v - d, t);
@@ -1746,11 +1760,11 @@ const SP = [
 ];
 // Jay Mathis' own special: a Pop Quiz-style burst of 4 hardware items. 1.25x knockback, cooldown 1.15x faster (5s / 1.15).
 const PAPER_KB = { base: 5.5, gr: .08 };   // ORIGINAL Pop Quiz knockback: Mathis / Lewis specials scale from this, so the Pop Quiz buff doesn't change them
-const SP_MATHIS = { n: 'HARDWARE TOSS', d: 'Fast hardware burst attack.', cd: +(5 / 1.15).toFixed(2), dur: .8, burst: 4 };
+const SP_MATHIS = { n: 'HARDWARE TOSS', d: 'Fast hardware burst attack.', cd: +(5 / 1.15 * 1.5).toFixed(2), dur: .8, burst: 4 };
 // Greg Lewis' own special: YAM YEET. Two big yams / sweet potatoes (~2x the Pop Quiz paper). Recharges 1.2x faster than Pop Quiz (5s / 1.2), 1.45x the Pop Quiz knockback.
-const SP_LEWIS = { n: 'YAM YEET', d: 'Hurls two huge yams across the stage. Heavy knockback. If both land, the target is stunned 1.5s.', cd: +(5 / 1.2).toFixed(2), dur: .8, yams: 2 };
+const SP_LEWIS = { n: 'YAM YEET', d: 'Hurls two huge yams across the stage. Heavy knockback. If both land, the target is stunned 1s.', cd: +(5 / 1.2 * 1.5).toFixed(2), dur: .8, yams: 2 };
 const YAM_HIT = { dmg: 7, base: PAPER_KB.base * 1.45, gr: PAPER_KB.gr * 1.45, ang: 18, pow: 4 };
-const BURST_HIT = { dmg: 4, base: PAPER_KB.base * 1.25, gr: PAPER_KB.gr * 1.25, ang: 18, pow: 4 };
+const BURST_HIT = { dmg: 4, base: PAPER_KB.base * 1.1, gr: PAPER_KB.gr * 1.1, ang: 18, pow: 4 };
 
 /* =====================================================================
    PROJECTILES
@@ -1882,8 +1896,8 @@ function updateProjectiles(dt) {
       const h = Object.assign({}, p.hit || ATK.paper); p.owner.dirOverride = Math.sign(p.vx);
       if (o.receive(h, p.owner, p.x, p.y, Math.sign(p.vx))) {
         dead = true;
-        if (p.vol && ++p.vol.hits >= 2 && o.alive) {   // BOTH yams landed: stun 1.5s (same stun as Detention Stun)
-          p.vol.hits = -99; o.setState('stun'); o.stunT = 1.5; o.vx = 0; o.flash = 1; fx.burst(o.x, o.y + 3, 10, 0x66e0ff, 5, .6); SFX.break();
+        if (p.vol && ++p.vol.hits >= 2 && o.alive) {   // BOTH yams landed: stun 1s
+          p.vol.hits = -99; o.setState('stun'); o.stunT = 1; o.vx = 0; o.flash = 1; fx.burst(o.x, o.y + 3, 10, 0x66e0ff, 5, .6); SFX.break();
         }
       }
     }
@@ -3787,7 +3801,7 @@ $('#startbar').addEventListener('click', () => { if (locked[0] && locked[1]) { i
 
 /* ---------- VS + MATCH ---------- */
 function startVS() {
-  if (scene === 'vs') return; scene = 'vs'; SFX.go(); LBL = MODE === 'bot' ? ['YOU', 'BOT'] : net.role === 'host' ? [net.user, net.opp] : [net.opp, net.user]; preview[0].root.visible = preview[1].root.visible = true;
+  if (scene === 'vs') return; scene = 'vs'; SFX.go(); LBL = MODE === 'bot' ? ['YOU', 'BOT'] : net.role === 'host' ? [net.user, net.opp] : net.role === 'spec' ? [net.spA, net.spB] : [net.opp, net.user]; preview[0].root.visible = preview[1].root.visible = true;
   $('#vsn1').textContent = TE[picks[0]].name; $('#vsn2').textContent = TE[picks[1]].name;
   show('vs'); preview[0].state = 'win'; preview[1].state = 'win'; vsT = 0;
 }
@@ -3805,7 +3819,7 @@ function beginMatch() {
   $('#card1 .ctag').textContent = LBL[0]; $('#card2 .ctag').textContent = LBL[1];
   F.forEach((f, i) => { $('.spbar span', $('#card' + (i + 1))).textContent = f.spec.n; });
   scene = 'match'; show('hud'); camSnap = true;
-  if (MODE === 'online' && net.role === 'guest') return;
+  if (MODE === 'online' && (net.role === 'guest' || net.role === 'spec')) return;
   setStatus(MODE === 'bot' ? 'bot' : 'menu'); if (MODE === 'online') send({ t: 'started' }); BOT.t = 0; BOT.c = {}; setupRound();
 }
 function setupRound() {
@@ -3993,7 +4007,7 @@ function step(rdt) {
   if (MODE === 'bot' && scene === 'match' && F[1] && M.phase === 'fight') inputs[1] = botRead(F[1], F[0], rdt); else if (MODE === 'online' && net.role === 'host') inputs[1] = takeRemote();
   const edgeAny = anyKeyEdge || (padAny && !prevPadAny); prevPadAny = padAny; padAny = false;
   const gotEnter = enterEdge, gotEsc = escEdge, gotQ = qEdge; anyKeyEdge = enterEdge = escEdge = qEdge = false;
-  const tq = tauntQ.splice(0), mf = F[myIdx()]; if (tq.length && scene === 'match' && tauntOn() && mf && mf.alive && !paused && !ctrlOpen && !ovl) for (const n of tq) { const txt = tauntText(n); if (!txt) continue; if (MODE === 'online') { if (clock < tauntNext) continue; tauntNext = clock + .8; rel({ k: 'taunt', t: txt }); } mf.say(txt); }
+  const tq = tauntQ.splice(0), mf = F[myIdx()]; if (tq.length && net.role !== 'spec' && scene === 'match' && tauntOn() && mf && mf.alive && !paused && !ctrlOpen && !ovl) for (const n of tq) { const txt = tauntText(n); if (!txt) continue; if (MODE === 'online') { if (clock < tauntNext) continue; tauntNext = clock + .8; rel({ k: 'taunt', t: txt }); } mf.say(txt); }
   stageAnim.forEach(f => f(clock)); if (CB_FLAG) tickFlag(rdt);
 
   if (scene === 'title') { if (gotEnter || edgeAny || inputs[0].okP) { SFX.ok(); go('mode'); } }
@@ -4021,6 +4035,7 @@ function step(rdt) {
       if (net.ev.length || netBacklog() < 12000) { rel(snapshot()); net.ev = []; }   // link is backed up: skip a state-only update instead of queueing stale ones (events always go out)
     }
   }
+  if (MODE === 'online' && net.role && (scene === 'match' || scene === 'result')) netPingTick(rdt);
   if (scene === 'select' || scene === 'vs') {
     for (const f of preview) if (f) { f.t += rdt; f.animate(rdt); const bob = scene === 'vs' ? 0 : Math.sin(clock * .8 + f.i) * .25; f.m.fig.rotation.y = (f.i ? -1 : 1) * (.42 + bob * .5) + (f.state === 'win' ? Math.sin(f.t * 2) * .3 : 0); }
     if (scene === 'vs') { const k = Math.min(vsT / .5, 1); preview.forEach((f, i) => { f.root.scale.setScalar(2.1); f.root.position.set((i ? 1 : -1) * lerp(14, 4.2 * MX(), 1 - Math.pow(1 - k, 3)), -1.9, 0); }); }
@@ -4039,7 +4054,7 @@ function matchTick(rdt, gotEsc, gotQ) {
     if (gotEsc && ctrlOpen) { toggleCtrl(false); gotEsc = false; }
     if (gotEsc) { ovl = !ovl; el.pause.classList.toggle('hidden', !ovl); }
     if (ovl && gotQ) { leaveOnline(); return; }
-    if (net.role === 'guest') { guestTick(rdt); return; }
+    if (net.role === 'guest' || net.role === 'spec') { guestTick(rdt); return; }
     gotEsc = false;
   }
   if (gotEsc && ctrlOpen) { toggleCtrl(false); gotEsc = false; }
@@ -4320,11 +4335,22 @@ const NH = {
   invited(m) { addInvite(m.from); },
   invite_gone(m) { $$('.toast[data-from="' + m.from + '"]').forEach(x => x.remove()); },
   declined(m) { info(m.n + ' declined your invite'); },
-  err(m) { info(m.msg); },
+  err(m) { clearTimeout(net.specWait); info(m.msg); },
   match_start(m) {
-    MODE = 'online'; net.gone = false; net.role = m.host ? 'host' : 'guest'; net.opp = m.opp; net.id = m.id; net.ev = []; net.evq = []; net.snap = null; net.rin = { cur: {}, pe: {} }; net.q = 1; net.hist = []; net.hs = 0; net.hsQ = 0; net.ph = []; net.phT = 0; net.phS = 0; net.skipSfxHit = 0; net.lastSend = 0; net.lastIn = null; net.sn = 0; net.qt = new Float64Array(512); net.ping = 0; net.acc = 0;
+    MODE = 'online'; net.gone = false; net.role = m.host ? 'host' : 'guest'; net.opp = m.opp; net.id = m.id; net.ev = []; net.evq = []; net.snap = null; net.rin = { cur: {}, pe: {} }; net.q = 1; net.pgAt = performance.now(); net.pgs = []; net.sps = []; net.hist = []; net.hs = 0; net.hsQ = 0; net.ph = []; net.phT = 0; net.phS = 0; net.skipSfxHit = 0; net.lastSend = 0; net.lastIn = null; net.sn = 0; net.qt = new Float64Array(512); net.ping = 0; net.acc = 0;
     $('#toasts').innerHTML = ''; el.pause.classList.add('hidden'); ovl = paused = false; scene = 'transition'; fadeTo(enterSelect);
     if (m.rk) rkMatchStart(m);   // ranked: the server paired us (game 1) or flipped the sides (game 2)
+  },
+  pong(m) { pingSample('sps', performance.now() - m.ts); if (m.v) net.srvVer = m.v; },
+  specn(m) { net.specN = m.n | 0; },   // how many people are watching this match (players only)
+  spec_start(m) {   // we are now WATCHING someone else's match: we see exactly what the host sees, and send nothing but a ping
+    clearTimeout(net.specWait); let d; try { d = JSON.parse(m.relay).d; } catch (e) { return; } if (!d || d.k !== 'go') return;
+    MODE = 'online'; net.gone = false; net.role = 'spec'; net.opp = m.a; net.spA = m.a; net.spB = m.b; net.id = m.id; net.ev = []; net.evq = []; net.snap = null; net.rin = { cur: {}, pe: {} }; net.q = 1; net.pgAt = performance.now(); net.pgs = []; net.sps = []; net.hist = []; net.hs = 0; net.hsQ = 0; net.ph = []; net.phT = 0; net.phS = 0; net.skipSfxHit = 0; net.lastSend = 0; net.lastIn = null; net.sn = 0; net.qt = new Float64Array(512); net.ping = 0; net.acc = 0; net.specN = 0;
+    $('#toasts').innerHTML = ''; el.pause.classList.add('hidden'); ovl = paused = false; scene = 'transition';
+    fadeTo(() => NH.rel({ d }));   // same path as a guest receiving the host's GO: VS screen, then the match, then snapshots
+  },
+  spec_end() {   // the two players left: back to the lobby
+    if (net.role !== 'spec') return; info('The match ended'); net.role = null; net.ping = 0; net.specN = 0; pingEl.classList.add('hidden'); MODE = ''; el.pause.classList.add('hidden'); ovl = false; go(net.lb ? 'rlobby' : 'lanlobby');
   },
   rkcount(m) { RKUI.n = m.n | 0; if (scene === 'ranked' && RKUI.q) rkRender(); },
   opp_left() {
@@ -4340,17 +4366,19 @@ const NH = {
     else if (d.k === 'unlock') { locked[1] = false; if (preview[1]) preview[1].state = 'idle'; refreshTiles(); }
     else if (d.k === 'go') { if (Number.isInteger(d.rounds) && d.rounds >= 1 && d.rounds <= 10) ROUNDS = d.rounds; MATCH_MAP = mapOk(d.map) ? d.map : 'hall'; picks = d.picks; curs = [picks[0], picks[1]]; setPreview(0); setPreview(1); startVS(); }
     else if (d.k === 'in') { if (d.c && d.q >= (net.rin.cq | 0)) { net.rin.cur = d.c; net.rin.cq = d.q; } if (d.e) for (const k in d.e) net.rin.pe[k] = true; if (d.q > (net.rin.q | 0)) net.rin.q = d.q; }   // cq: a held-keys message that arrives late (the room-code link is unordered) must never overwrite a newer one
-    else if (d.k === 'taunt') { const f = F[net.role === 'guest' ? 0 : 1]; if (scene === 'match' && net.role && f && f.alive && typeof d.t === 'string') f.say(d.t.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 60)); }
+    else if (d.k === 'pg') { if (net.role !== 'spec') rel({ k: 'pn', t: d.t }); }   // ping probe from the other player: bounce it straight back (no waiting for a game frame)
+    else if (d.k === 'pn') pingSample('pgs', performance.now() - d.t);
+    else if (d.k === 'taunt') { const f = F[net.role === 'host' ? 1 : 0]; if (scene === 'match' && net.role && f && f.alive && typeof d.t === 'string') f.say(d.t.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 60)); }
     else if (d.k === 's') {   // events (hit sparks, KOs...) are always played; the fighter state is only taken from the NEWEST snapshot, so a late or re-sent one can never pull the view backwards
-      net.evq.push(...d.e);
+      if (net.role !== 'spec' || scene === 'match' || scene === 'result') net.evq.push(...d.e);   // a spectator still on the VS screen must not pile up old hit sparks
       if (!(d.n <= (net.sn | 0))) {
         net.sn = d.n; net.snap = d; d.rt = performance.now(); net.snapNew = true;
-        if (d.q && !(d.hs > 0) && net.qt) { const t0 = net.qt[d.q & 511]; if (t0) { const rtt = d.rt - t0; if (rtt > 0 && rtt < 5000) net.ping = net.ping ? net.ping * .9 + rtt * .1 : rtt; } }   // round trip of our own input frame, for the PING readout
       }
     }
   },
 };
-function takeRemote() { const c = net.rin.cur || {}, o = Object.assign({}, NOIN); KEYS.forEach(k => { o[k] = !!c[k]; o[k + 'P'] = !!net.rin.pe[k]; }); net.rin.pe = {}; return o; }
+function takeRemote() { const c = net.rin.cur || {}, o = Object.assign({}, NOIN); if (c !== net.rin.lc || Object.keys(net.rin.pe).length) { net.rin.lc = c; net.acc = Math.max(net.acc || 0, SNAP_DT); }   // the guest pressed / released something: send the result right after this frame's step (saves up to 25ms)
+   KEYS.forEach(k => { o[k] = !!c[k]; o[k + 'P'] = !!net.rin.pe[k]; }); net.rin.pe = {}; return o; }
 const SF = ['x', 'y', 'vx', 'vy', 'dir', 'state', 'at', 'atkName', 'damage', 'shield', 'inv', 'tumble', 'flash', 'spCd', 'haste', 'rage', 'stunT', 'cool'];
 const r2 = v => typeof v === 'number' ? Math.round(v * 100) / 100 : v;
 function snapshot() { return { k: 's', q: net.rin.qa | 0, e: net.ev, f: F.map(f => SF.map(k => r2(f[k])).concat(f.alive ? 1 : 0)), p: projectiles.map(p => [r2(p.x), r2(p.y), r2(p.rot), Math.max(0, PROJ_KINDS.indexOf(p.kind))]), m: [M.phase, M.round, M.wins[0], M.wins[1], r2(M.timer), M.final ? 1 : 0], hs: r2(Math.max(0, hitstop)), n: ++net.sn }; }
@@ -4364,6 +4392,10 @@ function snapshot() { return { k: 's', q: net.rin.qa | 0, e: net.ev, f: F.map(f 
    Every input message carries a frame number q; snapshots echo the last q the host applied, so we
    compare the host's state against what we predicted *for that same moment*, not against "now". */
 const PRED_FORCED = { hit: 1, stun: 1, win: 1 };
+/* ONLINE PLAY MODE (only matters when you are player 2 / the guest; the host always runs the real game):
+   'smooth'     = you just watch the host's game, exactly like player 1 does. No local guessing, so no rubber banding, but your own moves show up one ping late.
+   'responsive' = your own fighter reacts instantly (local prediction) and is nudged back into line by the host, which can look like rubber banding. */
+const NETMODE = { m: 'smooth' }; try { const v = localStorage.getItem('ssbhs_netmode'); if (v === 'responsive' || v === 'smooth') NETMODE.m = v; } catch (e) {}
 const predHits = [];   // hits the guest's own predicted attack *would* land on its view of the host's fighter (cosmetic only: the host still decides every real hit)
 const STUB_OPP = { alive: false, x: 0, y: 0, vx: 0, vy: 0, damage: 0, inv: 0, state: 'idle',
   receive(h, att, px, py) { const o = F[0]; if (!o || !o.alive || o.inv > 0 || o.state === 'shield' || o.state === 'ultimate' || o.state === 'grabbed') return false; predHits.push({ h, px, py }); return true; } };
@@ -4424,7 +4456,7 @@ function applySnap(dt) {
     s.f.forEach((a, i) => {
       const f = F[i], st = a[ISF.state], alive = !!a[SF.length];
       if (i === 1) {
-        const want = fight && alive && !PRED_FORCED[st];
+        const want = NETMODE.m === 'responsive' && net.role === 'guest' && fight && alive && !PRED_FORCED[st];
         if (want && !f.pred) { adoptAuth(f, a); f.pred = true; f.mis = 0; for (const e of net.hist) if (e) e.q = -1; }
         else if (!want) f.pred = false;
         if (f.pred) { reconcileOwn(f, a, s.q); return; }
@@ -4456,20 +4488,29 @@ function guestTick(dt) {
   KEYS.forEach(k => { c[k] = !!i[k]; if (i[k + 'P']) { e[k] = 1; ch = 1; } });
   const j = JSON.stringify(c); if (j !== net.lastIn) { ch = 1; net.lastIn = j; }
   const q = net.q++, now = performance.now(); net.qt[q & 511] = now;
-  if (ch) { net.lastSend = now; rel({ k: 'in', q, c, e }); }
+  if (net.role === 'spec') { /* spectators never send inputs */ }
+  else if (ch) { net.lastSend = now; rel({ k: 'in', q, c, e }); }
   else if (now - net.lastSend >= 14 && netBacklog() < 4000) { net.lastSend = now; rel({ k: 'in', q }); }   // tiny heartbeat so the host can echo which of our frames it has applied
   applySnap(dt); procEv(); if (scene !== 'match') return;
   if (F[1].pred) { if (net.hs > 0) { net.hs -= dt; net.hsQ = q; predictOwn(0); } else predictOwn(dt); net.hist[q & 511] = { q, x: F[1].x, y: F[1].y, state: F[1].state }; }
   if (predHits.length) flushPredHits();
   for (const f of F) f.animate(dt || 1e-4);
   if (net.phT > 0) { net.phT -= dt; F[0].m.upper.position.x = (Math.random() - .5) * .08; net.phS = 1; } else if (net.phS) { F[0].m.upper.position.x = 0; net.phS = 0; }
-  fx.update(dt); shake = Math.max(0, shake - dt * 1.8); updateCam(dt); updateHUD(); updatePing(dt);
+  fx.update(dt); shake = Math.max(0, shake - dt * 1.8); updateCam(dt); updateHUD();
 }
 const pingEl = document.createElement('div'); pingEl.id = 'ping'; pingEl.className = 'hidden'; $('#ui').appendChild(pingEl); let pingT = 0;
-function updatePing(dt) {
+/* PING: a probe goes player -> server -> other player -> back every 0.5s (that is the real round trip of the match), and a second one only to the server.
+   The readout is the MEDIAN of the last 6 seconds, so one late burst of packets can't make it jump; if nothing comes back for 2.5s+ it shows how long the link has been silent. */
+function pingSample(k, rtt) { if (!(rtt >= 0 && rtt < 60000)) return; const now = performance.now(); net[k] = (net[k] || []).filter(x => now - x[0] < 6000); net[k].push([now, rtt]); if (k === 'pgs') net.pgAt = now; }
+const pingMed = k => { const now = performance.now(), v = (net[k] || []).filter(x => now - x[0] < 6000).map(x => x[1]).sort((a, b) => a - b); return v.length ? v[v.length >> 1] : 0; };
+function netPingTick(dt) {
   pingT -= dt; if (pingT > 0) return; pingT = .5;
-  const p = net.ping | 0; pingEl.classList.toggle('hidden', !p);
-  if (p) { pingEl.textContent = 'PING ' + p + ' ms'; pingEl.style.color = p < 60 ? '#7cff8a' : p < 120 ? '#ffe066' : '#ff6b6b'; }
+  const now = performance.now(); send({ t: 'ping', ts: now });
+  if (net.role === 'spec') { const sv = pingMed('sps'); pingEl.classList.remove('hidden'); pingEl.textContent = 'SPECTATING' + (sv ? ' · SERVER ' + (sv | 0) + ' ms' : ''); pingEl.style.color = '#8fdcff'; return; }
+  rel({ k: 'pg', t: now });
+  let p = pingMed('pgs'); const quiet = net.pgAt ? now - net.pgAt : 0; if (quiet > 2500) p = Math.max(p, quiet);
+  net.ping = p; const sv = pingMed('sps'); pingEl.classList.toggle('hidden', !p);
+  if (p) { pingEl.textContent = 'PING ' + (p | 0) + ' ms' + (sv ? ' · SERVER ' + (sv | 0) + ' ms' : '') + (net.specN ? ' · \u{1F441} ' + net.specN + ' WATCHING' : ''); pingEl.style.color = p < 60 ? '#7cff8a' : p < 120 ? '#ffe066' : '#ff6b6b'; }
 }
 
 /* =====================================================================
@@ -4492,7 +4533,7 @@ function forfeitWin() {   // the opponent left a live match: end it right now wi
   el.pause.classList.add('hidden'); ovl = paused = false; net.role = null;   // role off = nothing more to relay (the server already credits the forfeit)
   endMatch(me); $('#resWin').textContent = 'YOU WIN'; $('#resScore').textContent = 'OPPONENT LEFT · WIN BY FORFEIT'; info('Opponent left the match, you win!'); if (RK.on && RK.ff && !RK.done) rkSettleForfeit();
 }
-function leaveOnline() { if (RK.on) { rkLeave(); return; } send({ t: 'leave' }); net.role = null; net.ping = 0; pingEl.classList.add('hidden'); MODE = ''; el.pause.classList.add('hidden'); ovl = false; go(net.lb ? 'rlobby' : 'lanlobby'); }
+function leaveOnline() { if (RK.on) { rkLeave(); return; } send({ t: net.role === 'spec' ? 'spec_leave' : 'leave' }); net.role = null; net.specN = 0; net.ping = 0; pingEl.classList.add('hidden'); MODE = ''; el.pause.classList.add('hidden'); ovl = false; go(net.lb ? 'rlobby' : 'lanlobby'); }
 function afterLock() {
   if (!(locked[0] && locked[1])) return;
   if (MODE === 'bot' || (MODE === 'online' && net.role === 'host' && !RK.on)) setTimeout(() => { if (scene === 'select' && locked[0] && locked[1]) { scene = 'transition'; fadeTo(() => { scene = 'opts'; show('opts'); refreshOpts(); focusI = 99; }); } }, 350);
@@ -4553,12 +4594,16 @@ const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&a
 const lanClean = t => String(t == null ? '' : t).replace(/[^A-Za-z0-9_ \-]/g, '').replace(/ {2,}/g, ' ').slice(0, 16);
 function renderLan() {
   $('#lanMe').textContent = net.user ? '· ' + net.user : '';
-  const S = { menu: 'IN MENUS', bot: 'VS BOT', match: 'IN A 1V1' };
+  const S = { menu: 'IN MENUS', bot: 'VS BOT', match: 'IN A 1V1', spec: 'SPECTATING' };
   const others = net.players.filter(p => p.n !== net.user).length;
   $('#lanHint').textContent = others ? 'Tap INVITE to challenge someone to a 1v1.' : 'Waiting for someone on your Wi-Fi… they just open this game and pick LAN MULTIPLAYER.';
-  $('#lanList').innerHTML = net.players.map(p => `<div class="pl"><span>${esc(p.n)}</span><i>${S[p.s] || ''}</i>${p.n === net.user ? '<em>YOU</em>' : `<button data-n="${esc(p.n)}">INVITE</button>`}</div>`).join('') || '<div class="pl">CONNECTING…</div>';
+  $('#lanList').innerHTML = net.players.map(p => `<div class="pl"><span>${esc(p.n)}</span><i>${S[p.s] || ''}</i>${p.n === net.user ? '<em>YOU</em>' : `<button data-n="${esc(p.n)}"${p.s === 'match' ? ' data-sp="1"' : ''}>${p.s === 'match' ? 'SPECTATE' : 'INVITE'}</button>`}</div>`).join('') || '<div class="pl">CONNECTING…</div>';
 }
-$('#lanList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; send({ t: 'invite', to: b.dataset.n }); b.textContent = 'SENT'; info('Invite sent to ' + b.dataset.n); SFX.ok(); });
+function spectate(name) {   // ask the server to let us watch a live 1v1; an old server ignores the request, so say so instead of doing nothing
+  send({ t: 'spec', to: name }); SFX.ok(); info('Joining ' + name + "'s match…"); clearTimeout(net.specWait);
+  net.specWait = setTimeout(() => { if (net.role !== 'spec') info('No answer from the server. Spectating needs the newest server.js deployed (' + GAME_VERSION + '); the server says: ' + (net.srvVer || 'an older version')); }, 3500);
+}
+$('#lanList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.sp) { spectate(b.dataset.n); return; } send({ t: 'invite', to: b.dataset.n }); b.textContent = 'SENT'; info('Invite sent to ' + b.dataset.n); SFX.ok(); });
 function lanDrop() { const w = net.ws; net.ws = null; net.players = []; clearInterval(net.hb); if (!net.lb) net.user = null; if (w) { try { w.close(); } catch (e) {} } }
 function lanLeave() { lanDrop(); go('mode'); }
 function lanOpen() { lbLeaveQuiet(); lanDrop(); $('#lName').value = lanClean(rmSaved('ssbhs_lanname')).trim(); $('#lanMsg').textContent = ''; go('lanname'); }
@@ -4623,11 +4668,14 @@ function refreshSettings() {
   kbListen = null; renderKb(); volUi();
   $('#taunt0').value = CUSTOM_TAUNT;
   $$('#gfxRow .btn').forEach((b, i) => b.classList.toggle('on', i === GFX.i)); $('#gfxDesc').textContent = GFX_MODES[GFX.i].d;
+  $$('#netRow .btn').forEach(b => b.classList.toggle('on', b.dataset.n === NETMODE.m));
+  $('#netDesc').textContent = NETMODE.m === 'smooth' ? 'SMOOTH: you see the host\'s game exactly as it is. No rubber banding, but your inputs may feel delayed.' : 'RESPONSIVE: your fighter reacts instantly, but may rubber band when it disagrees with the host.';
 }
 $('#taunt0').addEventListener('input', e => { CUSTOM_TAUNT = e.target.value.slice(0, 60); try { localStorage.setItem('ssbhs_taunt0', CUSTOM_TAUNT); } catch (err) {} renderTList(); });
 $('#taunt0').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); else if (e.key === 'Escape') { e.target.blur(); go('mode'); } });
 $('#gfxRow').innerHTML = GFX_MODES.map((m, i) => `<button class="btn sm" data-g="${i}">${m.name}</button>`).join('');
 $('#gfxRow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; applyGfx(+b.dataset.g, true); SFX.ok(); refreshSettings(); });
+$('#netRow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; NETMODE.m = b.dataset.n; try { localStorage.setItem('ssbhs_netmode', NETMODE.m); } catch (err) {} SFX.ok(); refreshSettings(); });
 $('#bSetBack').onclick = () => go('mode');
 $('#bSet').onclick = () => go('settings');
 $('#bSkin').onclick = () => go('skin');
@@ -4704,7 +4752,7 @@ function glBack() { const R = net.lb; if (R && R.kind === 'global' && !R.dead &&
 
 /* ---- screens ---- */
 function renderRoom() {
-  const R = net.lb, g = !!R && R.kind === 'global', S = { menu: 'IN MENUS', bot: 'VS BOT', match: 'IN A 1V1' };
+  const R = net.lb, g = !!R && R.kind === 'global', S = { menu: 'IN MENUS', bot: 'VS BOT', match: 'IN A 1V1', spec: 'SPECTATING' };
   $('#rlTitle').textContent = g ? 'GLOBAL LOBBY' : 'ROOM'; $('#rlCode').textContent = R && !g ? '· ' + R.code : '';
   $('#rlHead').textContent = g ? 'PLAYERS ONLINE' + (R.mem.length ? ' · ' + R.mem.length : '') : 'PLAYERS IN ROOM';
   $('#rlHint').textContent = !R ? '' : !R.ready ? 'Reconnecting…' : g ? 'Everyone here can invite you to a 1v1. Want to play with friends only? Press PRIVATE ROOM.' : 'Friends join by pressing PRIVATE ROOM and typing the code ' + R.code + '.';
@@ -4712,10 +4760,10 @@ function renderRoom() {
   $('#rlFoot').innerHTML = (g ? 'Public lobby' : 'Private room') + " · matches here don't count toward the leaderboard · <b>ESC</b> " + (g ? 'back' : 'leave');
   if (g && document.activeElement !== $('#glName')) $('#glName').value = R.name || '';
   $('#rlist').innerHTML = R && R.mem.length
-    ? R.mem.map(p => `<div class="pl"><span>${p.n}</span><i>${S[p.s] || ''}</i>${p.n === R.name ? '<em>YOU</em>' : `<button data-n="${p.n}">INVITE</button>`}</div>`).join('')
+    ? R.mem.map(p => `<div class="pl"><span>${p.n}</span><i>${S[p.s] || ''}</i>${p.n === R.name ? '<em>YOU</em>' : `<button data-n="${p.n}"${p.s === 'match' ? ' data-sp="1"' : ''}>${p.s === 'match' ? 'SPECTATE' : 'INVITE'}</button>`}</div>`).join('')
     : '<div class="pl">' + (R && R.ready ? 'JUST YOU SO FAR' : 'CONNECTING…') + '</div>';
 }
-$('#rlist').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !net.lb) return; send({ t: 'invite', to: b.dataset.n }); b.textContent = 'SENT'; info('Invite sent to ' + b.dataset.n); SFX.ok(); });
+$('#rlist').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !net.lb) return; if (b.dataset.sp) { spectate(b.dataset.n); return; } send({ t: 'invite', to: b.dataset.n }); b.textContent = 'SENT'; info('Invite sent to ' + b.dataset.n); SFX.ok(); });
 $('#bMulti').onclick = () => { MODE = ''; glEnter(); };
 $('#bGlRoom').onclick = () => { $('#rName').value = rmClean(rmSaved('ssbhs_rname') || net.user || ''); $('#rCode').value = rmCode(rmSaved('ssbhs_rcode')); $('#roomMsg').textContent = ''; go('room'); };
 $('#bRoomLeave').onclick = lbExit; $('#bRoomBack').onclick = glBack;
@@ -4777,6 +4825,8 @@ const RK_ICON = [
 const rkIcon = (i, c) => '<svg class="rki" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="color:' + (c || RANKS[i][2]) + '">' + RK_ICON[i] + '</svg>';
 const rkRankOf = e => { let r = 0; RANKS.forEach((x, i) => { if (e >= x[1]) r = i; }); return r; };
 // winner gains (winner's rounds won over both games * 2); every 5 Elo of difference moves that by 1 (favourite wins: less, underdog wins: more); loser loses the same; always at least 1
+const RK_LEAVE_MAX = 5;   // most Elo you can ever lose for leaving / disconnecting
+const rkLeavePen = d => Math.min(RK_LEAVE_MAX, d);
 const rkDelta = (winElo, loseElo, winRounds) => { const base = winRounds * 2, skew = Math.floor(Math.abs(winElo - loseElo) / 5); return Math.max(1, winElo >= loseElo ? base - skew : base + skew); };
 
 /* ---- Firebase accounts (username + password; a username becomes username@ssbhs.game behind the scenes) ---- */
@@ -4835,7 +4885,7 @@ async function rkApplyPending() {   // closed the tab in the middle of a ranked 
   let p = null; try { p = JSON.parse(localStorage.getItem('ssbhs_rkpend') || 'null'); } catch (e) {}
   if (!p || !FB.prof || p.uid !== FB.prof.uid) return;
   rkPendClr(); RKS.last = p.ouid || ''; try { localStorage.setItem('ssbhs_rklast', RKS.last); } catch (e) {}
-  const d = rkDelta(p.oelo | 0, p.elo | 0, 4); await fbApply(-d, 'l'); info('You left your last ranked match early: -' + d + ' Elo');
+  const d = rkLeavePen(rkDelta(p.oelo | 0, p.elo | 0, 4)); await fbApply(-d, 'l'); info('You left your last ranked match early: -' + d + ' Elo');
 }
 function rkMatchStart(m) {   // match_start from the server: game 1 = a new pairing, game 2 = same two players with the sides swapped
   if (!net.lb || net.lb.kind !== 'ranked' || !FB.prof) return;
@@ -4881,7 +4931,7 @@ function rkOppLeftIdle() {   // opponent gone while no fight was running (charac
 function rkHome() { RK = { on: false }; RKUI.q = false; const R = net.lb; setTimeout(() => { if (net.lb === R) lbLeaveQuiet(); }, 350); go('ranked'); }
 function rkLeave() {   // I left (ESC / quit): before the match is over that's a forfeit, after it it's just "back"
   if (!RK.done) {
-    const d = rkDelta(RK.oelo, RK.myElo, RK.oppR + 2 * (2 - RK.gDone)); RK.done = true; clearTimeout(RK.tm); clearTimeout(RK.tm2); rkPendClr(); rkRememberOpp();
+    const d = rkLeavePen(rkDelta(RK.oelo, RK.myElo, RK.oppR + 2 * (2 - RK.gDone))); RK.done = true; clearTimeout(RK.tm); clearTimeout(RK.tm2); rkPendClr(); rkRememberOpp();
     fbApply(-d, 'l').then(() => { info('You forfeited the ranked match: -' + d + ' Elo'); rkRender(); rkBoard(); }).catch(() => {});
   }
   send({ t: 'leave' }); net.role = null; net.ping = 0; pingEl.classList.add('hidden'); MODE = ''; el.pause.classList.add('hidden'); ovl = false; rkHome();
@@ -4889,7 +4939,7 @@ function rkLeave() {   // I left (ESC / quit): before the match is over that's a
 function rkConnLost() {   // the connection to the server dropped while ranked was open
   const inMatch = RK.on && !RK.done;
   if (inMatch) {
-    const d = rkDelta(RK.oelo, RK.myElo, RK.oppR + 2 * (2 - RK.gDone)); RK.done = true; clearTimeout(RK.tm); clearTimeout(RK.tm2); rkPendClr(); rkRememberOpp();
+    const d = rkLeavePen(rkDelta(RK.oelo, RK.myElo, RK.oppR + 2 * (2 - RK.gDone))); RK.done = true; clearTimeout(RK.tm); clearTimeout(RK.tm2); rkPendClr(); rkRememberOpp();
     fbApply(-d, 'l').then(() => { info('Connection lost: that match counts as a forfeit, -' + d + ' Elo'); rkRender(); rkBoard(); }).catch(() => {});
   }
   RK = { on: false }; RKUI.q = false; lbLeaveQuiet(); MODE = ''; el.pause.classList.add('hidden'); ovl = false;
@@ -4919,7 +4969,7 @@ function rkRender() {
 function rkBoard() {}   // (the old TOP 5 box is gone: the LEADERBOARD button opens the full list)
 /* ---------- LEADERBOARD: every player, sortable, searchable ---------- */
 const LDB = { rows: [], sort: 'elo', asc: false, page: 0, per: 8, hit: '', q: '', ms: [], mi: 0, busy: false, view: [] };
-const ldbKeys = { elo: u => u.elo, w: u => u.w, l: u => u.l, r: u => (u.w + u.l + u.d === 0 ? -1 : u.l === 0 ? 1e9 + u.w : u.w / u.l) };
+const ldbKeys = { elo: u => u.elo, w: u => u.w, l: u => u.l, d: u => u.d, r: u => (u.w + u.l + u.d === 0 ? -1 : u.l === 0 ? 1e9 + u.w : u.w / u.l) };
 function ldbSortRows() {
   const k = ldbKeys[LDB.sort];
   const v = LDB.rows.slice().sort((a, b) => (k(b) - k(a)) || (b.elo - a.elo) || (b.w - a.w) || (a.l - b.l) || a.name.localeCompare(b.name));
@@ -4932,9 +4982,9 @@ function ldbRender() {
   const n = LDB.view.length, pages = Math.max(1, Math.ceil(n / LDB.per)); LDB.page = Math.min(Math.max(LDB.page, 0), pages - 1);
   const a = LDB.page * LDB.per, me = FB.user ? FB.user.uid : '', S = LDB.sort;
   const c = k => S === k ? ' class="act"' : '';
-  let h = `<div class="ldr hd"><span>#</span><span>PLAYER</span><span${c('elo')}>ELO</span><span${c('w')}>W</span><span${c('l')}>L</span><span${c('r')}>W/L</span></div>`;
+  let h = `<div class="ldr hd"><span>#</span><span>PLAYER</span><span${c('elo')}>ELO</span><span${c('w')}>W</span><span${c('l')}>L</span><span${c('d')}>D</span><span${c('r')}>W/L</span></div>`;
   LDB.view.slice(a, a + LDB.per).forEach((u, i) => {
-    h += `<div class="ldr${u.id === me ? ' me' : ''}${u.id === LDB.hit ? ' hit' : ''}"><span>${a + i + 1}</span><span>${esc(u.name)}${u.id === me ? ' (YOU)' : ''}<small>${RANKS[rkRankOf(u.elo)][0]}</small></span><span${c('elo')}>${u.elo}</span><span${c('w')}>${u.w}</span><span${c('l')}>${u.l}</span><span${c('r')}>${ldbRatio(u)}</span></div>`;
+    h += `<div class="ldr${u.id === me ? ' me' : ''}${u.id === LDB.hit ? ' hit' : ''}"><span>${a + i + 1}</span><span>${esc(u.name)}${u.id === me ? ' (YOU)' : ''}<small>${RANKS[rkRankOf(u.elo)][0]}</small></span><span${c('elo')}>${u.elo}</span><span${c('w')}>${u.w}</span><span${c('l')}>${u.l}</span><span${c('d')}>${u.d}</span><span${c('r')}>${ldbRatio(u)}</span></div>`;
   });
   if (!n) h += '<div class="ldr"><span></span><span>NO PLAYERS YET</span></div>';
   $('#ldbRows').innerHTML = h;

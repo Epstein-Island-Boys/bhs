@@ -1,3 +1,5 @@
+// VERSION REMINDER: every change to this project must also bump GAME_VERSION in public/index.html (search for GAME_VERSION) AND SERVER_VERSION below (keep them equal).
+const SERVER_VERSION = 'V62.3';   // reported to the game page, which uses it to tell you when the deployed server is older than the page
 // SUPER SMASH BHS server: serves the game page, runs the lobbies (Wi-Fi / global / private rooms / RANKED queue) and relays matches.
 // Run it on one computer (node server.js, or npm start; no npm install needed), then everyone on the same Wi-Fi opens one of the addresses it prints.
 // If you host it online instead (e.g. Render), players are still grouped by their network, so only people
@@ -48,12 +50,18 @@ const key = (g, n) => g + '|' + String(n || '').trim().toLowerCase();
 const tx = (w, o) => { if (w && w.readyState === 1) w.send(JSON.stringify(o)); };
 const to = (k, o) => { const c = on.get(k); if (c) tx(c.ws, o); };
 const bcast = g => {
-  if (g === 'ranked') { const n = [...on.values()].filter(c => c.g === g && c.rk && !c.match).length; on.forEach(c => { if (c.g === g) tx(c.ws, { t: 'rkcount', n }); }); return; }   // the ranked queue is anonymous: nobody sees who is queued, nobody can be invited
-  const l = [...on.values()].filter(c => c.g === g).map(c => ({ n: c.n, s: c.match ? 'match' : c.status })); on.forEach(c => { if (c.g === g) tx(c.ws, { t: 'players', l }); });
+  if (g === 'ranked') { const n = [...on.values()].filter(c => c.g === g && c.rk && c.rk.q && !c.match).length; on.forEach(c => { if (c.g === g) tx(c.ws, { t: 'rkcount', n }); }); return; }   // the ranked queue is anonymous: nobody sees who is queued, nobody can be invited
+  const l = [...on.values()].filter(c => c.g === g).map(c => ({ n: c.n, s: c.match ? 'match' : c.spec ? 'spec' : c.status })); on.forEach(c => { if (c.g === g) tx(c.ws, { t: 'players', l }); });
 };
+/* ---- SPECTATORS: anyone in the same lobby can watch a live 1v1 (not ranked). A spectator is sent exactly what the host streams to the guest
+   (host snapshots, taunts) plus the match's GO message, so it sees the host's screen. Spectators send nothing into the match. ---- */
+const MAX_SPECS = 4;
+function specCount(mt) { const n = mt.specs ? mt.specs.size : 0; to(mt.a, { t: 'specn', n }); to(mt.b, { t: 'specn', n }); }
+function specLeave(c) { if (!c || !c.spec) return; const mt = matches.get(c.spec); c.spec = null; if (c.status === 'spec') c.status = 'menu'; if (mt && mt.specs) { mt.specs.delete(c.k); specCount(mt); } }
+function endSpecs(mt) { if (!mt || !mt.specs) return; for (const k of mt.specs) { const sc = on.get(k); if (sc) { sc.spec = null; sc.status = 'menu'; tx(sc.ws, { t: 'spec_end' }); } } mt.specs.clear(); }
 function endFor(k) {   // leave current match; the opponent is told
   const c = on.get(k); if (!c || !c.match) return; const m = matches.get(c.match); c.match = null; rkEnd(c); if (!m) return;
-  matches.delete(m.id); const o = m.a === k ? m.b : m.a, oc = on.get(o); if (oc && oc.match === m.id) oc.match = null;
+  matches.delete(m.id); endSpecs(m); const o = m.a === k ? m.b : m.a, oc = on.get(o); if (oc && oc.match === m.id) oc.match = null;
   to(o, { t: 'opp_left' }); bcast(c.g);
 }
 
@@ -66,12 +74,12 @@ function rkEnd(c) {   // c leaves / loses the ranked pair it is in
 function rkGame(p) {   // start game p.game of a ranked pair (a fresh relay match each time)
   const ca = on.get(p.a), cb = on.get(p.b); if (!ca || !cb) { rpairs.delete(p.id); if (ca) ca.rp = null; if (cb) cb.rp = null; return; }
   const h = p.game === 1 ? p.h1 : (p.h1 === p.a ? p.b : p.a), ch = on.get(h), cg = on.get(h === p.a ? p.b : p.a);
-  const mt = { id: mid++, a: ch.k, b: cg.k }; matches.set(mt.id, mt); ch.match = cg.match = mt.id;
+  const mt = { id: mid++, a: ch.k, b: cg.k }; matches.set(mt.id, mt); ch.match = cg.match = mt.id; ca.rk.q = cb.rk.q = false;   // once paired, nobody is in the queue any more: pressing QUEUE again is the only way back in
   const st = (me, o, host) => ({ t: 'match_start', id: mt.id, host, opp: o.n, rk: 1, game: p.game, ouid: o.rk.uid, oelo: o.rk.elo });
   tx(ch.ws, st(ch, cg, 1)); tx(cg.ws, st(cg, ch, 0));
 }
 function rkPair() {
-  const q = [...on.values()].filter(c => c.g === 'ranked' && c.rk && !c.match), now = Date.now(); let made = false;
+  const q = [...on.values()].filter(c => c.g === 'ranked' && c.rk && c.rk.q && !c.match), now = Date.now(); let made = false;
   for (;;) {
     let best = null;
     for (let i = 0; i < q.length; i++) for (let j = i + 1; j < q.length; j++) {
@@ -99,6 +107,10 @@ wss.on('connection', (ws, req) => {
     if (me && raw.length > 10 && raw.length < 8192 && raw.toString('latin1', 0, 10) === '{"t":"rel"') {
       const c0 = on.get(me); if (!c0 || c0.ws !== ws) return; const mt0 = matches.get(c0.match);
       if (mt0) {
+        if (me === mt0.a) {   // host -> everyone watching; remember the match's GO message so a late spectator can start from it
+          if (raw.toString('latin1', 0, 40).includes('"k":"go"')) mt0.go = raw.toString();
+          if (mt0.specs && mt0.specs.size) for (const sk of mt0.specs) { const sc = on.get(sk); if (sc && sc.ws.readyState === 1 && !(sc.ws.bufferedAmount > 24576 && droppable(raw))) sc.ws.send(raw, { binary: false }); }
+        }
         const oc = on.get(mt0.a === me ? mt0.b : mt0.a);
         if (oc && oc.ws.readyState === 1) {
           if (oc.ws.bufferedAmount > 24576 && droppable(raw)) return;   // that player's connection is backed up: don't pile stale updates on top (they would arrive late, all at once = lag spike)
@@ -109,6 +121,7 @@ wss.on('connection', (ws, req) => {
     }
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     if (!m || typeof m.t !== 'string') return;
+    if (m.t === 'ping') return tx(ws, { t: 'pong', ts: m.ts, v: SERVER_VERSION });   // lets the game page measure its own round trip to this server
     if (m.t === 'pres') { if (!ws.pres) { ws.pres = true; tx(ws, { t: 'online', n: presCount() }); presChanged(); } return; }   // a game page announcing itself
     if (m.t === 'lan' || m.t === 'global') {   // join the Wi-Fi lobby, a private room, or the one GLOBAL lobby (its own group: it can never collide with a room code)
       if (me) return;
@@ -132,11 +145,24 @@ wss.on('connection', (ws, req) => {
       }
       if ([...on.values()].filter(c => c.g === g).length >= 150) return tx(ws, { t: 'lan', ok: 0, err: 'The ranked queue is full, try again in a minute' });
       let n = base, i = 2; while (on.has(key(g, n)) && i < 100) n = base.slice(0, 14) + i++;
-      me = key(g, n); on.set(me, { ws, n, g, k: me, status: 'menu', match: null, rp: null, rk: { uid, elo: Math.max(0, Math.min(9999, m.elo | 0)), last: String(m.last || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64), since: Date.now() } });
+      me = key(g, n); on.set(me, { ws, n, g, k: me, status: 'menu', match: null, rp: null, rk: { uid, elo: Math.max(0, Math.min(9999, m.elo | 0)), last: String(m.last || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64), since: Date.now(), q: true } });
       tx(ws, { t: 'lan', ok: 1, n }); bcast(g); rkPair(); return;
     }
     if (!me) return; const c = on.get(me); if (!c || c.ws !== ws) return;
-    if (m.t === 'status') { if (g !== 'ranked' && (m.s === 'menu' || m.s === 'bot')) { c.status = m.s; bcast(g); } }
+    if (m.t === 'status') { if (g !== 'ranked' && !c.spec && (m.s === 'menu' || m.s === 'bot')) { c.status = m.s; bcast(g); } }
+    else if (m.t === 'spec') {   // watch somebody's live 1v1
+      if (g === 'ranked') return tx(ws, { t: 'err', msg: "Ranked matches can't be spectated" });
+      if (c.match) return tx(ws, { t: 'err', msg: 'Finish your own match first' });
+      const tc = on.get(key(g, m.to)), mt = tc && tc.match && matches.get(tc.match);
+      if (!mt) return tx(ws, { t: 'err', msg: 'That match is over' });
+      if (!mt.go) return tx(ws, { t: 'err', msg: 'They are still picking characters. Try again in a moment.' });
+      mt.specs = mt.specs || new Set();
+      if (mt.specs.size >= MAX_SPECS && !mt.specs.has(me)) return tx(ws, { t: 'err', msg: 'Spectator seats are full (' + MAX_SPECS + ')' });
+      specLeave(c); mt.specs.add(me); c.spec = mt.id; c.status = 'spec';
+      const ca = on.get(mt.a), cb = on.get(mt.b);
+      tx(ws, { t: 'spec_start', id: mt.id, a: ca ? ca.n : '?', b: cb ? cb.n : '?', relay: mt.go });
+      specCount(mt); bcast(g);
+    } else if (m.t === 'spec_leave') { specLeave(c); bcast(g); }
     else if (m.t === 'invite') {   // always delivered, even if the target is mid-match or fighting a bot
       if (g === 'ranked') return tx(ws, { t: 'err', msg: 'No invites in ranked' });
       const t = key(g, m.to); if (t === me || !on.has(t)) return tx(ws, { t: 'err', msg: 'Player is offline' });
@@ -147,7 +173,7 @@ wss.on('connection', (ws, req) => {
       const f = key(g, m.from), id = f + '>' + me, iv = invs.get(id); if (!iv || !on.has(f)) return;
       clearTimeout(iv.tm); invs.delete(id);
       if (!m.accept) return to(f, { t: 'declined', n: c.n });
-      endFor(me); endFor(f); const mt = { id: mid++, a: f, b: me }; matches.set(mt.id, mt); c.match = on.get(f).match = mt.id;
+      specLeave(c); endFor(me); endFor(f); const mt = { id: mid++, a: f, b: me }; matches.set(mt.id, mt); c.match = on.get(f).match = mt.id;
       to(f, { t: 'match_start', id: mt.id, host: 1, opp: c.n }); to(me, { t: 'match_start', id: mt.id, host: 0, opp: on.get(f).n }); bcast(g);
     } else if (m.t === 'rel') {
       const mt = matches.get(c.match); if (mt) to(mt.a === me ? mt.b : mt.a, { t: 'rel', d: m.d });
@@ -163,13 +189,14 @@ wss.on('connection', (ws, req) => {
   ws.on('close', () => {
     if (ws.pres) { ws.pres = false; presChanged(); }
     if (!me || !on.get(me) || on.get(me).ws !== ws) return;
-    const c = on.get(me); endFor(me); on.delete(me);
+    const c = on.get(me); specLeave(c); endFor(me); on.delete(me);
     for (const [id, iv] of invs) if (id.startsWith(me + '>')) { clearTimeout(iv.tm); invs.delete(id); to(id.split('>')[1], { t: 'invite_gone', from: c.n }); }
     bcast(g);
   });
 });
 // drop dead sockets (closed laptops, dropped wifi) so ghost players don't stay in the lobby, and keep idle connections warm through proxies
-setInterval(() => wss.clients.forEach(w => { if (!w.alive) return w.terminate(); w.alive = false; try { w.ping(); } catch (e) {} }), 30000);
+// a socket is only dropped after 3 missed checks in a row (~90s): background tabs and brief wifi hiccups no longer get people kicked mid-match
+setInterval(() => wss.clients.forEach(w => { if (w.alive) w.miss = 0; else if (++w.miss >= 3) return w.terminate(); w.alive = false; try { w.ping(); } catch (e) {} }), 30000);
 const PORT = process.env.PORT || 3000;
 srv.listen(PORT, () => {
   console.log('SUPER SMASH BHS listening on port ' + PORT);
