@@ -1,5 +1,5 @@
 // VERSION REMINDER: every change to this project must also bump GAME_VERSION in public/index.html (search for GAME_VERSION) AND SERVER_VERSION below (keep them equal).
-const SERVER_VERSION = 'V62.3';   // reported to the game page, which uses it to tell you when the deployed server is older than the page
+const SERVER_VERSION = 'V62.5';   // reported to the game page, which uses it to tell you when the deployed server is older than the page
 // SUPER SMASH BHS server: serves the game page, runs the lobbies (Wi-Fi / global / private rooms / RANKED queue) and relays matches.
 // Run it on one computer (node server.js, or npm start; no npm install needed), then everyone on the same Wi-Fi opens one of the addresses it prints.
 // If you host it online instead (e.g. Render), players are still grouped by their network, so only people
@@ -20,7 +20,7 @@ const srv = http.createServer((q, r) => {
   if (page.br && /\bbr\b/.test(ae)) { body = page.br; h['content-encoding'] = 'br'; } else if (page.gz && /\bgzip\b/.test(ae)) { body = page.gz; h['content-encoding'] = 'gzip'; }
   h['content-length'] = body.length; r.writeHead(200, h); r.end(q.method === 'HEAD' ? undefined : body);
 });
-srv.on('connection', sk => sk.setNoDelay(true));   // no Nagle: small input/snapshot packets go out immediately
+srv.on('connection', sk => { sk.setNoDelay(true); sk.setKeepAlive(true, 10000); });   // no Nagle: small packets leave immediately; TCP keep-alive stops routers / proxies from silently dropping a quiet connection   // no Nagle: small input/snapshot packets go out immediately
 const wss = new WebSocketServer({ server: srv, perMessageDeflate: false, maxPayload: 65536 });
 // Only messages that carry no one-shot information may be dropped under congestion: a state snapshot with no events in it (the next one replaces it)
 // and an input heartbeat with no key changes. Anything holding key presses, hits, KOs, lock-ins etc. is always delivered.
@@ -197,6 +197,9 @@ wss.on('connection', (ws, req) => {
 // drop dead sockets (closed laptops, dropped wifi) so ghost players don't stay in the lobby, and keep idle connections warm through proxies
 // a socket is only dropped after 3 missed checks in a row (~90s): background tabs and brief wifi hiccups no longer get people kicked mid-match
 setInterval(() => wss.clients.forEach(w => { if (w.alive) w.miss = 0; else if (++w.miss >= 3) return w.terminate(); w.alive = false; try { w.ping(); } catch (e) {} }), 30000);
+// one bad packet or a stray error must never take the whole server (and every match on it) down
+process.on('uncaughtException', e => console.error('uncaughtException', e && e.stack || e));
+process.on('unhandledRejection', e => console.error('unhandledRejection', e && e.stack || e));
 const PORT = process.env.PORT || 3000;
 srv.listen(PORT, () => {
   console.log('SUPER SMASH BHS listening on port ' + PORT);

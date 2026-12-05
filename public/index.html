@@ -753,7 +753,7 @@ body.mob .onl .onn{font-size:calc(4.4*var(--u))}body.mob .onl span{font-size:cal
 
   <!-- TITLE -->
   <section id="title" class="screen hidden">
-    <div class="tlogo"></div><div class="ver62"><span>V62.3</span></div>
+    <div class="tlogo"></div><div class="ver62"><span>V62.5</span></div>
     <div class="onl hidden"><i></i><b class="onn">0</b><span>PLAYERS ONLINE</span></div>
     <div class="title-play">
       <button class="play-btn" id="bPlay" type="button"><i class="tri"></i><span>PLAY</span></button>
@@ -766,7 +766,7 @@ body.mob .onl .onn{font-size:calc(4.4*var(--u))}body.mob .onl span{font-size:cal
     <div class="legal">Controllers supported · <b>M</b> mute music · <b>F11</b> fullscreen</div>
   </section>
 
-  <section id="mode" class="screen menu hidden"><div class="onl hidden"><i></i><b class="onn">0</b><span>PLAYERS ONLINE</span></div><h2 class="mh">GAME MODE <em class="vchip">V62.3</em></h2><div class="msub">PICK HOW YOU PLAY</div><div class="mlist"><button class="btn go" id="bBots">PLAY AGAINST BOTS</button><button class="btn go" id="bMulti">MULTIPLAYER</button><button class="btn go" id="bRanked">RANKED</button><button class="btn go" id="bSet">SETTINGS</button><button class="btn sm" id="bSkin">TEACHER SKIN REMOVAL FORM</button></div><div class="mfoot"><b>↑ ↓</b> + <b>ENTER</b> or click · <b>ESC</b> back</div></section>
+  <section id="mode" class="screen menu hidden"><div class="onl hidden"><i></i><b class="onn">0</b><span>PLAYERS ONLINE</span></div><h2 class="mh">GAME MODE <em class="vchip">V62.5</em></h2><div class="msub">PICK HOW YOU PLAY</div><div class="mlist"><button class="btn go" id="bBots">PLAY AGAINST BOTS</button><button class="btn go" id="bMulti">MULTIPLAYER</button><button class="btn go" id="bRanked">RANKED</button><button class="btn go" id="bSet">SETTINGS</button><button class="btn sm" id="bSkin">TEACHER SKIN REMOVAL FORM</button></div><div class="mfoot"><b>↑ ↓</b> + <b>ENTER</b> or click · <b>ESC</b> back</div></section>
   <section id="skin" class="screen menu hidden"><h2 class="mh skin-h">TEACHER SKIN REMOVAL FORM</h2><div class="mlist"><a class="btn skin-a" id="bSkinForm" href="https://forms.gle/AiqisN27djD3QoMT7" target="_blank" rel="noopener noreferrer">https://forms.gle/AiqisN27djD3QoMT7</a><div class="skin-note">We respect your choice if you don't want to be in this game. You can fill this out and we can remove you from the game &lt;3</div><button class="btn" id="bSkinBack">BACK</button></div><div class="mfoot"><b>ESC</b> back</div></section>
   <section id="opts" class="screen menu hidden"><h2 class="mh">MATCH OPTIONS</h2><div class="msub">SET UP YOUR FIGHT</div><div class="mlist"><button class="btn opt" id="oDiff" type="button"><span class="ol"></span><span class="ov"></span></button><div class="btn opt" id="oRounds"><span class="ol">ROUNDS <small>1 - 10</small></span><span class="ov"><button class="stp" id="oRM" type="button" tabindex="-1" aria-label="fewer rounds">&minus;</button><input id="oRIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" spellcheck="false" aria-label="Rounds, 1 to 10"><button class="stp" id="oRP" type="button" tabindex="-1" aria-label="more rounds">+</button></span></div><button class="btn opt" id="oUlt" type="button"><span class="ol"></span><span class="ov"></span></button><button class="btn opt" id="oMap" type="button"><span class="ol"></span><span class="ov"></span></button><div class="opt-hint" id="oHint"></div><button class="btn go" id="oStart">START MATCH</button></div><div class="mfoot"><b>&uarr; &darr;</b> pick &middot; <b>&larr; &rarr;</b> change &middot; <b>ENTER</b> on ROUNDS to type a number &middot; <b>ESC</b> back</div></section>
   <section id="auth" class="screen menu hidden"></section>
@@ -937,7 +937,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
    logo and the chip on the GAME MODE screen both read it. Format: V<major>.<minor>, e.g. V62.1 -> V62.2 for a small change, V63 for a big one.
    (The zip name should match, e.g. blacksburgbhs-v62.2.zip.)
    ========================================================================== */
-const GAME_VERSION = 'V62.3';
+const GAME_VERSION = 'V62.5';
 $$('.ver62 span, .vchip').forEach(e => { e.textContent = GAME_VERSION; }); document.title = document.title.replace(/\s*V\d+(\.\d+)?$/i, '') + ' ' + GAME_VERSION;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -4122,10 +4122,10 @@ function stripEdges(inp) { const o = Object.assign({}, inp); for (const k in o) 
    BOTS
    ===================================================================== */
 const BOT = { t: 0, c: {}, lv: 1, prev: {} };
-const LV = [{ r: .45, a: .3, d: .08, rec: .55 }, { r: .22, a: .6, d: .35, rec: .85 }, { r: .09, a: .9, d: .65, rec: 1 }, { x: 1 }];   // [3] = EXTREME (see botExtreme)
+const LV = [{ r: .45, a: .3, d: .08, rec: .55 }, { r: .22, a: .6, d: .35, rec: .85 }, { r: .09, a: .9, d: .65, rec: 1 }, { x: 1 }, { x: 2 }];   // [3] = EXTREME (see botExtreme), [4] = IMPOSSIBLE (see botImpossible)
 const KEYS = ['l', 'r', 'u', 'd', 'jump', 'atk', 'pn', 'dg', 'sp', 'sh', 'ult'];
 function botRead(f, o, dt) {
-  const L = LV[BOT.lv]; if (L.x) return botExtreme(f, o, dt);
+  const L = LV[BOT.lv]; if (L.x) return L.x === 2 ? botImpossible(f, o, dt) : botExtreme(f, o, dt);
   BOT.t -= dt;
   if (BOT.t <= 0 && f.alive && o.alive) {
     BOT.t = L.r * (.6 + Math.random() * .8);
@@ -4277,6 +4277,258 @@ function botExtreme(f, o, dt) {
   return done();
 }
 
+
+/* ---------- IMPOSSIBLE BOT (v2) ----------
+   Extreme reads the fight with hand-written rules. This one SEARCHES it, on both sides of the table.
+   Every frame it clones both fighters (the real Fighter code, so frame data, knockback, shields, dodges, ledges and the
+   F[0]-updates-first order are exactly the game's) and plays the fight forward ~0.5s at 30 steps/second.
+   - ITS options: ~50 action plans (attacks at several timings, dodges, shields, jump-ins, recoveries ...).
+   - YOUR options: the same menu from your side, with your REAL button presses for this frame as step 0, plus models of you
+     (keeps holding, repeats your button rhythm, rushes, turtles, dodges perfectly). It searches which of your replies hurt each
+     of its plans most, then scores every plan against those replies (half average, half worst case).
+   - It LEARNS you: a decaying tally of what you actually do (shield / dash / attack / jump / move) re-weights your replies, and the
+     timing between your repeated presses is extrapolated forward, so spam and habits are predicted, not just reacted to.
+   Extreme's own pick is always a candidate, so it never plays worse than Extreme's rules. */
+const XP = { f: null, ms: 0, n: 0, fr: 0, name: '', score: 0, H1: 8, H: 16, keep: 5, nopp: 6, tier: 0, last: null, wmin: .15, plans: 1, rhy: 1, otail: 1, cls: { sh: 1, dash: 1, atk: 1, sp: 1, jump: 1, move: 1, wait: 1 }, pr: {} };
+const XP_DT = 1 / 30, XP_TIERS = [[8, 16, 5, 6], [6, 12, 4, 4], [5, 9, 3, 3]];
+const XP_REF = ['atk', 'spec', 'st', 'plat', 'teacher'], XP_M = { yamOn: false }, xpCache = new Map();
+function xin(s) { let o = xpCache.get(s); if (o) return o; o = Object.assign({}, NOIN); if (s) for (const k of s.split('+')) o[k] = true; xpCache.set(s, o); return o; }   // 'r+u+atkP' -> cached input object (never mutated)
+function xpHeldS(r) { let s = ''; for (const k of ['l', 'r', 'u', 'd', 'sh', 'jump']) if (r[k]) s += (s ? '+' : '') + k; return s; }
+const xpNoop = () => {}, xpEndYam = function () { this.yam = 0; this.glow = null; };
+function xpBase(f) { const b = {}; for (const k of Object.keys(f)) { const v = f[k], t = typeof v; if (v === null || t === 'number' || t === 'boolean' || t === 'string' || t === 'undefined') b[k] = v; } for (const k of XP_REF) b[k] = f[k]; b._pt = f.thrown ? 1 : 0; b._bn = f.burstN | 0; return b; }
+function xpMake(b) { const c = Object.create(Fighter.prototype); Object.assign(c, b); c.m = XP_M; c.ud = null; c.ust = {}; c.endYam = xpEndYam; c.say = xpNoop; return c; }
+const xpOut = c => Math.abs(c.x) > BZ.x || c.y < BZ.yb || c.y > BZ.yt;
+function xpSpawn(S, c) {   // the real throws are skipped while predicting, so the sim makes its own projectiles
+  if (c.state !== 'special' || !c.spec) { c._pt = 0; c._bn = 0; return; }
+  const s = c.spec, pr = S.pr;
+  if (s.paper && c.thrown && !c._pt) { c._pt = 1; pr.push({ x: c.x + c.dir, y: c.y + 1.9, vx: c.dir * 17, vy: 1.5, life: 1.4, own: c, hit: ATK.paper }); }
+  while (s.burst && (c._bn | 0) < (c.burstN | 0)) { const i = c._bn | 0; c._bn = i + 1; pr.push({ x: c.x + c.dir, y: c.y + 1.9, vx: c.dir * 17, vy: [2.6, .6, 1.8, -.2][i % 4], life: 1.4, own: c, hit: BURST_HIT }); }
+  while (s.yams && (c._bn | 0) < (c.burstN | 0)) { const i = c._bn | 0; c._bn = i + 1; pr.push({ x: c.x + c.dir * 1.2, y: c.y + 1.9, vx: c.dir * (i % 2 ? 15 : 17), vy: i % 2 ? .4 : 2.4, life: 1.5, own: c, hit: YAM_HIT, hw: 1.5, hh: 1.9 }); }
+}
+function xpProj(S) {
+  const pr = S.pr; let w = 0;
+  for (let i = 0; i < pr.length; i++) {
+    const p = pr[i]; p.life -= XP_DT; p.x += p.vx * XP_DT; p.y += p.vy * XP_DT; p.vy -= 2.5 * XP_DT;
+    const tg = p.own === S.f ? S.o : S.f;
+    if (p.life > 0 && Math.abs(p.x) <= 34 && tg.alive && Math.abs(p.x - tg.x) < (p.hw || 1) && Math.abs(p.y - (tg.y + 1.5)) < (p.hh || 1.6) && tg.receive(Object.assign({}, p.hit), p.own, p.x, p.y, Math.sign(p.vx))) p.life = 0;
+    if (p.life > 0 && Math.abs(p.x) <= 34) pr[w++] = p;
+  }
+  pr.length = w;
+}
+function xpTailFor(c, d, k) {   // what a fighter does after its scripted moves run out: get home, dodge/shield what is coming, otherwise stand
+  if (!c.alive) return xin('');
+  const hm = c.x > 0 ? 'l' : 'r';
+  if (!c.onGround && (Math.abs(c.x) > 8.4 || c.y < -.4)) {
+    if (c.jumps > 0 && c.vy < 3 && c.y < 2.4 && (k & 1)) return xin('jumpP+' + hm);
+    if (c.jumps <= 0 && !c.upBUsed && c.y < 1.2 && c.vy < 2 && c.dir === (hm === 'l' ? -1 : 1)) return xin('u+spP+' + hm);
+    return xin(hm);
+  }
+  const free = c.state === 'idle' || c.state === 'run' || c.state === 'shield' || c.state === 'jump' || c.state === 'fall';
+  if (XP.otail && free && (d.state === 'hit' || d.state === 'stun') && d.alive) {   // opponent is stunned / launched: follow up instead of standing there
+    const dx = d.x - c.x, ax = Math.abs(dx), tw = dx >= 0 ? 'r' : 'l', dy = d.y - c.y;
+    if (c.onGround) { if (ax < 2.3 && (k & 1) === 0) return xin((dy > 1.6 ? 'u+' : '') + 'atkP+' + tw); if (ax >= 2.3 && ax < 7) return xin(tw); }
+    else if (ax < 2.4) return xin((dy > 1.2 ? 'u+' : dy < -1.2 ? 'd+' : '') + 'atkP+' + tw);
+  }
+  if (c.onGround && (c.state === 'idle' || c.state === 'run' || c.state === 'shield')) {
+    const th = xThreat(c, d);
+    if (th) { const aw = c.x > d.x ? 1 : -1, dd = Math.abs(c.x + aw * 5.8) < 8.6 ? aw : -aw; if (th.heavy && c.cool <= 0 && th.tt <= .17) return xin('dgP+' + (dd > 0 ? 'r' : 'l')); return xin('sh'); }
+  }
+  return xin('');
+}
+function xpOpp(pol, k, S, P) {   // fixed models of the opponent (the search also tries full action plans for it)
+  const o = S.o, f = S.f; if (!o.alive) return xin('');
+  if (k > 0 && !o.onGround && (Math.abs(o.x) > 8.4 || o.y < -.4) && o.state !== 'hit' && o.state !== 'stun') return xpTailFor(o, f, k);   // offstage: assume it recovers as well as it can
+  if (pol === 0) return XP.rhy ? P.rhy[k] : P.held;                                             // keeps holding + repeats its own button rhythm
+  const free = o.state === 'idle' || o.state === 'run' || o.state === 'jump' || o.state === 'fall' || o.state === 'shield';
+  if (!free) return xin('');
+  const dx = f.x - o.x, ax = Math.abs(dx), tw = dx >= 0 ? 'r' : 'l', aw = dx >= 0 ? 'l' : 'r';
+  if (pol === 1) {                                                            // rushes in and mashes
+    if (ax > 1.9) return xin(tw + (f.y - o.y > 2.4 && o.onGround && k % 5 === 0 ? '+jumpP+jump' : ''));
+    return xin(tw + (k % 3 === 0 ? (k % 6 === 0 ? '+pnP' : '+atkP') : ''));
+  }
+  const th = xThreat(o, f);
+  if (pol === 2) {                                                            // turtles: shields whatever comes
+    if (th && o.onGround) return xin('sh');
+    return xin(ax < 2.4 && k % 6 === 1 ? tw + '+atkP' : '');
+  }
+  if (th && o.onGround && o.cool <= 0 && th.tt <= .2) {                       // dodges perfectly, otherwise keeps its distance
+    const dd = Math.abs(o.x + (dx >= 0 ? -5.8 : 5.8)) < 8.6 ? aw : tw; return xin('dgP+' + dd);
+  }
+  return xin(ax < 2.6 ? aw : '');
+}
+function xpDoom(c) {   // offstage and out of ways back (double jump ~4.3 high, up-B ~3.4 high, generous margin): as good as KO'd even though it hasn't hit the blast zone yet
+  if (!c.alive || c.y > -1.5) return false;
+  const g = 5.4 * Math.max(0, c.jumps | 0) + (c.upBUsed ? 0 : 4.3);
+  return c.y + g < -.3;
+}
+function xpVal(S, P) {
+  const f = S.f, o = S.o, f0 = P.fr, o0 = P.or;
+  let v = (o.damage - o0.damage) * (1 + o0.damage / 70) - (f.damage - f0.damage) * (1.1 + f0.damage / 70);
+  if (S.koO >= 0) v += 900 + (P.H - S.koO) * 6; else if (xpDoom(o)) v += 700;
+  if (S.koF >= 0) v -= 1100 + (P.H - S.koF) * 6; else if (xpDoom(f)) v -= 900;
+  if (S.koF < 0) {
+    const off = Math.abs(f.x) > 9 || f.y < -.8;
+    if (off) v -= 30 + (f.helpless ? 30 : 0) + (f.jumps <= 0 && f.upBUsed ? 30 : 0) + Math.max(0, -f.y) * 4;
+    if (f.y > 12) v -= (f.y - 12) * 6;
+    v -= Math.abs(f.x) * .25;
+    if (f.state === 'hit' || f.state === 'stun') v -= 10 + f.stunT * 6;
+    if (f.cool > f0.cool) v -= 1.5;
+    if (f.spCd > f0.spCd + .01) v -= 2;
+  }
+  if (S.koO < 0) {
+    const off = Math.abs(o.x) > 9 || o.y < -.8;
+    if (off) v += 18 + (o.helpless ? 20 : 0) + (o.jumps <= 0 && o.upBUsed ? 20 : 0) + Math.max(0, -o.y) * 3;
+    if (o.y > 12) v += (o.y - 12) * 6;
+    if (o.state === 'hit') v += 8 + Math.min(40, o.kbMag || 0) * (.5 + o.damage / 150);
+    if (o.state === 'stun') v += 25 + o.stunT * 8;
+  }
+  return v;
+}
+function xpSim(P, bc, oc, H) {   // bc: the bot's plan, oc: the opponent's plan ({a:[...]}) or a fixed model ({pol:n})
+  const f = xpMake(P.fb), o = xpMake(P.ob); f.opp = o; o.opp = f;
+  const S = { f, o, pr: [], koF: -1, koO: -1 };
+  for (const p of P.pr) S.pr.push({ x: p.x, y: p.y, vx: p.vx, vy: p.vy, life: p.life, hit: p.hit, hw: p.hw, hh: p.hh, own: p.mine ? f : o });
+  const a = bc.a, oa = oc.a, pol = oc.pol, fFirst = f.i < o.i;
+  for (let k = 0; k < H; k++) {
+    const s = a[k], fi = s === undefined ? xpTailFor(f, o, k) : typeof s === 'string' ? xin(s) : s;
+    let oi;
+    if (k === 0) oi = P.real; else if (oa) { const u = oa[k]; oi = u === undefined ? xpTailFor(o, f, k) : xin(u); } else oi = xpOpp(pol, k, S, P);
+    if (fFirst) { f.update(XP_DT, fi, true); o.update(XP_DT, oi, true); } else { o.update(XP_DT, oi, true); f.update(XP_DT, fi, true); }
+    xpSpawn(S, f); xpSpawn(S, o); xpProj(S);
+    if (S.koF < 0 && f.alive && xpOut(f)) { S.koF = k; f.alive = false; }
+    if (S.koO < 0 && o.alive && xpOut(o)) { S.koO = k; o.alive = false; }
+    if (S.koF >= 0 || S.koO >= 0) break;
+  }
+  return S;
+}
+function xpRun(P, bc, oc, H) { return xpVal(xpSim(P, bc, oc, H), P); }
+function xpCands(P, lean) {   // the action menu for fighter P.f ( lean = fewer timings, used for the opponent's menu )
+  const f = P.f, tw = P.tw, aw = P.aw, hm = P.hm, C = [], add = (n, a) => C.push({ n, a }), R = (s, n) => Array(n).fill(s), gnd = f.onGround;
+  const D = lean ? [0, 2, 5] : [0, 1, 2, 4, 7];
+  add('wait', ['']); add('walkT', R(tw, 6)); add('walkA', R(aw, 6)); if (!lean) add('walkH', R(hm, 8));
+  for (const d of lean ? [0, 3] : [0, 2, 4]) add('sp@' + d, [...R(tw, d), 'spP+' + tw]);
+  const AIR = [['nair', 'atkP'], ['uair', 'u+atkP'], ['dair', 'd+atkP'], ['pair', 'pnP']];
+  if (gnd) {
+    add('shield', R('sh', 7)); if (!lean) add('shield3', R('sh', 3));
+    add('dashT', ['dgP+' + tw]); add('dashA', ['dgP+' + aw]);
+    for (const k of lean ? [2] : [1, 2, 3, 4, 6]) add('dashA@' + k, [...R('', k), 'dgP+' + aw]);
+    if (!lean) for (const k of [2, 4]) add('dashT@' + k, [...R('', k), 'dgP+' + tw]);
+    if (f.plat && f.plat.soft && !lean) add('drop', ['d+dP']);
+    for (const [n, fl] of [['jab', 'atkP'], ['pj', 'pnP'], ['up', 'u+atkP'], ['pup', 'u+pnP'], ['dn', 'd+atkP']]) for (const d of D) add(n + '@' + d, [...R(tw, d), fl + '+' + tw]);
+    add('jabx3', ['atkP+' + tw, tw, tw, tw, 'atkP+' + tw, tw, tw, tw, 'atkP+' + tw]); add('pjx3', ['pnP+' + tw, tw, tw, 'pnP+' + tw, tw, tw, 'pnP+' + tw]);
+    add('jump', ['jumpP+jump+' + tw]); if (!lean) add('jumpA', ['jumpP+jump+' + aw]);
+    for (const [n, fl] of AIR) for (const d of lean ? [6] : [4, 8, 12]) add('j-' + n + '@' + d, ['jumpP+jump+' + tw, ...R('jump+' + tw, d - 1), fl + '+' + tw]);
+  } else {
+    for (const [n, fl] of AIR) for (const d of lean ? [0, 3] : [0, 1, 2, 4, 6, 9]) add(n + '@' + d, [...R(tw, d), fl + '+' + tw]);
+    add('djT', ['jumpP+' + tw]); add('djA', ['jumpP+' + aw]); add('djH', ['jumpP+' + hm]);
+    for (const d of lean ? [0, 3, 8] : [0, 1, 2, 4, 6, 9, 12]) add('upB@' + d, [...R(hm, d), 'u+spP+' + hm]);
+    if (!lean) for (const d of [2, 5, 8]) add('dj+upB@' + d, ['jumpP+' + hm, ...R(hm, d - 1), 'u+spP+' + hm]);
+  }
+  return C;
+}
+function xpClass(n) { return /^shield/.test(n) ? 'sh' : /^dash|^drop/.test(n) ? 'dash' : /^(jab|pj|up|pup|dn|nair|uair|dair|pair)/.test(n) ? 'atk' : /^sp@|^upB/.test(n) ? 'sp' : /^(jump|j-|dj)/.test(n) ? 'jump' : /^walk/.test(n) ? 'move' : 'wait'; }
+function xpLearn(o, real) {   // tally what the opponent actually does (decaying) + remember when it pressed each button, for rhythm prediction
+  const c = XP.cls; for (const k in c) c[k] *= .985;
+  const k = real.sh ? 'sh' : real.dgP ? 'dash' : (real.atkP || real.pnP) ? 'atk' : real.spP ? 'sp' : real.jumpP ? 'jump' : (real.l || real.r) ? 'move' : 'wait'; c[k] += k === 'wait' ? .25 : 1;
+  for (const b of ['atkP', 'pnP', 'spP', 'dgP', 'jumpP']) if (real[b]) { const a = XP.pr[b] || (XP.pr[b] = []); a.push(XP.fr); if (a.length > 3) a.shift(); }
+}
+function xpRhythm(real, H) {   // opponent input per sim step: its held keys, plus its repeated button presses continued at the same spacing
+  const base = xpHeldS(real), out = [];
+  for (let k = 0; k < H; k++) {
+    if (k === 0) { out.push(real); continue; }
+    let s = base; const fut = XP.fr + 2 * k;
+    for (const b in XP.pr) { const a = XP.pr[b]; if (a.length < 2) continue; const per = a[a.length - 1] - a[a.length - 2], last = a[a.length - 1]; if (per >= 2 && per <= 45 && XP.fr - last < per * 2.5 + 6 && (fut - last) % per < 2) s += (s ? '+' : '') + b; }
+    out.push(xin(s));
+  }
+  return out;
+}
+
+/* ---- OFFSTAGE SPIKE FINISHER ----
+   Opponent in the air off the stage + a down-air (-68 deg dive) that kills them from there = go for it NOW, before they can react.
+   It only fires when (a) some chase-and-dair plan KOs/dooms the opponent against what they are really doing, (b) it still works against at least
+   half of their menu of replies, and (c) the bot itself survives against ALL of their replies, i.e. it can still recover if the spike misses.
+   Once chosen it is followed (re-checked every frame) so it doesn't dither halfway through the chase. */
+const XP_HS = 26, xpHold0 = { n: 'held', pol: 0 };
+const xpOffV = c => c.alive && !c.onGround && (Math.abs(c.x) > 8.4 || c.y < -.4) && c.state !== 'ultimate' && c.state !== 'grabbed';
+const xpLethal = S => (S.koO >= 0 || xpDoom(S.o)) && S.koF < 0 && !xpDoom(S.f);
+function xpStripE(s) { return typeof s !== 'string' ? s : s.split('+').filter(t => !t.endsWith('P')).join('+'); }
+function xpSpikeCands(P) {
+  const f = P.f, tw = P.tw, C = [], gnd = f.onGround, canDJ = f.jumps > 0 || gnd;
+  const mk = (w, j, dj, k) => { const a = []; for (let i = 0; i <= k; i++) a.push(i === k ? 'd+atkP+' + tw : i === j ? 'jumpP+jump+' + tw : dj >= 0 && i === dj ? 'jumpP+' + tw : tw); return a; };
+  if (gnd) { for (const w of [0, 3]) for (const dj of [-1, w + 8]) for (const k of [w + 8, w + 11, w + 14, w + 18]) if (dj < 0 || k > dj + 2) C.push({ n: 'spike', a: mk(w, w, dj, k) }); }
+  else for (const j of [-1, 0, 4, 8]) { if (j >= 0 && f.jumps <= 0) continue; for (const k of [2, 4, 7, 10, 14]) if (j < 0 || k > j + 2) C.push({ n: 'spike', a: mk(0, -9, j, k) }); }
+  return C;
+}
+function xpSpike(P) {
+  const good = [];
+  for (const c of xpSpikeCands(P)) { const S = xpSim(P, c, xpHold0, XP_HS); if (xpLethal(S)) good.push({ c, t: S.koO >= 0 ? S.koO : XP_HS, len: c.a.length }); }
+  if (!good.length) return null;
+  good.sort((a, b) => a.t - b.t || a.len - b.len);
+  const opts = xpCands({ f: P.o, tw: P.aw, aw: P.tw, hm: P.o.x > 0 ? 'l' : 'r' }, true); opts.push({ n: 'rush', pol: 1 }, { n: 'turtle', pol: 2 }, { n: 'dodger', pol: 3 });
+  let best = null, bf = -1;
+  for (const g of good.slice(0, 3)) {
+    let ok = 0, safe = true;
+    for (const q of opts) { const S = xpSim(P, g.c, q, XP_HS); if (S.koF >= 0 || xpDoom(S.f)) { safe = false; break; } if (xpLethal(S)) ok++; }
+    const fr = ok / opts.length; if (safe && fr > bf) { bf = fr; best = g.c; }
+  }
+  return bf >= .5 ? best : null;
+}
+function botImpossible(f, o, dt) {
+  const xo = botExtreme(f, o, dt);   // Extreme always runs: keeps its memory warm, handles ultimates and gives a safe baseline candidate
+  const st = f.state;
+  if (XP.f !== f) { XP.f = f; XP.spk = null; XP.n = 0; XP.fr = 0; XP.pr = {}; for (const k in XP.cls) XP.cls[k] = 1; }
+  XP.fr++;
+  const real = inputs[o.i] || NOIN; xpLearn(o, real);
+  if (!f.alive || !o.alive || xo.ultP || (typeof CINE !== 'undefined' && CINE) || st === 'ultimate' || st === 'grabbed' || o.state === 'ultimate' || o.state === 'grabbed') return xo;
+  if (!(st === 'idle' || st === 'run' || st === 'jump' || st === 'fall' || st === 'shield' || st === 'attack')) return xo;
+  const tier = XP.ms > 9 ? 2 : XP.ms > 6 ? 1 : XP.ms < 4 ? 0 : XP.tier;   // slow device? search a little less (it adapts on its own)
+  if (tier !== XP.tier || !XP.n) { XP.tier = tier; const c = XP_TIERS[tier]; XP.H1 = c[0]; XP.H = c[1]; XP.keep = c[2]; XP.nopp = c[3]; }
+  if (XP.ms > 16 && (XP.n & 1)) { XP.n++; return XP.last ? xin(xpHeldS(XP.last)) : xo; }   // really slow: plan every other frame
+  const t0 = performance.now(), hs = hitstop, sk = shake, md = M.dmg ? M.dmg.slice() : null, wasP = predicting;
+  let best = null;
+  predicting = true;
+  try {
+    const dx = o.x - f.x, tw = dx >= 0 ? 'r' : 'l', aw = dx >= 0 ? 'l' : 'r';
+    const P = { f, o, fr: f, or: o, fb: xpBase(f), ob: xpBase(o), real, held: xin(xpHeldS(real)), rhy: xpRhythm(real, 32), pr: [], tw, aw, hm: f.x > 0 ? 'l' : 'r' };
+    for (const p of projectiles) { if (p.kill) continue; const mine = p.owner === f; if (!mine && p.owner !== o) continue; P.pr.push({ x: p.x, y: p.y, vx: p.vx, vy: p.vy, life: p.life, hit: p.hit || ATK.paper, hw: p.hw, hh: p.hh, mine }); }
+    // offstage spike finisher: follow the committed plan while it still works, otherwise look for a new one
+    let spk = null;
+    if (xpOffV(o)) {
+      if (XP.spk) { const kk = (XP.fr - XP.spk.fr0) >> 1; if (kk < XP.spk.a.length && xpLethal(xpSim(P, { a: XP.spk.a.slice(kk) }, xpHold0, XP_HS))) spk = { s: XP.spk.a[kk], odd: (XP.fr - XP.spk.fr0) & 1 }; else XP.spk = null; }
+      if (!spk && (XP.fr & 1) && (o.y < 1 || Math.abs(o.x) > 11)) { const c = xpSpike(P); if (c) { XP.spk = { a: c.a, fr0: XP.fr }; spk = { s: c.a[0], odd: 0 }; } }
+    } else XP.spk = null;
+    if (spk) { best = { n: 'SPIKE', a: [spk.odd ? xpStripE(spk.s) : spk.s] }; XP.name = 'SPIKE'; }
+    else {
+    const offs = Math.abs(f.x) > 8.4 || f.y < -.4 || Math.abs(o.x) > 8.4 || o.y < -.4, H1 = XP.H1 + (offs ? 2 : 0), H = XP.H + (offs ? 5 : 0); P.H = H;
+    // 1) rank the bot's plans quickly against "the opponent keeps doing what it is doing"
+    const C = xpCands(P), mod0 = { n: 'held', pol: 0 }; C.push({ n: 'xtreme', a: [xo], bonus: 4 });
+    for (const c of C) c.v1 = xpRun(P, c, mod0, H1) + (c.bonus || 0);
+    C.sort((a, b) => b.v1 - a.v1);
+    const xt = C.find(c => c.n === 'xtreme'), top = C.slice(0, XP.keep); if (!top.includes(xt)) top.push(xt);
+    // 2) find the opponent's most dangerous replies to the bot's leading plan (its own full menu, from its side, starting from its real input)
+    const oc = xpCands({ f: o, tw: aw, aw: tw, hm: o.x > 0 ? 'l' : 'r' }, true), tot = Object.values(XP.cls).reduce((a, b) => a + b, 0);
+    for (const c of oc) { c.w = .4 + 5 * XP.cls[xpClass(c.n)] / tot; c.v = xpRun(P, top[0], c, H1); }
+    oc.sort((a, b) => a.v - b.v);
+    const opts = XP.plans ? oc.slice(0, XP.nopp) : []; opts.push({ n: 'held', pol: 0, w: 2.2 }, { n: 'rush', pol: 1, w: .7 }, { n: 'turtle', pol: 2, w: .7 }, { n: 'dodger', pol: 3, w: .7 });
+    // 3) score every leading plan against all of those replies: half average (weighted by how likely each is for THIS opponent), half worst case
+    let bs = -1e9;
+    for (const c of top) {
+      let sum = 0, ws = 0, mn = 1e9;
+      for (const q of opts) { const v = xpRun(P, c, q, H); sum += v * q.w; ws += q.w; if (v < mn) mn = v; }
+      const sc = (1 - XP.wmin) * sum / ws + XP.wmin * mn + (c.bonus || 0);
+      if (sc > bs) { bs = sc; best = c; }
+    }
+    XP.name = best.n; XP.score = bs;
+    }
+  } catch (e) { best = null; if (!XP.err) { XP.err = e; console.error('IMPOSSIBLE BOT planner error', e); } }
+  finally { predicting = wasP; hitstop = hs; shake = sk; if (md) { M.dmg[0] = md[0]; M.dmg[1] = md[1]; } }
+  const ms = performance.now() - t0; XP.ms = XP.ms * .92 + ms * .08; XP.n++;
+  if (!best || best.n === 'xtreme') { XP.last = xo; return xo; }
+  const s0 = best.a[0], out = s0 === undefined ? xpTailFor(f, o, 0) : typeof s0 === 'string' ? xin(s0) : s0;
+  BOT.prev = { l: !!out.l, r: !!out.r, u: !!out.u, d: !!out.d, jump: !!(out.jump || out.jumpP), atk: !!out.atkP, pn: !!out.pnP, dg: !!out.dgP, sp: !!out.spP, sh: !!out.sh };
+  XP.last = out; return out;
+}
+
 /* =====================================================================
    ONLINE  (set SERVER_URL to your Render URL, e.g. 'wss://my-game.onrender.com';
             leave '' if the server itself hosts this page)
@@ -4395,7 +4647,7 @@ const PRED_FORCED = { hit: 1, stun: 1, win: 1 };
 /* ONLINE PLAY MODE (only matters when you are player 2 / the guest; the host always runs the real game):
    'smooth'     = you just watch the host's game, exactly like player 1 does. No local guessing, so no rubber banding, but your own moves show up one ping late.
    'responsive' = your own fighter reacts instantly (local prediction) and is nudged back into line by the host, which can look like rubber banding. */
-const NETMODE = { m: 'smooth' }; try { const v = localStorage.getItem('ssbhs_netmode'); if (v === 'responsive' || v === 'smooth') NETMODE.m = v; } catch (e) {}
+const NETMODE = { m: 'responsive' }; try { const v = localStorage.getItem('ssbhs_netmode'); if (v === 'responsive' || v === 'smooth') NETMODE.m = v; } catch (e) {}
 const predHits = [];   // hits the guest's own predicted attack *would* land on its view of the host's fighter (cosmetic only: the host still decides every real hit)
 const STUB_OPP = { alive: false, x: 0, y: 0, vx: 0, vy: 0, damage: 0, inv: 0, state: 'idle',
   receive(h, att, px, py) { const o = F[0]; if (!o || !o.alive || o.inv > 0 || o.state === 'shield' || o.state === 'ultimate' || o.state === 'grabbed') return false; predHits.push({ h, px, py }); return true; } };
@@ -4539,7 +4791,7 @@ function afterLock() {
   if (MODE === 'bot' || (MODE === 'online' && net.role === 'host' && !RK.on)) setTimeout(() => { if (scene === 'select' && locked[0] && locked[1]) { scene = 'transition'; fadeTo(() => { scene = 'opts'; show('opts'); refreshOpts(); focusI = 99; }); } }, 350);
   else if (MODE === 'online' && net.role === 'host') { ROUNDS = 3; MATCH_MAP = 'hall'; rel({ k: 'go', picks, rounds: 3, map: 'hall' }); startVS(); }   // ranked: fixed rules
 }
-const DIFF_N = ['EASY', 'MEDIUM', 'HARD', 'EXTREME'];
+const DIFF_N = ['EASY', 'MEDIUM', 'HARD', 'EXTREME', 'IMPOSSIBLE'];
 function setOpt(id, label, val) { const b = $('#' + id); $('.ol', b).textContent = label; $('.ov', b).textContent = val; }
 function saveOpts() { try { localStorage.setItem('ssbhs_opts', JSON.stringify({ r: ROUNDS, u: ULT_ON, m: MAP_SEL })); } catch (e) {} }
 function refreshOpts() {
@@ -4553,7 +4805,7 @@ function refreshOpts() {
   $('#oHint').textContent = info1 + '\n' + info2 + '\nMAP: ' + (MAPS.find(m => m.id === MAP_SEL) || MAPS[0]).d;
 }
 function optCycle(id, dir) {
-  if (id === 'oDiff') BOT.lv = (BOT.lv + (dir || 1) + 4) % 4;
+  if (id === 'oDiff') BOT.lv = (BOT.lv + (dir || 1) + 5) % 5;
   else if (id === 'oRounds') ROUNDS = clamp(ROUNDS + (dir || 1), 1, 10);
   else if (id === 'oUlt') ULT_ON = !ULT_ON;
   else if (id === 'oMap') { const i = MAPS.findIndex(m => m.id === MAP_SEL); MAP_SEL = MAPS[(i + (dir || 1) + MAPS.length) % MAPS.length].id; }
