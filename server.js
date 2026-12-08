@@ -1,5 +1,5 @@
 // VERSION REMINDER: every change to this project must also bump GAME_VERSION in public/index.html (search for GAME_VERSION) AND SERVER_VERSION below (keep them equal).
-const SERVER_VERSION = 'V65.4';   // reported to the game page, which uses it to tell you when the deployed server is older than the page
+const SERVER_VERSION = 'V65.5';   // reported to the game page, which uses it to tell you when the deployed server is older than the page
 // SUPER SMASH BHS server: serves the game page, runs the lobbies (Wi-Fi / global / private rooms / RANKED queue) and relays matches.
 // Run it on one computer (node server.js, or npm start; no npm install needed), then everyone on the same Wi-Fi opens one of the addresses it prints.
 // If you host it online instead (e.g. Render), players are still grouped by their network, so only people

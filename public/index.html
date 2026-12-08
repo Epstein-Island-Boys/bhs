@@ -799,6 +799,7 @@ body.mob .ver62 span{font-size:calc(3.4*var(--u))}
 body.mob .onl .onn{font-size:calc(4.4*var(--u))}body.mob .onl span{font-size:calc(2.4*var(--u))}
 </style>
 <style id="v633">
+/* ===== V65.5 : WORKSHOP: tabs that cannot save (private / no-cookie tabs, full storage) keep your fighters in memory for that tab instead of failing. ===== */
 /* ===== V65.4 : WORKSHOP: WIDTH slider (wider character box, up to 700), hips can go lower (680), custom fighters now work in MULTIPLAYER (not ranked): sent to the opponent when you lock in. server.js unchanged apart from its version. ===== */
 /* ===== V65.3 : added Raquel Noguera + Courtney Burch; character select is now sorted by last name (First Last shown) ===== */
 /* ===== V63.5 : corner WORKSHOP button, round scoreboard, fighter select ===== */
@@ -980,7 +981,7 @@ body.mob .ic-round{font-size:calc(2.6*var(--u));top:calc(1.6*var(--u))}
 
   <!-- TITLE -->
   <section id="title" class="screen hidden">
-    <div class="tlogo"></div><div class="ver62"><span>V65.4</span></div>
+    <div class="tlogo"></div><div class="ver62"><span>V65.5</span></div>
     <div class="onl hidden"><i></i><b class="onn">0</b><span>PLAYERS ONLINE</span></div>
     <div class="title-play">
       <button class="play-btn" id="bPlay" type="button"><i class="tri"></i><span>PLAY</span></button>
@@ -993,7 +994,7 @@ body.mob .ic-round{font-size:calc(2.6*var(--u));top:calc(1.6*var(--u))}
     <div class="legal">Controllers supported · <b>M</b> mute music · <b>F11</b> fullscreen</div>
   </section>
 
-  <section id="mode" class="screen menu hidden"><div class="onl hidden"><i></i><b class="onn">0</b><span>PLAYERS ONLINE</span></div><h2 class="mh">GAME MODE <em class="vchip">V65.4</em></h2><div class="msub">PICK HOW YOU PLAY</div><div class="mlist"><button class="btn go" id="bBots">SINGLE PLAYER</button><button class="btn go" id="bMulti">MULTIPLAYER</button><button class="btn go" id="bRanked">RANKED</button><button class="btn go" id="bSet">SETTINGS</button><button class="btn sm" id="bSkin">TEACHER SKIN REMOVAL FORM</button></div><button class="btn sm corner credits-btn" id="bCredits" type="button" title="Who made this and where to get the real game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 16.9 5.9 20.4l1.5-6.8L2.2 9l6.9-.7z" fill="currentColor"/></svg><span>CREDITS</span></button><button class="btn sm corner" id="bWorkshop" type="button" title="Build your own fighter from a picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z" fill="currentColor"/></svg><span>WORKSHOP</span></button><div class="mfoot"><b>↑ ↓</b> + <b>ENTER</b> or click · <b>ESC</b> back</div></section>
+  <section id="mode" class="screen menu hidden"><div class="onl hidden"><i></i><b class="onn">0</b><span>PLAYERS ONLINE</span></div><h2 class="mh">GAME MODE <em class="vchip">V65.5</em></h2><div class="msub">PICK HOW YOU PLAY</div><div class="mlist"><button class="btn go" id="bBots">SINGLE PLAYER</button><button class="btn go" id="bMulti">MULTIPLAYER</button><button class="btn go" id="bRanked">RANKED</button><button class="btn go" id="bSet">SETTINGS</button><button class="btn sm" id="bSkin">TEACHER SKIN REMOVAL FORM</button></div><button class="btn sm corner credits-btn" id="bCredits" type="button" title="Who made this and where to get the real game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 16.9 5.9 20.4l1.5-6.8L2.2 9l6.9-.7z" fill="currentColor"/></svg><span>CREDITS</span></button><button class="btn sm corner" id="bWorkshop" type="button" title="Build your own fighter from a picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z" fill="currentColor"/></svg><span>WORKSHOP</span></button><div class="mfoot"><b>↑ ↓</b> + <b>ENTER</b> or click · <b>ESC</b> back</div></section>
   <section id="skin" class="screen menu hidden"><h2 class="mh skin-h">TEACHER SKIN REMOVAL FORM</h2><div class="mlist"><a class="btn skin-a" id="bSkinForm" href="https://forms.gle/AiqisN27djD3QoMT7" target="_blank" rel="noopener noreferrer">https://forms.gle/AiqisN27djD3QoMT7</a><div class="skin-note">We respect your choice if you don't want to be in this game. You can fill this out and we can remove you from the game &lt;3</div><button class="btn" id="bSkinBack">BACK</button></div><div class="mfoot"><b>ESC</b> back</div></section>
   <section id="credits" class="screen menu hidden"><h2 class="mh cr-h">CREDITS</h2><div class="mlist"><div class="cr-card"><small>OFFICIAL INSTAGRAM ACCOUNT</small><b class="cr-handle">supersmashbhs</b></div><div class="skin-note cr-note">If there is a copy of our game we will post it on our Instagram to make sure you guys are playing the official game.</div><button class="btn" id="bCreditsBack">BACK</button></div><div class="mfoot"><b>ESC</b> back</div></section>
   <section id="workshop" class="screen hidden">
@@ -1216,7 +1217,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
    logo and the chip on the GAME MODE screen both read it. Format: V<major>.<minor>, e.g. V62.1 -> V62.2 for a small change, V63 for a big one.
    (The zip name should match, e.g. blacksburgbhs-v62.2.zip.)
    ========================================================================== */
-const GAME_VERSION = 'V65.4';
+const GAME_VERSION = 'V65.5';
 $$('.ver62 span, .vchip').forEach(e => { e.textContent = GAME_VERSION; }); document.title = document.title.replace(/\s*V\d+(\.\d+)?$/i, '') + ' ' + GAME_VERSION;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -6064,8 +6065,16 @@ $('#wsPrev').addEventListener('pointermove', e => { if (ws.pdrag) ws.yaw = ws.pd
 const wsPe = () => { ws.pdrag = null; }; $('#wsPrev').addEventListener('pointerup', wsPe); $('#wsPrev').addEventListener('pointercancel', wsPe);
 
 /* ---------- saving / loading / the roster ---------- */
-const wsStore = () => { try { const a = JSON.parse(localStorage.getItem(WSK) || '[]'); return Array.isArray(a) ? a.filter(r => r && typeof r.id === 'string' && /^cus_[a-z0-9]+$/.test(r.id) && typeof r.tex === 'string' && typeof r.mask === 'string') : []; } catch (e) { return []; } };
-function wsPut(list) { try { localStorage.setItem(WSK, JSON.stringify(list)); return true; } catch (e) { return false; } }
+/* Where fighters are kept: localStorage. Private / "no cookies" tabs (or a full browser) refuse to save there, so the fighters are kept in memory for this tab instead: they work until the tab is closed. */
+const wsMem = { on: false, list: [], warned: false };
+const wsOkRec = r => r && typeof r.id === 'string' && /^cus_[a-z0-9]+$/.test(r.id) && typeof r.tex === 'string' && typeof r.mask === 'string';
+const wsStore = () => { if (wsMem.on) return wsMem.list.filter(wsOkRec); try { const a = JSON.parse(localStorage.getItem(WSK) || '[]'); return Array.isArray(a) ? a.filter(wsOkRec) : []; } catch (e) { return []; } };
+function wsPut(list) {
+  try { localStorage.setItem(WSK, JSON.stringify(list)); wsMem.on = false; return true; } catch (e) {}
+  wsMem.on = true; wsMem.list = list.slice();   // browser would not save: keep them for this tab only
+  if (!wsMem.warned) { wsMem.warned = true; setTimeout(() => info("This browser won't let the game save anything, so your fighters only last until you close this tab. Press CODE or FILE next to a fighter to keep it."), 1800); }
+  return true;
+}
 const wsClean = s => String(s || '').replace(/[^A-Za-z0-9 '.!&-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 18);
 async function wsSave() {
   if (!ws.base) { info('Pick a picture first.'); return; }
