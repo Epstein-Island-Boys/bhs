@@ -473,6 +473,9 @@ body.menuvid #menuBg{display:block}
 .ws-chip.bad{border-color:#ff7a3a;background:#43200d;color:#ffe2d1}
 .ws-mid{align-items:center}
 #wsCan{height:calc(68*var(--u));width:auto;aspect-ratio:300/724;border:calc(.4*var(--u)) solid #8fdcff;background:#12204a;touch-action:none;cursor:pointer;display:block}
+.ws-wrow{flex-direction:column;align-items:stretch;gap:calc(.2*var(--u));width:100%;min-width:calc(24*var(--u));margin-top:calc(.6*var(--u))}
+.ws-wrow>span{flex:none;color:var(--gold);font-weight:700;letter-spacing:.1em;text-align:center}
+.ws-wrow input[type=range]{flex:none;width:100%}
 #wsMsg{font-size:calc(2*var(--u));color:#ffb27a;min-height:calc(4.4*var(--u));max-width:calc(30*var(--u));text-align:center;line-height:1.2}
 .ws-prev{flex:0 0 calc(34*var(--u));border:calc(.3*var(--u)) dashed rgba(143,220,255,.45);position:relative;cursor:grab;touch-action:none;display:flex;align-items:flex-start;justify-content:center}
 .ws-prev span{font-size:calc(1.7*var(--u));letter-spacing:.16em;color:#9fc2ff;background:rgba(0,8,40,.6);padding:calc(.2*var(--u)) calc(1*var(--u))}
@@ -494,7 +497,8 @@ body.menuvid #menuBg{display:block}
 .ws-sv.cur{border-color:var(--gold)}
 .ws-sv img{width:calc(5*var(--u));height:calc(5*var(--u));object-fit:cover;flex:0 0 auto}
 .ws-sv span{flex:1;min-width:0;font-size:calc(2.2*var(--u));font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ws-sv .nm{flex:1;min-width:0;line-height:1.1}
+.ws-sv{flex-wrap:wrap}
+.ws-sv .nm{flex:1 1 calc(12*var(--u));min-width:0;line-height:1.1}
 .ws-sv .nm b{display:block;font-size:calc(2.2*var(--u));font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ws-sv .nm small{display:block;font-size:calc(1.5*var(--u));color:#8fdcff;letter-spacing:.12em;font-weight:700}
 #wsCode{font:inherit;font-size:calc(1.8*var(--u));padding:calc(.8*var(--u)) calc(1*var(--u));background:#06164f;color:#fff;border:calc(.4*var(--u)) solid #8fdcff;outline:none;user-select:text;-webkit-user-select:text;width:100%;box-sizing:border-box;text-transform:none;resize:vertical;word-break:break-all;line-height:1.2;min-height:calc(9*var(--u))}
@@ -795,6 +799,7 @@ body.mob .ver62 span{font-size:calc(3.4*var(--u))}
 body.mob .onl .onn{font-size:calc(4.4*var(--u))}body.mob .onl span{font-size:calc(2.4*var(--u))}
 </style>
 <style id="v633">
+/* ===== V65.4 : WORKSHOP: WIDTH slider (wider character box, up to 700), hips can go lower (680), custom fighters now work in MULTIPLAYER (not ranked): sent to the opponent when you lock in. server.js unchanged apart from its version. ===== */
 /* ===== V65.3 : added Raquel Noguera + Courtney Burch; character select is now sorted by last name (First Last shown) ===== */
 /* ===== V63.5 : corner WORKSHOP button, round scoreboard, fighter select ===== */
 
@@ -975,7 +980,7 @@ body.mob .ic-round{font-size:calc(2.6*var(--u));top:calc(1.6*var(--u))}
 
   <!-- TITLE -->
   <section id="title" class="screen hidden">
-    <div class="tlogo"></div><div class="ver62"><span>V65.3</span></div>
+    <div class="tlogo"></div><div class="ver62"><span>V65.4</span></div>
     <div class="onl hidden"><i></i><b class="onn">0</b><span>PLAYERS ONLINE</span></div>
     <div class="title-play">
       <button class="play-btn" id="bPlay" type="button"><i class="tri"></i><span>PLAY</span></button>
@@ -988,7 +993,7 @@ body.mob .ic-round{font-size:calc(2.6*var(--u));top:calc(1.6*var(--u))}
     <div class="legal">Controllers supported · <b>M</b> mute music · <b>F11</b> fullscreen</div>
   </section>
 
-  <section id="mode" class="screen menu hidden"><div class="onl hidden"><i></i><b class="onn">0</b><span>PLAYERS ONLINE</span></div><h2 class="mh">GAME MODE <em class="vchip">V65.3</em></h2><div class="msub">PICK HOW YOU PLAY</div><div class="mlist"><button class="btn go" id="bBots">SINGLE PLAYER</button><button class="btn go" id="bMulti">MULTIPLAYER</button><button class="btn go" id="bRanked">RANKED</button><button class="btn go" id="bSet">SETTINGS</button><button class="btn sm" id="bSkin">TEACHER SKIN REMOVAL FORM</button></div><button class="btn sm corner credits-btn" id="bCredits" type="button" title="Who made this and where to get the real game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 16.9 5.9 20.4l1.5-6.8L2.2 9l6.9-.7z" fill="currentColor"/></svg><span>CREDITS</span></button><button class="btn sm corner" id="bWorkshop" type="button" title="Build your own fighter from a picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z" fill="currentColor"/></svg><span>WORKSHOP</span></button><div class="mfoot"><b>↑ ↓</b> + <b>ENTER</b> or click · <b>ESC</b> back</div></section>
+  <section id="mode" class="screen menu hidden"><div class="onl hidden"><i></i><b class="onn">0</b><span>PLAYERS ONLINE</span></div><h2 class="mh">GAME MODE <em class="vchip">V65.4</em></h2><div class="msub">PICK HOW YOU PLAY</div><div class="mlist"><button class="btn go" id="bBots">SINGLE PLAYER</button><button class="btn go" id="bMulti">MULTIPLAYER</button><button class="btn go" id="bRanked">RANKED</button><button class="btn go" id="bSet">SETTINGS</button><button class="btn sm" id="bSkin">TEACHER SKIN REMOVAL FORM</button></div><button class="btn sm corner credits-btn" id="bCredits" type="button" title="Who made this and where to get the real game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 16.9 5.9 20.4l1.5-6.8L2.2 9l6.9-.7z" fill="currentColor"/></svg><span>CREDITS</span></button><button class="btn sm corner" id="bWorkshop" type="button" title="Build your own fighter from a picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z" fill="currentColor"/></svg><span>WORKSHOP</span></button><div class="mfoot"><b>↑ ↓</b> + <b>ENTER</b> or click · <b>ESC</b> back</div></section>
   <section id="skin" class="screen menu hidden"><h2 class="mh skin-h">TEACHER SKIN REMOVAL FORM</h2><div class="mlist"><a class="btn skin-a" id="bSkinForm" href="https://forms.gle/AiqisN27djD3QoMT7" target="_blank" rel="noopener noreferrer">https://forms.gle/AiqisN27djD3QoMT7</a><div class="skin-note">We respect your choice if you don't want to be in this game. You can fill this out and we can remove you from the game &lt;3</div><button class="btn" id="bSkinBack">BACK</button></div><div class="mfoot"><b>ESC</b> back</div></section>
   <section id="credits" class="screen menu hidden"><h2 class="mh cr-h">CREDITS</h2><div class="mlist"><div class="cr-card"><small>OFFICIAL INSTAGRAM ACCOUNT</small><b class="cr-handle">supersmashbhs</b></div><div class="skin-note cr-note">If there is a copy of our game we will post it on our Instagram to make sure you guys are playing the official game.</div><button class="btn" id="bCreditsBack">BACK</button></div><div class="mfoot"><b>ESC</b> back</div></section>
   <section id="workshop" class="screen hidden">
@@ -1008,6 +1013,7 @@ body.mob .ic-round{font-size:calc(2.6*var(--u));top:calc(1.6*var(--u))}
           <h3>2 · LINE IT UP</h3>
           <div class="ws-hint">Drag the picture to move it. Mouse wheel or SIZE = zoom. Drag the gold <b>NECK</b> and <b>HIPS</b> lines and the orange <b>LEG SPLIT</b> line so they sit on your character. Feet go on the bottom line. With no transparency, the diagram (circle head, box body, two box legs) is used as the cut-out.</div>
           <div class="ws-row"><span>SIZE</span><input type="range" id="wsZoom" min="-300" max="250" value="0"></div>
+          <div class="ws-hint">Too wide to fit? Use the <b>WIDTH</b> slider under the picture box to make the character box wider (wings, capes, arms out). Leave it on 300 for a normal fighter.</div>
           <div class="ws-row btns"><button class="btn sm" id="wsFit" type="button">AUTO FIT</button><button class="btn sm" id="wsFlip" type="button">FLIP</button><button class="btn sm" id="wsDiag" type="button">DIAGRAM: ON</button></div>
         </div>
         <div class="ws-card">
@@ -1022,7 +1028,7 @@ body.mob .ic-round{font-size:calc(2.6*var(--u));top:calc(1.6*var(--u))}
           <div class="ws-row btns"><button class="btn sm" id="wsAddCode" type="button">ADD FIGHTER</button><button class="btn sm" id="wsCopyCode" type="button">COPY</button><button class="btn sm" id="wsClrCode" type="button">CLEAR</button><label class="btn sm ws-file">LOAD FILE<input id="wsCodeFile" type="file" accept=".bhsf,.txt,text/plain"></label></div>
         </div>
       </div>
-      <div class="ws-col ws-mid"><canvas id="wsCan"></canvas><div id="wsMsg"></div></div>
+      <div class="ws-col ws-mid"><canvas id="wsCan"></canvas><div class="ws-row ws-wrow"><span id="wsWL">WIDTH 300</span><input type="range" id="wsW" min="300" max="700" step="10" value="300" title="Make the character box wider for wide characters"></div><div id="wsMsg"></div></div>
       <div class="ws-col ws-right">
         <div id="wsPrev" class="ws-prev"><span>3D PREVIEW · DRAG TO TURN</span></div>
         <div class="ws-card">
@@ -1031,7 +1037,7 @@ body.mob .ic-round{font-size:calc(2.6*var(--u));top:calc(1.6*var(--u))}
           <div id="wsStats"></div><div id="wsPts"></div>
           <div class="ws-sp"><button class="btn sm" id="wsSpPrev" type="button">&lsaquo;</button><div id="wsSp"></div><button class="btn sm" id="wsSpNext" type="button">&rsaquo;</button></div>
           <div class="ws-act"><button class="btn" id="wsSave" type="button">SAVE FIGHTER</button></div>
-          <div class="ws-hint">Saved on THIS device only (use CODE to share one). Custom fighters show up under CUSTOM on the character select in SINGLE PLAYER. They are not available in online or ranked games.</div>
+          <div class="ws-hint">Saved on THIS device only (use CODE to share one). Custom fighters show up under CUSTOM on the character select in SINGLE PLAYER. In multiplayer they are sent to your opponent when you lock in. They are not available in ranked.</div>
         </div>
       </div>
     </div>
@@ -1210,7 +1216,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
    logo and the chip on the GAME MODE screen both read it. Format: V<major>.<minor>, e.g. V62.1 -> V62.2 for a small change, V63 for a big one.
    (The zip name should match, e.g. blacksburgbhs-v62.2.zip.)
    ========================================================================== */
-const GAME_VERSION = 'V65.3';
+const GAME_VERSION = 'V65.4';
 $$('.ver62 span, .vchip').forEach(e => { e.textContent = GAME_VERSION; }); document.title = document.title.replace(/\s*V\d+(\.\d+)?$/i, '') + ' ' + GAME_VERSION;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -4019,11 +4025,11 @@ SEL_ORDER.forEach(i => {
 });
 const tiles = [...$$('.tile', $('#select'))].sort((a, b) => a.dataset.i - b.dataset.i);
 /* teachers flagged admin:true only exist on the select screen while ADMIN is unlocked; they get their own section under the main grid */
-const tAvail = i => (!TE[i].admin || BETA.admin) && (!TE[i].custom || MODE !== 'online');   // custom (Workshop) fighters only exist on this device, so they are hidden online
+const tAvail = i => (!TE[i].admin || BETA.admin) && (!TE[i].custom || (!TE[i].remote && cusAllowed()));   // custom (Workshop) fighters work in single player and normal multiplayer (sent to the opponent when you lock in); never in ranked. `remote` ones are the opponent's: they have no tile
 const MAIN_N = TE.filter(t => !t.admin).length, ADM_N = TE.length - MAIN_N, SEL_COLS = 6, ADM_BASE = Math.ceil(MAIN_N / SEL_COLS) * SEL_COLS;   // admin tiles start on a fresh row
 const SLOT = TE.map((t, i) => t.admin ? ADM_BASE + GRP_RANK[i] : GRP_RANK[i]), S2I = {}; SLOT.forEach((sl, i) => S2I[sl] = i);
 function applyAdminTiles() {
-  const on = BETA.admin && ADM_N > 0; $('#admSec').classList.toggle('hidden', !on); $('#select').classList.toggle('adm-on', on); wsLayout(); $('#cusSec').classList.toggle('hidden', !(wsCusN() && MODE !== 'online'));
+  const on = BETA.admin && ADM_N > 0; $('#admSec').classList.toggle('hidden', !on); $('#select').classList.toggle('adm-on', on); wsLayout(); $('#cusSec').classList.toggle('hidden', !(wsCusN() && cusAllowed()));
   for (const pl of [0, 1]) if (!tAvail(curs[pl])) curs[pl] = SEL_ORDER[pl];
 }
 function spInfo(sp) {
@@ -4050,8 +4056,8 @@ function refreshTiles() {
   { const tp = selPl(), tn = $('#selTurn'); tn.textContent = tp < 0 ? 'READY' : 'P' + (tp + 1); tn.className = 'sel-turn ' + (tp < 0 ? 'done' : 't' + (tp + 1)); }
   $('#startbar').classList.add('hidden'); $('.sel-head-in').textContent = MODE === 'bot' && locked[0] ? "CHOOSE THE BOT'S FIGHTER" : 'CHOOSE YOUR FIGHTER';
 }
-function lockPlayer(pl) { if (locked[pl]) return; if (document.activeElement && document.activeElement.id === 'tSearch') document.activeElement.blur(); locked[pl] = true; picks[pl] = curs[pl]; SFX.ok(); preview[pl].state = 'win'; preview[pl].t = 0; refreshTiles(); if (MODE === 'online' && pl === 0) rel({ k: 'lock', i: curs[0] }); afterLock(); }
-function unlockPlayer(pl) { locked[pl] = false; SFX.back(); preview[pl].state = 'idle'; refreshTiles(); if (MODE === 'online' && pl === 0) rel({ k: 'unlock' }); }
+function lockPlayer(pl) { if (locked[pl]) return; if (document.activeElement && document.activeElement.id === 'tSearch') document.activeElement.blur(); locked[pl] = true; picks[pl] = curs[pl]; SFX.ok(); preview[pl].state = 'win'; preview[pl].t = 0; refreshTiles(); if (MODE === 'online' && pl === 0) { if (TE[curs[0]].custom) cusAnnounce(curs[0]); else rel({ k: 'lock', i: curs[0] }); } afterLock(); }
+function unlockPlayer(pl) { net.lockTok = (net.lockTok | 0) + 1; locked[pl] = false; SFX.back(); preview[pl].state = 'idle'; refreshTiles(); if (MODE === 'online' && pl === 0) rel({ k: 'unlock' }); }
 let navT = [0, 0];
 function selPl() { return MODE === 'online' ? (locked[0] ? -1 : 0) : (!locked[0] ? 0 : !locked[1] ? 1 : -1); }
 function selectInput(dt, ins) {
@@ -4964,9 +4970,10 @@ const NH = {
   },
   rel(m) {
     const d = m.d;
-    if (d.k === 'lock') { picks[1] = curs[1] = d.i; setPreview(1); preview[1].root.visible = true; locked[1] = true; preview[1].state = 'win'; SFX.ok(); refreshTiles(); afterLock(); }
-    else if (d.k === 'unlock') { locked[1] = false; if (preview[1]) preview[1].state = 'idle'; refreshTiles(); }
-    else if (d.k === 'go') { if (Number.isInteger(d.rounds) && d.rounds >= 1 && d.rounds <= 10) ROUNDS = d.rounds; MATCH_MAP = mapOk(d.map) ? d.map : 'hall'; picks = d.picks; curs = [picks[0], picks[1]]; setPreview(0); setPreview(1); startVS(); }
+    if (d.k === 'lock') cusOppLock(d);
+    else if (d.k === 'cfc') cusChunk(d);   // a piece of the opponent's custom fighter
+    else if (d.k === 'unlock') { net.cfTok = (net.cfTok | 0) + 1; locked[1] = false; if (preview[1]) preview[1].state = 'idle'; refreshTiles(); }
+    else if (d.k === 'go') cusGo(d);
     else if (d.k === 'in') { if (d.c && d.q >= (net.rin.cq | 0)) { net.rin.cur = d.c; net.rin.cq = d.q; } if (d.e) for (const k in d.e) net.rin.pe[k] = true; if (d.q > (net.rin.q | 0)) net.rin.q = d.q; }   // cq: a held-keys message that arrives late (the room-code link is unordered) must never overwrite a newer one
     else if (d.k === 'pg') { if (net.role !== 'spec') rel({ k: 'pn', t: d.t }); }   // ping probe from the other player: bounce it straight back (no waiting for a game frame)
     else if (d.k === 'pn') pingSample('pgs', performance.now() - d.t);
@@ -5123,6 +5130,7 @@ function go(name) { kbListen = null; const was = scene; scene = 'transition'; fa
 function menuNav(inp, enter) { const b = $$('.btn', el[scene]).filter(x => x.offsetParent); if (!b.length) return; focusI = Math.min(focusI, b.length - 1); if (inp.dP || inp.uP) { focusI = (focusI + (inp.dP ? 1 : -1) + b.length) % b.length; SFX.move(); } b.forEach((x, i) => x.classList.toggle('foc', i === focusI)); if (enter) b[focusI].click(); }
 function menuBack() { if (scene === 'settings' || scene === 'auth' || scene === 'skin' || scene === 'credits') go('mode'); else if (scene === 'mode') go('title'); else if (scene === 'opts') { scene = 'transition'; fadeTo(() => { scene = 'select'; show('select'); unlockPlayer(MODE === 'bot' ? 1 : 0); }); } }
 function enterSelect() {
+  cusClear(); net.lockTok = (net.lockTok | 0) + 1; net.cfTok = (net.cfTok | 0) + 1;
   locked = [false, false]; curs = [SEL_ORDER[0], SEL_ORDER[1]]; picks = [SEL_ORDER[0], SEL_ORDER[1]]; scene = 'select'; show('select'); setStatus('menu'); clearSearch(); applyAdminTiles(); { const gw = document.querySelector('#select .grid-wrap'); if (gw) gw.scrollTop = 0; }
   $('.sel-sub').textContent = 'MOST ROUND WINS TAKES THE MATCH';
   setPreview(0); setPreview(1); refreshTiles();
@@ -5183,7 +5191,7 @@ $$('#oDiff, #oUlt, #oMap').forEach(b => b.onclick = () => optCycle(b.id, 1));
 $('#oStart').onclick = () => {
   if (scene !== 'opts') return;
   if (MODE === 'online' && !(locked[0] && locked[1])) { menuBack(); return; }   // the opponent changed their pick while we were here
-  MATCH_MAP = MAP_SEL; SFX.ok(); if (MODE === 'online') rel({ k: 'go', picks, rounds: ROUNDS, map: MATCH_MAP });
+  MATCH_MAP = MAP_SEL; SFX.ok(); if (MODE === 'online') rel({ k: 'go', picks, cf: picks.map(i => TE[i].custom ? TE[i].fp || null : null), rounds: ROUNDS, map: MATCH_MAP });
   startVS();
 };
 const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -5681,7 +5689,7 @@ $('#kUser').addEventListener('input', e => { e.target.value = rmClean(e.target.v
    { w, h, feet, cx, neck, headTop, hip, legsplit, hs, hx, parts: { head, torso, legL, legR } }
    where every part is { v: [x, y, depth, ...], t: [triangle indices] } - exactly what partGeometry() already eats.
    ========================================================================== */
-const WS_W = 300, WS_H = 724, WS_G = 6, WS_FEET = 722, WS_HS = 720;   // rig canvas (same proportions as the built-in teachers), mesh grid step in rig pixels
+const WS_W0 = 300, WS_WMAX = 700, WS_HIPMAX = 680, WS_H = 724, WS_G = 6, WS_FEET = 722, WS_HS = 720;   // rig canvas: WS_W0 = default width, the Workshop WIDTH slider can widen it up to WS_WMAX (same height as the built-in teachers), mesh grid step in rig pixels
 
 /* distance (in px) from every inside pixel (alpha >= .5) to the nearest outside pixel; the image border counts as outside */
 function wsDistance(alpha, W, H) {
@@ -5729,7 +5737,7 @@ function wsGuess(alpha, W, H) {
 
 /* the boxy stand-in silhouette used when a picture has no transparency: circle head, rectangle body, two rectangles for legs.
    Returns the shapes as plain numbers so the editor can draw the very same thing. */
-function wsTemplate(g, W = WS_W, H = WS_H) {
+function wsTemplate(g, W = WS_W0, H = WS_H) {
   const top = 6, cx = g.split, headH = Math.max(30, g.neck - top);
   return {
     head: { cx, cy: top + headH / 2, rx: headH * .42, ry: headH / 2 },
@@ -5775,7 +5783,7 @@ function wsMeshBlock(field, C, R, dt, W, H, G, r0, r1, c0, c1) {
 }
 
 /* alpha: Float32Array(W*H) in 0..1 (the finished silhouette).  guides: { neck, hip, split }.  Returns a rig, or { error } when the pieces don't make a character. */
-function wsBuildRig(alpha, guides, W = WS_W, H = WS_H) {
+function wsBuildRig(alpha, guides, W = WS_W0, H = WS_H) {
   const G = WS_G, C = Math.ceil(W / G), R = Math.ceil(H / G);
   // box-filtered corner field (so thin details survive as partial values) built from an integral image
   const I = new Float64Array((W + 1) * (H + 1));
@@ -5804,12 +5812,12 @@ function wsBuildRig(alpha, guides, W = WS_W, H = WS_H) {
    Build your own fighter from a picture.  Transparent-background PNGs look best: the transparent parts simply aren't part of the model.
    A picture with no transparency can still be used: line it up with the diagram (circle head, box body, two box legs) and the diagram becomes the cut-out.
    Custom fighters are saved on THIS device only (localStorage), appear in a CUSTOM section of the character select, and work in
-   SINGLE PLAYER. They are hidden in online / ranked games (the other player's computer doesn't have them).
+   SINGLE PLAYER and normal MULTIPLAYER (the fighter is sent to the opponent when you lock in; see CUSTOM FIGHTERS IN MULTIPLAYER). Not in RANKED.
    ========================================================================== */
 const WSK = 'ssbhs_custom_v1', WS_MAX = 24, WS_TS = 1.5, WS_BASE_N = TE.length;
 const WS_FIX = 75, wsFixedStats = () => ({ speed: WS_FIX / 20, power: WS_FIX / 20, weight: WS_FIX / 20, jump: WS_FIX / 20 });   // every custom fighter has 75 in every stat (stats run 1-5 in gameplay, shown x20)
 const ws = {
-  base: null, bb: null, hasAlpha: false, bgOn: false, tol: 26, k: 1, tx: 0, ty: 0, flip: false,
+  w: WS_W0, base: null, bb: null, hasAlpha: false, bgOn: false, tol: 26, k: 1, tx: 0, ty: 0, flip: false,
   g: { neck: 112, hip: 366, split: 150 }, showDiag: true, name: '', stats: wsFixedStats(), sp: 0, editId: null,
   fighter: null, yaw: 0, drag: null, timer: 0, rig: null, canvas: null, built: false, raw: null,
 };
@@ -5884,10 +5892,10 @@ function wsRebase(fit) {   // ws.base = the picture with its cut-out; ws.bb = wh
 }
 function wsFit(guess) {
   if (!ws.base) return; const b = ws.bb, bw = b.x1 - b.x0 + 1, bh = b.y1 - b.y0 + 1;
-  ws.k = wsBoxy() ? (WS_FEET - 6) / bh : Math.min((WS_FEET - 6) / bh, (WS_W - 12) / bw); const s   // boxy mode: fill the diagram top to bottom (sides get trimmed to the diagram)
+  ws.k = wsBoxy() ? (WS_FEET - 6) / bh : Math.min((WS_FEET - 6) / bh, (ws.w - 12) / bw); const s   // boxy mode: fill the diagram top to bottom (sides get trimmed to the diagram)
    = ws.flip ? -ws.k : ws.k;
-  ws.tx = WS_W / 2 - s * (b.x0 + b.x1) / 2; ws.ty = WS_FEET - ws.k * (b.y1 + 1);
-  if (guess) { ws.g = { neck: 112, hip: 366, split: 150 }; if (ws.hasAlpha || ws.bgOn) { const a = wsAlpha(); ws.g = wsGuess(a, WS_W, WS_H); } else ws.g = { neck: 112, hip: 366, split: WS_W / 2 }; }
+  ws.tx = ws.w / 2 - s * (b.x0 + b.x1) / 2; ws.ty = WS_FEET - ws.k * (b.y1 + 1);
+  if (guess) { ws.g = { neck: 112, hip: 366, split: 150 }; if (ws.hasAlpha || ws.bgOn) { const a = wsAlpha(); ws.g = wsGuess(a, ws.w, WS_H); } else ws.g = { neck: 112, hip: 366, split: ws.w / 2 }; }
 }
 function wsFlip() {
   if (!ws.base) return; const b = ws.bb, c = (b.x0 + b.x1) / 2, s = ws.flip ? -ws.k : ws.k, cx = ws.tx + s * c;
@@ -5897,13 +5905,13 @@ function wsFlip() {
 /* ---------- composing the figure onto the rig canvas ---------- */
 const wsBoxy = () => !!ws.base && !ws.hasAlpha && !ws.bgOn;
 function wsClipTemplate(x, sc) {
-  const T0 = wsTemplate(ws.g); x.save(); x.setTransform(sc, 0, 0, sc, 0, 0); x.globalCompositeOperation = 'destination-in'; x.fillStyle = '#fff'; x.beginPath();
+  const T0 = wsTemplate(ws.g, ws.w); x.save(); x.setTransform(sc, 0, 0, sc, 0, 0); x.globalCompositeOperation = 'destination-in'; x.fillStyle = '#fff'; x.beginPath();
   x.ellipse(T0.head.cx, T0.head.cy, T0.head.rx, T0.head.ry, 0, 0, TAU);
   for (const k of ['torso', 'legL', 'legR']) { const r = T0[k]; x.rect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0); }
   x.fill(); x.restore();
 }
 function wsCompose(sc) {
-  const c = wsMk(Math.round(WS_W * sc), Math.round(WS_H * sc)), x = c.getContext('2d', { willReadFrequently: true });
+  const c = wsMk(Math.round(ws.w * sc), Math.round(WS_H * sc)), x = c.getContext('2d', { willReadFrequently: true });
   if (!ws.base) return c;
   const s = ws.flip ? -ws.k : ws.k; x.imageSmoothingQuality = 'high';
   x.setTransform(sc * s, 0, 0, sc * ws.k, sc * ws.tx, sc * ws.ty); x.drawImage(ws.base, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0);
@@ -5911,7 +5919,7 @@ function wsCompose(sc) {
   return c;
 }
 function wsAlpha() {
-  const c = wsCompose(1), d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, WS_W, WS_H).data, a = new Float32Array(WS_W * WS_H);
+  const c = wsCompose(1), d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, ws.w, WS_H).data, a = new Float32Array(ws.w * WS_H);
   for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3] / 255; return a;
 }
 /* paint the colours of the figure outward past its edge so no dark halo or see-through fringe shows at the model's border; result is fully opaque */
@@ -5935,26 +5943,27 @@ function wsBleed(c) {
 
 /* ---------- the line-up editor ---------- */
 const WS_DS = 1.5;   // editor canvas is drawn at 1.5x for sharpness
-wsCan.width = Math.round(WS_W * WS_DS); wsCan.height = Math.round(WS_H * WS_DS);
+function wsResizeCan() { wsCan.width = Math.round(ws.w * WS_DS); wsCan.height = Math.round(WS_H * WS_DS); wsCan.style.aspectRatio = ws.w + '/' + WS_H; }   // the editor canvas follows the WIDTH slider
+wsResizeCan();
 let wsCheck = null;
 function wsDraw() {
-  const x = wsCtx; x.setTransform(WS_DS, 0, 0, WS_DS, 0, 0); x.clearRect(0, 0, WS_W, WS_H);
+  const x = wsCtx; x.setTransform(WS_DS, 0, 0, WS_DS, 0, 0); x.clearRect(0, 0, ws.w, WS_H);
   if (!wsCheck) { wsCheck = wsMk(16, 16); const k = wsCheck.getContext('2d'); k.fillStyle = '#1b2a4a'; k.fillRect(0, 0, 16, 16); k.fillStyle = '#22345c'; k.fillRect(0, 0, 8, 8); k.fillRect(8, 8, 8, 8); }
-  x.fillStyle = x.createPattern(wsCheck, 'repeat'); x.fillRect(0, 0, WS_W, WS_H);
+  x.fillStyle = x.createPattern(wsCheck, 'repeat'); x.fillRect(0, 0, ws.w, WS_H);
   if (ws.base) { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(wsCompose(WS_DS), 0, 0); x.restore(); x.setTransform(WS_DS, 0, 0, WS_DS, 0, 0); }
-  else { x.fillStyle = 'rgba(255,255,255,.55)'; x.font = 'italic 900 15px Rajdhani, sans-serif'; x.textAlign = 'center'; x.fillText('CHOOSE A PICTURE', WS_W / 2, WS_H / 2 - 8); x.font = '700 12px Rajdhani, sans-serif'; x.fillText('(or drop one here)', WS_W / 2, WS_H / 2 + 12); }
+  else { x.fillStyle = 'rgba(255,255,255,.55)'; x.font = 'italic 900 15px Rajdhani, sans-serif'; x.textAlign = 'center'; x.fillText('CHOOSE A PICTURE', ws.w / 2, WS_H / 2 - 8); x.font = '700 12px Rajdhani, sans-serif'; x.fillText('(or drop one here)', ws.w / 2, WS_H / 2 + 12); }
   if (!ws.showDiag && ws.base) return;
-  const T0 = wsTemplate(ws.g), boxy = wsBoxy();
+  const T0 = wsTemplate(ws.g, ws.w), boxy = wsBoxy();
   x.lineWidth = boxy ? 2 : 1.3; x.strokeStyle = boxy ? 'rgba(120,230,255,.95)' : 'rgba(120,230,255,.6)'; x.setLineDash(boxy ? [] : [5, 4]);
   x.beginPath(); x.ellipse(T0.head.cx, T0.head.cy, T0.head.rx, T0.head.ry, 0, 0, TAU); x.stroke();
   for (const k of ['torso', 'legL', 'legR']) { const r = T0[k]; x.strokeRect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0); }
   x.setLineDash([]);
-  const line = (y, label, col) => { x.strokeStyle = col; x.lineWidth = 2; x.beginPath(); x.moveTo(0, y); x.lineTo(WS_W, y); x.stroke(); x.fillStyle = col; x.fillRect(0, y - 8, 52, 16); x.fillStyle = '#000'; x.font = '900 11px Rajdhani, sans-serif'; x.textAlign = 'left'; x.fillText(label, 4, y + 4); };
+  const line = (y, label, col) => { x.strokeStyle = col; x.lineWidth = 2; x.beginPath(); x.moveTo(0, y); x.lineTo(ws.w, y); x.stroke(); x.fillStyle = col; x.fillRect(0, y - 8, 52, 16); x.fillStyle = '#000'; x.font = '900 11px Rajdhani, sans-serif'; x.textAlign = 'left'; x.fillText(label, 4, y + 4); };
   line(ws.g.neck, 'NECK', '#ffd400'); line(ws.g.hip, 'HIPS', '#ffd400');
   x.strokeStyle = '#ff9c2a'; x.lineWidth = 2; x.beginPath(); x.moveTo(ws.g.split, ws.g.hip + 8); x.lineTo(ws.g.split, WS_FEET); x.stroke(); x.fillStyle = '#ff9c2a'; x.fillRect(ws.g.split - 26, WS_FEET - 18, 52, 16); x.fillStyle = '#000'; x.font = '900 11px Rajdhani, sans-serif'; x.textAlign = 'center'; x.fillText('LEG SPLIT', ws.g.split, WS_FEET - 6);
-  x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1; x.setLineDash([2, 4]); x.beginPath(); x.moveTo(0, WS_FEET); x.lineTo(WS_W, WS_FEET); x.stroke(); x.setLineDash([]);
+  x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1; x.setLineDash([2, 4]); x.beginPath(); x.moveTo(0, WS_FEET); x.lineTo(ws.w, WS_FEET); x.stroke(); x.setLineDash([]);
 }
-function wsPt(e) { const r = wsCan.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * WS_W, (e.clientY - r.top) / r.height * WS_H]; }
+function wsPt(e) { const r = wsCan.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * ws.w, (e.clientY - r.top) / r.height * WS_H]; }
 function wsHit(px, py) {
   if (!ws.base) return 'none';
   if (Math.abs(py - ws.g.neck) < 9) return 'neck'; if (Math.abs(py - ws.g.hip) < 9) return 'hip';
@@ -5970,18 +5979,26 @@ wsCan.addEventListener('pointermove', e => {
   const d = ws.drag; wsCan.style.cursor = d.h === 'move' ? 'grabbing' : wsCan.style.cursor;
   if (d.h === 'move') { ws.tx = d.tx + (px - d.px); ws.ty = d.ty + (py - d.py); }
   else if (d.h === 'neck') ws.g.neck = Math.round(clamp(d.g.neck + (py - d.py), 30, ws.g.hip - 50));
-  else if (d.h === 'hip') ws.g.hip = Math.round(clamp(d.g.hip + (py - d.py), ws.g.neck + 50, 600));
-  else if (d.h === 'split') ws.g.split = Math.round(clamp(d.g.split + (px - d.px), 70, WS_W - 70));
+  else if (d.h === 'hip') ws.g.hip = Math.round(clamp(d.g.hip + (py - d.py), ws.g.neck + 50, WS_HIPMAX));
+  else if (d.h === 'split') ws.g.split = Math.round(clamp(d.g.split + (px - d.px), 70, ws.w - 70));
   wsDraw(); wsSchedule();
 });
 const wsEnd = () => { if (ws.drag) { ws.drag = null; wsSync(); } };
 wsCan.addEventListener('pointerup', wsEnd); wsCan.addEventListener('pointercancel', wsEnd);
 wsCan.addEventListener('wheel', e => { if (!ws.base) return; e.preventDefault(); wsZoom(ws.k * (e.deltaY < 0 ? 1.06 : 1 / 1.06), ...wsPt(e)); }, { passive: false });
-function wsZoom(nk, px = WS_W / 2, py = WS_H / 2) {   // zoom around a point of the rig canvas
+function wsZoom(nk, px = ws.w / 2, py = WS_H / 2) {   // zoom around a point of the rig canvas
   nk = clamp(nk, .05, 12); const r = nk / ws.k; ws.tx = px - (px - ws.tx) * r; ws.ty = py - (py - ws.ty) * r; ws.k = nk; wsSync();
 }
 $('#wsZoom').addEventListener('input', e => { if (!ws.base) return; const nk = Math.exp(+e.target.value / 100); wsZoom(nk); });
 const wsZoomVal = () => Math.round(Math.log(ws.k) * 100);
+/* WIDTH: the character box can be made wider (for wide characters). The figure stays centred; guides keep their place. */
+const wsWFromImg = im => clamp(Math.round(WS_H * im.naturalWidth / im.naturalHeight), WS_W0, WS_WMAX);   // a saved picture's width is readable from its shape
+function wsSetWidth(nw) {
+  nw = clamp(Math.round(nw / 10) * 10, WS_W0, WS_WMAX); if (nw === ws.w) return;
+  const d = nw - ws.w; ws.w = nw; ws.tx += d / 2; ws.g.split = Math.round(clamp(ws.g.split + d / 2, 70, ws.w - 70));
+  wsResizeCan(); wsSync();
+}
+$('#wsW').addEventListener('input', e => wsSetWidth(+e.target.value));
 
 /* ---------- the right-hand panel ---------- */
 function wsStatsUI() {   // stats are fixed: every custom fighter gets 75 in everything, so this is a read-only display
@@ -6007,7 +6024,7 @@ function wsChip() {
   c.textContent = txt; c.className = 'ws-chip ' + cls;
   $('#wsBg').checked = ws.bgOn; $('#wsBg').disabled = ws.hasAlpha || !ws.base; $('#wsTol').disabled = ws.hasAlpha || !ws.bgOn; $('#wsTol').value = ws.tol; $('#wsTolL').textContent = 'REMOVAL ' + (ws.tol <= 0 ? 'OFF' : ws.tol + '%');
   $('#wsDiag').textContent = 'DIAGRAM: ' + (ws.showDiag ? 'ON' : 'OFF'); $('#wsFlip').classList.toggle('on', ws.flip);
-  $('#wsZoom').value = ws.base ? wsZoomVal() : 0; $('#wsName').value = ws.name;
+  $('#wsZoom').value = ws.base ? wsZoomVal() : 0; $('#wsW').value = ws.w; $('#wsWL').textContent = 'WIDTH ' + ws.w; $('#wsName').value = ws.name;
   $('#wsSave').textContent = ws.editId ? 'SAVE CHANGES' : 'SAVE FIGHTER';
 }
 function wsSync() { wsChip(); wsDraw(); wsSchedule(); }
@@ -6017,7 +6034,7 @@ function wsSchedule() { clearTimeout(ws.timer); ws.timer = setTimeout(wsBuild, 2
 function wsBuild() {
   const msg = $('#wsMsg'); msg.textContent = ''; ws.rig = null; ws.built = false;
   if (!ws.base) { wsClearFighter(); return; }
-  const a = wsAlpha(), r = wsBuildRig(a, ws.g);
+  const a = wsAlpha(), r = wsBuildRig(a, ws.g, ws.w, WS_H);
   if (r.error) { msg.textContent = r.error; wsClearFighter(); return; }
   if (r.rig.parts.torso.t.length < 30) { msg.textContent = 'THAT IS A VERY SMALL SILHOUETTE: make the picture bigger with the SIZE slider.'; wsClearFighter(); return; }
   ws.rig = r.rig; ws.alpha = a;
@@ -6057,7 +6074,7 @@ async function wsSave() {
   const name = wsClean(ws.name).toUpperCase() || 'CUSTOM ' + (list.length + 1), id = ws.editId || 'cus_' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
   // texture (opaque JPEG), silhouette mask (grey PNG), tile icon
   const tex = ws.canvas.toDataURL('image/jpeg', .86);
-  const mc = wsMk(WS_W, WS_H), mx = mc.getContext('2d'), mi = mx.createImageData(WS_W, WS_H); for (let i = 0; i < ws.alpha.length; i++) { const v = Math.round(ws.alpha[i] * 255); mi.data[i * 4] = mi.data[i * 4 + 1] = mi.data[i * 4 + 2] = v; mi.data[i * 4 + 3] = 255; } mx.putImageData(mi, 0, 0);
+  const mc = wsMk(ws.w, WS_H), mx = mc.getContext('2d'), mi = mx.createImageData(ws.w, WS_H); for (let i = 0; i < ws.alpha.length; i++) { const v = Math.round(ws.alpha[i] * 255); mi.data[i * 4] = mi.data[i * 4 + 1] = mi.data[i * 4 + 2] = v; mi.data[i * 4 + 3] = 255; } mx.putImageData(mi, 0, 0);
   const mask = mc.toDataURL('image/png');
   const ic = wsMk(160, 160), ix = ic.getContext('2d'), hd = ws.rig.hx, top = ws.rig.headTop, span = Math.max(60, (ws.g.neck - top) * 2.1);
   const grd = ix.createLinearGradient(0, 0, 0, 160); grd.addColorStop(0, '#2f7bff'); grd.addColorStop(1, '#0a2a80'); ix.fillStyle = grd; ix.fillRect(0, 0, 160, 160);
@@ -6069,12 +6086,12 @@ async function wsSave() {
 }
 async function wsTeacherFromRec(rec) {
   const [ti, mi] = await Promise.all([wsImgFrom(rec.tex), wsImgFrom(rec.mask)]);
-  const c = wsMk(WS_W, WS_H), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(mi, 0, 0, WS_W, WS_H);
-  const d = x.getImageData(0, 0, WS_W, WS_H).data, a = new Float32Array(WS_W * WS_H); for (let i = 0; i < a.length; i++) a[i] = d[i * 4] / 255;
-  const g = rec.g || {}, r = wsBuildRig(a, { neck: +g.neck || 112, hip: +g.hip || 366, split: +g.split || 150 }); if (r.error) throw new Error(r.error);
+  const W = wsWFromImg(ti), c = wsMk(W, WS_H), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(mi, 0, 0, W, WS_H);
+  const d = x.getImageData(0, 0, W, WS_H).data, a = new Float32Array(W * WS_H); for (let i = 0; i < a.length; i++) a[i] = d[i * 4] / 255;
+  const g = rec.g || {}, r = wsBuildRig(a, { neck: +g.neck || 112, hip: +g.hip || 366, split: +g.split || W / 2 }, W, WS_H); if (r.error) throw new Error(r.error);
   const st = wsFixedStats();   // always 75, even for fighters saved before this change
   const tx = new T.Texture(ti); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8; tx.needsUpdate = true;
-  return { t: { id: rec.id, name: wsClean(rec.name) || 'CUSTOM', icon: rec.icon, tex: rec.tex, rig: r.rig, custom: true, sp: clamp(Math.round(+rec.sp) || 0, 0, SP.length - 1) }, tx, st };
+  return { t: { id: rec.id, fp: rec.fp || wsFp(rec.tex, rec.mask), name: wsClean(rec.name) || 'CUSTOM', icon: rec.icon, tex: rec.tex, rig: r.rig, custom: true, sp: clamp(Math.round(+rec.sp) || 0, 0, SP.length - 1) }, tx, st };
 }
 function wsClearRoster() {
   for (let i = TE.length - 1; i >= WS_BASE_N; i--) { const t = TE[i]; delete GEO[t.id]; if (TEX[t.id]) TEX[t.id].dispose(); delete TEX[t.id]; delete STATS[t.id]; }
@@ -6099,8 +6116,8 @@ function wsLayout() {   // grid slots: custom tiles start on a fresh row under t
   for (const k of Object.keys(S2I)) delete S2I[k];
   SLOT.length = TE.length; for (let i = 0; i < TE.length; i++) { SLOT[i] = TE[i].custom ? cb + (i - WS_BASE_N) : TE[i].admin ? ADM_BASE + GRP_RANK[i] : GRP_RANK[i]; S2I[SLOT[i]] = i; }
 }
-const wsCusN = () => TE.length - WS_BASE_N;
-const wsGridEnd = () => { let e = BETA.admin && ADM_N ? ADM_BASE + ADM_N : MAIN_N; if (wsCusN() && MODE !== 'online') e = Math.ceil(e / SEL_COLS) * SEL_COLS + wsCusN(); return e; };
+const wsCusN = () => TE.filter((t, i) => i >= WS_BASE_N && t.custom && !t.remote).length;   // your own saved fighters (the opponent's temporary ones don't count)
+const wsGridEnd = () => { let e = BETA.admin && ADM_N ? ADM_BASE + ADM_N : MAIN_N; if (wsCusN() && cusAllowed()) e = Math.ceil(e / SEL_COLS) * SEL_COLS + wsCusN(); return e; };
 function wsSavedUI() {
   const box = $('#wsSaved'), list = wsStore(); box.innerHTML = '';
   $('#wsSavedH').textContent = 'YOUR FIGHTERS (' + list.length + '/' + WS_MAX + ')';
@@ -6121,14 +6138,14 @@ async function wsEdit(rec) {   // bring a saved fighter back into the editor (it
     const w = ti.naturalWidth, h = ti.naturalHeight, c = wsMk(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(ti, 0, 0);
     const id = x.getImageData(0, 0, w, h), mc = wsMk(w, h), mx = mc.getContext('2d', { willReadFrequently: true }); mx.drawImage(mi, 0, 0, w, h);
     const md = mx.getImageData(0, 0, w, h).data; for (let i = 0; i < w * h; i++) id.data[i * 4 + 3] = md[i * 4]; x.putImageData(id, 0, 0);
-    ws.raw = c; ws.hasAlpha = true; ws.bgOn = false; ws.flip = false; ws.editId = rec.id; ws.name = rec.name; ws.stats = wsFixedStats(); ws.sp = clamp(+rec.sp || 0, 0, SP.length - 1);
-    wsRebase(false); const b = ws.bb, bw = b.x1 - b.x0 + 1, bh = b.y1 - b.y0 + 1; ws.k = WS_W / w; ws.tx = 0; ws.ty = 0; ws.g = { ...rec.g };   // exactly how it was built
+    ws.w = wsWFromImg(ti); wsResizeCan(); ws.raw = c; ws.hasAlpha = true; ws.bgOn = false; ws.flip = false; ws.editId = rec.id; ws.name = rec.name; ws.stats = wsFixedStats(); ws.sp = clamp(+rec.sp || 0, 0, SP.length - 1);
+    wsRebase(false); const b = ws.bb, bw = b.x1 - b.x0 + 1, bh = b.y1 - b.y0 + 1; ws.k = ws.w / w; ws.tx = 0; ws.ty = 0; ws.g = { ...rec.g };   // exactly how it was built
     SFX.ok(); wsStatsUI(); wsSpUI(); wsSync(); wsSavedUI();
   } catch (e) { info('Could not open that fighter.'); }
 }
 function wsReset() {
   ws.raw = ws.base = ws.bb = null; ws.hasAlpha = ws.bgOn = ws.flip = false; ws.editId = null; ws.name = ''; ws.stats = wsFixedStats(); ws.sp = 0; ws.yaw = 0;
-  ws.g = { neck: 112, hip: 366, split: 150 }; $('#wsMsg').textContent = ''; wsClearFighter(); wsStatsUI(); wsSpUI(); wsSync(); wsSavedUI();
+  ws.w = WS_W0; wsResizeCan(); ws.g = { neck: 112, hip: 366, split: WS_W0 / 2 }; $('#wsMsg').textContent = ''; wsClearFighter(); wsStatsUI(); wsSpUI(); wsSync(); wsSavedUI();
 }
 
 /* ---------- FIGHTER CODES: copy a fighter as text, paste a friend's code to add theirs ---------- */
@@ -6157,20 +6174,20 @@ function wsUnpackBytes(u8) {   // throws when it is not a valid pack
   if (!(tex[0] === 0xFF && tex[1] === 0xD8) || !(mask[0] === 0x89 && mask[1] === 0x50 && mask[2] === 0x4E && mask[3] === 0x47)) throw new Error('bad image');
   return { meta, tex, mask };
 }
-function wsCleanMeta(meta) {   // never trust a pasted code: clamp everything to what the editor itself allows
+function wsCleanMeta(meta, W = WS_W0) {   // never trust a pasted code: clamp everything to what the editor itself allows
   const m = meta || {}, g0 = m.g || {}, s0 = m.s || {};
-  const hip0 = clamp(Math.round(+g0.hip) || 366, 80, 600), neck = clamp(Math.round(+g0.neck) || 112, 30, hip0 - 50), hip = clamp(hip0, neck + 50, 600), split = clamp(Math.round(+g0.split) || 150, 70, WS_W - 70);
+  const hip0 = clamp(Math.round(+g0.hip) || 366, 80, WS_HIPMAX), neck = clamp(Math.round(+g0.neck) || 112, 30, hip0 - 50), hip = clamp(hip0, neck + 50, WS_HIPMAX), split = clamp(Math.round(+g0.split) || W / 2, 70, W - 70);
   const st = wsFixedStats();
   return { name: wsClean(m.n).toUpperCase(), g: { neck, hip, split }, stats: st, sp: clamp(Math.round(+m.p) || 0, 0, SP.length - 1) };
 }
 function wsIconFor(img, rig, neck) {
-  const k = img.naturalWidth / WS_W, ic = wsMk(160, 160), ix = ic.getContext('2d'), hd = rig.hx, top = rig.headTop, span = Math.max(60, (neck - top) * 2.1);
+  const k = img.naturalWidth / rig.w, ic = wsMk(160, 160), ix = ic.getContext('2d'), hd = rig.hx, top = rig.headTop, span = Math.max(60, (neck - top) * 2.1);
   const grd = ix.createLinearGradient(0, 0, 0, 160); grd.addColorStop(0, '#2f7bff'); grd.addColorStop(1, '#0a2a80'); ix.fillStyle = grd; ix.fillRect(0, 0, 160, 160);
   ix.drawImage(img, (hd - span / 2) * k, (top - span * .08) * k, span * k, span * k, 0, 0, 160, 160); return ic.toDataURL('image/jpeg', .82);
 }
 async function wsMakeCode(rec) {
   const ti = await wsImgFrom(rec.tex); let texUrl = rec.tex;
-  if (ti.naturalWidth > WS_W + 2) { const c = wsMk(WS_W, WS_H), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(ti, 0, 0, WS_W, WS_H); texUrl = c.toDataURL('image/jpeg', .78); }   // shrink to rig resolution so the code stays as short as it can
+  const W = wsWFromImg(ti); if (ti.naturalWidth > W + 2) { const c = wsMk(W, WS_H), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(ti, 0, 0, W, WS_H); texUrl = c.toDataURL('image/jpeg', .78); }   // shrink to rig resolution so the code stays as short as it can
   const g = rec.g || {}, meta = { n: wsClean(rec.name), g: { neck: Math.round(+g.neck || 112), hip: Math.round(+g.hip || 366), split: Math.round(+g.split || 150) }, s: rec.stats, p: rec.sp };
   return 'BHS1-' + (rec.fp || wsFp(rec.tex, rec.mask)) + '-' + wsB64Enc(wsPackBytes(meta, wsUrlToBytes(texUrl), wsUrlToBytes(rec.mask)));
 }
@@ -6185,9 +6202,9 @@ async function wsImportCode(text) {
   const texUrl = wsBytesToUrl(pk.tex, 'image/jpeg'), maskUrl = wsBytesToUrl(pk.mask, 'image/png');
   const ti = await wsImgFrom(texUrl).catch(() => null), mi = await wsImgFrom(maskUrl).catch(() => null);
   if (!ti || !mi) throw new Error('The picture inside that code would not open.');
-  const ok = im => im.naturalWidth >= 60 && im.naturalWidth <= 1000 && Math.abs(im.naturalWidth / im.naturalHeight - WS_W / WS_H) < .02;
+  const W = wsWFromImg(ti), ok = im => im.naturalWidth >= 60 && im.naturalWidth <= 1100 && Math.abs(im.naturalWidth / im.naturalHeight - W / WS_H) < .02;
   if (!ok(ti) || !ok(mi)) throw new Error('That code does not hold a valid fighter picture.');
-  const c = wsCleanMeta(pk.meta), id = 'cus_' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+  const c = wsCleanMeta(pk.meta, W), id = 'cus_' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
   const rec = { id, name: c.name || 'IMPORTED', tex: texUrl, mask: maskUrl, icon: '', g: c.g, stats: c.stats, sp: c.sp, ts: Date.now(), fp: m[1] };
   let built; try { built = await wsTeacherFromRec(rec); } catch (e) { throw new Error('That code does not make a valid fighter.'); }
   built.tx.dispose(); rec.icon = wsIconFor(ti, built.t.rig, c.g.neck);
@@ -6253,6 +6270,84 @@ $('#wsBack').addEventListener('click', () => { SFX.back(); go('mode'); });
 $('#bWorkshop').addEventListener('click', () => { SFX.ok(); go('workshop'); });
 function wsEnter() { wsStatsUI(); wsSpUI(); wsSavedUI(); wsSync(); setTimeout(() => { wsDraw(); if (ws.base) wsBuild(); }, 30); }
 function wsLeave() { clearTimeout(ws.timer); wsClearFighter(); }
+
+/* ==========================================================================
+   CUSTOM FIGHTERS IN MULTIPLAYER  (not ranked)
+   The server only relays messages, so nothing changes there. When you lock in a custom fighter, its share code is sent to the opponent in small
+   pieces ({k:'cfc'}) followed by the normal lock message (which carries the fighter's ID instead of a roster number). The opponent builds it
+   from that code into a temporary roster entry (t.remote) that has no tile and disappears when the next select screen opens.
+   'go' carries the IDs too (cf), because roster numbers differ from device to device. A fighter you already own (same ID) is never rebuilt.
+   Spectators join after the pieces were sent, so they see a stand-in for a custom fighter. Everything received is validated like a pasted code.
+   ========================================================================== */
+const NETCUS = { idx: {}, wait: {}, parts: {} }, CUS_CHUNK = 6000, CUS_MAXCH = 270;
+const cusAllowed = () => MODE !== 'online' || !RK.on;
+const cusFpOk = f => typeof f === 'string' && /^[0-9A-Z]{8}$/.test(f);
+function cusIndexNow(fp) {   // roster number of a custom fighter on THIS device (own saved one, or the opponent's temporary copy), or -1
+  for (let i = WS_BASE_N; i < TE.length; i++) if (TE[i].custom && !TE[i].remote && TE[i].fp === fp) return i;
+  const i = NETCUS.idx[fp]; return i !== undefined && TE[i] && TE[i].remote && TE[i].fp === fp ? i : -1;
+}
+function cusClear() {   // drop the opponent's temporary fighters (called when a new select screen opens)
+  let n = 0; while (TE.length > WS_BASE_N && TE[TE.length - 1].remote) { const t = TE.pop(); tNames.pop(); delete GEO[t.id]; if (TEX[t.id]) TEX[t.id].dispose(); delete TEX[t.id]; delete STATS[t.id]; n++; }
+  NETCUS.idx = {}; NETCUS.parts = {}; NETCUS.wait = {}; if (n) wsLayout();
+}
+function cusWait(fp, ms = 20000) {   // resolves to the roster number once that fighter is available here, or -1
+  const i = cusIndexNow(fp); if (i >= 0) return Promise.resolve(i);
+  let w = NETCUS.wait[fp]; if (!w) { let res; w = new Promise(r => { res = r; }); w.res = res; NETCUS.wait[fp] = w; }
+  return Promise.race([w, new Promise(r => setTimeout(() => r(-1), ms))]);
+}
+async function cusBuild(text, want) {   // code -> temporary roster entry; same checks as wsImportCode, but nothing is saved
+  const raw = String(text || ''), m = /^BHS1-([0-9A-Z]{8})-([A-Za-z0-9_-]+)$/.exec(raw);
+  if (!m || m[1] !== want || raw.length > WS_CODE_MAX) throw new Error('bad code');
+  const pk = wsUnpackBytes(wsB64Dec(m[2])), texUrl = wsBytesToUrl(pk.tex, 'image/jpeg'), maskUrl = wsBytesToUrl(pk.mask, 'image/png');
+  const ti = await wsImgFrom(texUrl), mi = await wsImgFrom(maskUrl), W = wsWFromImg(ti);
+  const ok = im => im.naturalWidth >= 60 && im.naturalWidth <= 1100 && Math.abs(im.naturalWidth / im.naturalHeight - W / WS_H) < .02;
+  if (!ok(ti) || !ok(mi)) throw new Error('bad picture');
+  const c = wsCleanMeta(pk.meta, W), rec = { id: 'cusr_' + m[1].toLowerCase(), name: c.name || 'OPPONENT', tex: texUrl, mask: maskUrl, icon: '', g: c.g, stats: c.stats, sp: c.sp, fp: m[1] };
+  const built = await wsTeacherFromRec(rec), t = built.t; t.icon = wsIconFor(ti, t.rig, c.g.neck); t.remote = true; t.fp = m[1];
+  if (cusIndexNow(m[1]) >= 0) { built.tx.dispose(); return cusIndexNow(m[1]); }
+  const i = TE.length; TE.push(t); TEX[t.id] = built.tx; STATS[t.id] = built.st; tNames.push(tNorm(t.name)); NETCUS.idx[m[1]] = i; return i;
+}
+function cusChunk(d) {   // one piece of the opponent's fighter arrived
+  if (net.role === 'spec' || !cusAllowed() || !cusFpOk(d.f) || !Number.isInteger(d.n) || !Number.isInteger(d.j) || d.n < 1 || d.n > CUS_MAXCH || d.j < 0 || d.j >= d.n || typeof d.s !== 'string' || d.s.length > CUS_CHUNK + 200) return;
+  if (cusIndexNow(d.f) >= 0) return;
+  let p = NETCUS.parts[d.f]; if (!p) { if (Object.keys(NETCUS.parts).length >= 4) return; p = NETCUS.parts[d.f] = { n: d.n, a: [], got: 0 }; }
+  if (p.n !== d.n || p.a[d.j] !== undefined) return;
+  p.a[d.j] = d.s; p.got++;
+  if (p.got < p.n) return;
+  const code = p.a.join(''), fp = d.f; delete NETCUS.parts[fp];
+  cusBuild(code, fp).then(i => { if (NETCUS.wait[fp]) NETCUS.wait[fp].res(i); }).catch(e => { console.warn('opponent fighter rejected', e); if (NETCUS.wait[fp]) NETCUS.wait[fp].res(-1); });
+}
+async function cusAnnounce(i) {   // I locked a custom fighter online: send it, then the lock
+  const t = TE[i], tok = net.lockTok = (net.lockTok | 0) + 1;
+  try {
+    const rec = wsStore().find(r => r.id === t.id); if (!rec) throw new Error('fighter not found');
+    const code = await wsMakeCode(rec), n = Math.ceil(code.length / CUS_CHUNK); if (n > CUS_MAXCH || code.length > WS_CODE_MAX) throw new Error('too big');
+    if (net.lockTok !== tok || !locked[0] || curs[0] !== i || !net.role) return;   // unlocked / left while the code was being made
+    const fp = /^BHS1-([0-9A-Z]{8})-/.exec(code)[1];
+    for (let j = 0; j < n; j++) rel({ k: 'cfc', f: fp, n, j, s: code.slice(j * CUS_CHUNK, (j + 1) * CUS_CHUNK) });
+    rel({ k: 'lock', fp });
+  } catch (e) {
+    console.warn('could not send custom fighter', e);
+    if (net.lockTok === tok && locked[0]) { info('Could not send that custom fighter. Pick another one.'); unlockPlayer(0); }
+  }
+}
+function cusOppLock(d) {   // the opponent locked in: a roster number, or the ID of a custom fighter (wait until it has been built)
+  const apply = i => { if (!TE[i]) i = SEL_ORDER[1]; picks[1] = curs[1] = i; setPreview(1); preview[1].root.visible = true; locked[1] = true; preview[1].state = 'win'; SFX.ok(); refreshTiles(); afterLock(); };
+  if (!cusFpOk(d.fp)) return apply(d.i);
+  const tok = net.cfTok = (net.cfTok | 0) + 1;
+  if (!cusAllowed()) return apply(SEL_ORDER[1]);
+  cusWait(d.fp).then(i => { if (net.cfTok !== tok || !net.role) return; if (i < 0) info('The opponent\'s custom fighter did not arrive, showing a stand-in.'); apply(i >= 0 ? i : SEL_ORDER[1]); });
+}
+function cusGo(d) {   // the host started the match
+  const run = pk => {
+    if (Number.isInteger(d.rounds) && d.rounds >= 1 && d.rounds <= 10) ROUNDS = d.rounds; MATCH_MAP = mapOk(d.map) ? d.map : 'hall';
+    picks = pk; curs = [picks[0], picks[1]]; setPreview(0); setPreview(1); startVS();
+  };
+  const cf = Array.isArray(d.cf) ? d.cf : [];
+  if (!cusAllowed() || !cf.some(cusFpOk)) return run(d.picks);
+  Promise.all([0, 1].map(k => !cusFpOk(cf[k]) ? Promise.resolve(d.picks[k]) : net.role === 'spec' ? Promise.resolve(cusIndexNow(cf[k])) : cusWait(cf[k])))
+    .then(pk => run(pk.map((v, k) => v >= 0 ? v : SEL_ORDER[k])));   // a spectator who does not have the fighter sees a stand-in
+}
 
 async function boot() {
   const t0 = performance.now();
