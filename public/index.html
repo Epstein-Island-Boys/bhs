@@ -476,6 +476,9 @@ body.menuvid #menuBg{display:block}
 .ws-wrow{flex-direction:column;align-items:stretch;gap:calc(.2*var(--u));width:100%;min-width:calc(24*var(--u));margin-top:calc(.6*var(--u))}
 .ws-wrow>span{flex:none;color:var(--gold);font-weight:700;letter-spacing:.1em;text-align:center}
 .ws-wrow input[type=range]{flex:none;width:100%}
+.ws-tools{justify-content:center;gap:calc(.6*var(--u))!important;margin-top:calc(.8*var(--u))}
+#workshop .ws-tools .btn.sm{font-size:calc(1.9*var(--u));padding:calc(.5*var(--u)) calc(1.1*var(--u))}
+#workshop .btn.sm:disabled{opacity:.4;pointer-events:none}
 #wsMsg{font-size:calc(2*var(--u));color:#ffb27a;min-height:calc(4.4*var(--u));max-width:calc(30*var(--u));text-align:center;line-height:1.2}
 .ws-prev{flex:0 0 calc(34*var(--u));border:calc(.3*var(--u)) dashed rgba(143,220,255,.45);position:relative;cursor:grab;touch-action:none;display:flex;align-items:flex-start;justify-content:center}
 .ws-prev span{font-size:calc(1.7*var(--u));letter-spacing:.16em;color:#9fc2ff;background:rgba(0,8,40,.6);padding:calc(.2*var(--u)) calc(1*var(--u))}
@@ -505,6 +508,37 @@ body.menuvid #menuBg{display:block}
 .ws-sv .btn.sm{padding:calc(.3*var(--u)) calc(1.1*var(--u));font-size:calc(1.9*var(--u))}
 .ws-empty{font-size:calc(1.9*var(--u));color:#8aa6dd}
 .tile.cus{box-shadow:0 calc(.5*var(--u)) 0 rgba(0,0,0,.6),inset 0 0 0 calc(.25*var(--u)) #6cf}
+/* ===== ULTIMATE BUILDER ===== */
+.ws-ultbox{display:flex;flex-direction:column;gap:calc(.8*var(--u))}
+#wsUlt{position:absolute;inset:0;z-index:12;background:rgba(0,6,34,.97);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:calc(1.6*var(--u)) calc(2.4*var(--u)) calc(5*var(--u));scrollbar-width:thin;scrollbar-color:var(--gold) rgba(0,0,0,.5)}
+.cu-top{display:flex;align-items:center;gap:calc(1.6*var(--u));margin-bottom:calc(1.2*var(--u))}
+.cu-top h2{flex:1;margin:0;font-size:calc(5*var(--u));font-style:italic;letter-spacing:.06em}
+.cu-top h2 small{display:block;font-size:calc(2*var(--u));letter-spacing:.2em;color:var(--gold)}
+.cu-grid{display:grid;grid-template-columns:minmax(0,32fr) minmax(0,68fr);gap:calc(2*var(--u));align-items:start}
+.cu-col{display:flex;flex-direction:column;gap:calc(1.2*var(--u));min-width:0}
+#cuCan{width:100%;aspect-ratio:720/405;background:#0a1a55;border:calc(.4*var(--u)) solid #8fdcff;display:block}
+#wsUlt select,#wsUlt input[type=number]{font:inherit;font-size:calc(2.2*var(--u));padding:calc(.5*var(--u)) calc(.8*var(--u));background:#06164f;color:#fff;border:calc(.3*var(--u)) solid #8fdcff;outline:none;flex:1;min-width:0}
+#wsUlt input[type=color]{height:calc(4*var(--u));width:calc(10*var(--u));padding:0;border:calc(.3*var(--u)) solid #8fdcff;background:#06164f;cursor:pointer}
+#wsUlt input[type=range]{accent-color:var(--gold)}
+#wsUlt #cuTx{text-transform:none}
+.cu-budget{position:relative;height:calc(3.4*var(--u));background:#0b1a47;border:calc(.25*var(--u)) solid #2c5fc9}
+.cu-budget i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ff7a3a,#ff3b3b);width:0}
+.cu-budget b{position:relative;display:block;text-align:center;font-size:calc(2*var(--u));line-height:calc(3*var(--u));color:#fff;text-shadow:0 0 calc(.5*var(--u)) #000}
+.cu-lane{display:grid;grid-template-columns:calc(11*var(--u)) minmax(0,1fr);gap:calc(.8*var(--u));align-items:center;margin-bottom:calc(.6*var(--u))}
+.cu-lane>b{font-size:calc(1.7*var(--u));color:#9fc2ff;letter-spacing:.08em}
+.cu-ruler{position:relative;height:calc(2.4*var(--u));font-size:calc(1.5*var(--u));color:#8fdcff}
+.cu-ruler span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.cu-ruler span.kb{left:auto;right:0;transform:none;color:var(--gold);font-weight:800}
+.cu-track{position:relative;height:calc(4.6*var(--u));background:repeating-linear-gradient(90deg,rgba(143,220,255,.2) 0,rgba(143,220,255,.2) 1px,transparent 1px,transparent var(--cuStep,10%)),#0b1a47;border:calc(.25*var(--u)) solid #2c5fc9;border-right:calc(.7*var(--u)) solid var(--gold);cursor:copy;touch-action:none}
+.cu-ev{position:absolute;top:50%;transform:translate(-50%,-50%);min-width:calc(3.6*var(--u));height:calc(3.6*var(--u));padding:0 calc(.6*var(--u));display:grid;place-items:center;font-size:calc(1.6*var(--u));font-weight:800;color:#000;border:calc(.25*var(--u)) solid #fff;cursor:grab;touch-action:none;white-space:nowrap;user-select:none;-webkit-user-select:none;box-sizing:border-box}
+.cu-bar{position:absolute;top:26%;bottom:26%;background:rgba(255,255,255,.2);border-left:calc(.2*var(--u)) solid rgba(255,255,255,.7);pointer-events:none}
+.cu-ev.mov{background:#ff9c2a}
+.cu-ev.dmg{background:#ff5a4a;color:#fff}.cu-ev.fx{background:#ffd400}.cu-ev.aud{background:#3be07a}.cu-ev.snd{background:#6cf}.cu-ev.txt{background:#fff}.cu-ev.scr{background:#c58bff}
+.cu-ev.sel{outline:calc(.45*var(--u)) solid #fff;z-index:2}
+.cu-head{position:absolute;top:0;bottom:0;left:0;width:2px;background:#fff;pointer-events:none;display:none;z-index:3}
+body.mob .cu-grid{grid-template-columns:minmax(0,1fr)}
+body.mob .cu-top h2{font-size:calc(4*var(--u))}
+body.mob #wsUlt select,body.mob #wsUlt input[type=number]{font-size:calc(2.8*var(--u))}
 body.mob #workshop{overflow-y:auto;-webkit-overflow-scrolling:touch}
 body.mob .ws-top{position:relative;left:auto;right:auto;top:auto;padding:calc(2*var(--u)) calc(3*var(--w)) 0}
 body.mob .ws-top .mh{font-size:calc(5*var(--u))}
@@ -799,7 +833,11 @@ body.mob .ver62 span{font-size:calc(3.4*var(--u))}
 body.mob .onl .onn{font-size:calc(4.4*var(--u))}body.mob .onl span{font-size:calc(2.4*var(--u))}
 </style>
 <style id="v633">
+/* ===== V65.9 : ULTIMATE CHARGE: the meter fills 1.5x faster for the player dealing damage and 2x faster for the player taking it (ULT_DEAL .198 -> .297, ULT_TAKE .04 -> .08). Server unchanged apart from its version. ===== */
+/* ===== V65.8 : WORKSHOP: the ULTIMATE BUILDER is back (Workshop > BUILD CUSTOM ULTIMATE): a timeline editor (damage up to 70 total, movement, particles, audience, MP3 sounds, text, screen effects) with a live PREVIEW; the saved fighter plays it as its ultimate. It travels inside fighter CODES / .bhsf files and is sent to the opponent in multiplayer (the guest and spectators replay it from the host, MP3s are relayed by the host). The WORKSHOP button on the GAME MODE screen moved from the bottom-right to the top-right corner. server.js unchanged apart from its version. ===== */
+/* ===== V65.7 : WORKSHOP: CLEANUP BRUSH (ERASE / RESTORE / UNDO, brush size) for fixing the cut-out by hand. ===== */
 /* ===== V65.5 : WORKSHOP: tabs that cannot save (private / no-cookie tabs, full storage) keep your fighters in memory for that tab instead of failing. ===== */
+/* ===== V65.7 : CINEMATIC ULTIMATES IN MULTIPLAYER (not ranked): the full ultimates from vs-bot now work in normal online matches and spectating. The host's MATCH OPTIONS page has the ULTIMATES toggle; its setting is sent to the guest with GO. The host plays each ultimate for real and sends 'ult' / 'uend' events; the guest + spectators replay the cinematic and the 3D props locally from the host's clock (see GHOST ULTIMATES), and no damage is ever applied there. The ultimate meter now rides in the snapshots (SF). Ranked is unchanged: no ultimates. Redeploy server.js (only its version number changed). ===== */
 /* ===== V65.4 : WORKSHOP: WIDTH slider (wider character box, up to 700), hips can go lower (680), custom fighters now work in MULTIPLAYER (not ranked): sent to the opponent when you lock in. server.js unchanged apart from its version. ===== */
 /* ===== V65.3 : added Raquel Noguera + Courtney Burch; character select is now sorted by last name (First Last shown) ===== */
 /* ===== V63.5 : corner WORKSHOP button, round scoreboard, fighter select ===== */
@@ -816,6 +854,9 @@ body.mob .menu .btn.corner svg{width:calc(3.2*var(--u));height:calc(3.2*var(--u)
 .menu .btn.corner.credits-btn svg{width:calc(3.2*var(--u));height:calc(3.2*var(--u))}
 body.mob .menu .btn.corner.credits-btn{bottom:calc(11.8*var(--u));font-size:calc(3.9*var(--u));padding:calc(1.3*var(--u)) calc(3*var(--u)) calc(1.3*var(--u)) calc(2.5*var(--u))}
 body.mob .menu .btn.corner.credits-btn svg{width:calc(4.2*var(--u));height:calc(4.2*var(--u))}
+/* --- V65.8: WORKSHOP button moved from the bottom-right to the TOP-right corner (just under the PLAYERS ONLINE badge, so they never overlap). CREDITS stays where it was. --- */
+.menu .btn.corner.ws-corner{top:calc(11.4*var(--u));bottom:auto}
+body.mob .menu .btn.corner.ws-corner{top:calc(11.4*var(--u));bottom:auto}
 /* credits page: handle is plain text (not a link), selectable so people can search for it */
 .cr-h{font-size:calc(6*var(--u))!important}
 .cr-card{display:flex;flex-direction:column;gap:calc(.8*var(--u));padding:calc(2*var(--u)) calc(2.6*var(--u));background:rgba(2,12,60,.82);border-left:calc(1*var(--u)) solid var(--gold);text-align:left}
@@ -981,7 +1022,7 @@ body.mob .ic-round{font-size:calc(2.6*var(--u));top:calc(1.6*var(--u))}
 
   <!-- TITLE -->
   <section id="title" class="screen hidden">
-    <div class="tlogo"></div><div class="ver62"><span>V65.5</span></div>
+    <div class="tlogo"></div><div class="ver62"><span>V65.9</span></div>
     <div class="onl hidden"><i></i><b class="onn">0</b><span>PLAYERS ONLINE</span></div>
     <div class="title-play">
       <button class="play-btn" id="bPlay" type="button"><i class="tri"></i><span>PLAY</span></button>
@@ -994,7 +1035,7 @@ body.mob .ic-round{font-size:calc(2.6*var(--u));top:calc(1.6*var(--u))}
     <div class="legal">Controllers supported · <b>M</b> mute music · <b>F11</b> fullscreen</div>
   </section>
 
-  <section id="mode" class="screen menu hidden"><div class="onl hidden"><i></i><b class="onn">0</b><span>PLAYERS ONLINE</span></div><h2 class="mh">GAME MODE <em class="vchip">V65.5</em></h2><div class="msub">PICK HOW YOU PLAY</div><div class="mlist"><button class="btn go" id="bBots">SINGLE PLAYER</button><button class="btn go" id="bMulti">MULTIPLAYER</button><button class="btn go" id="bRanked">RANKED</button><button class="btn go" id="bSet">SETTINGS</button><button class="btn sm" id="bSkin">TEACHER SKIN REMOVAL FORM</button></div><button class="btn sm corner credits-btn" id="bCredits" type="button" title="Who made this and where to get the real game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 16.9 5.9 20.4l1.5-6.8L2.2 9l6.9-.7z" fill="currentColor"/></svg><span>CREDITS</span></button><button class="btn sm corner" id="bWorkshop" type="button" title="Build your own fighter from a picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z" fill="currentColor"/></svg><span>WORKSHOP</span></button><div class="mfoot"><b>↑ ↓</b> + <b>ENTER</b> or click · <b>ESC</b> back</div></section>
+  <section id="mode" class="screen menu hidden"><div class="onl hidden"><i></i><b class="onn">0</b><span>PLAYERS ONLINE</span></div><h2 class="mh">GAME MODE <em class="vchip">V65.9</em></h2><div class="msub">PICK HOW YOU PLAY</div><div class="mlist"><button class="btn go" id="bBots">SINGLE PLAYER</button><button class="btn go" id="bMulti">MULTIPLAYER</button><button class="btn go" id="bRanked">RANKED</button><button class="btn go" id="bSet">SETTINGS</button><button class="btn sm" id="bSkin">TEACHER SKIN REMOVAL FORM</button></div><button class="btn sm corner credits-btn" id="bCredits" type="button" title="Who made this and where to get the real game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 16.9 5.9 20.4l1.5-6.8L2.2 9l6.9-.7z" fill="currentColor"/></svg><span>CREDITS</span></button><button class="btn sm corner ws-corner" id="bWorkshop" type="button" title="Build your own fighter from a picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z" fill="currentColor"/></svg><span>WORKSHOP</span></button><div class="mfoot"><b>↑ ↓</b> + <b>ENTER</b> or click · <b>ESC</b> back</div></section>
   <section id="skin" class="screen menu hidden"><h2 class="mh skin-h">TEACHER SKIN REMOVAL FORM</h2><div class="mlist"><a class="btn skin-a" id="bSkinForm" href="https://forms.gle/AiqisN27djD3QoMT7" target="_blank" rel="noopener noreferrer">https://forms.gle/AiqisN27djD3QoMT7</a><div class="skin-note">We respect your choice if you don't want to be in this game. You can fill this out and we can remove you from the game &lt;3</div><button class="btn" id="bSkinBack">BACK</button></div><div class="mfoot"><b>ESC</b> back</div></section>
   <section id="credits" class="screen menu hidden"><h2 class="mh cr-h">CREDITS</h2><div class="mlist"><div class="cr-card"><small>OFFICIAL INSTAGRAM ACCOUNT</small><b class="cr-handle">supersmashbhs</b></div><div class="skin-note cr-note">If there is a copy of our game we will post it on our Instagram to make sure you guys are playing the official game.</div><button class="btn" id="bCreditsBack">BACK</button></div><div class="mfoot"><b>ESC</b> back</div></section>
   <section id="workshop" class="screen hidden">
@@ -1015,6 +1056,7 @@ body.mob .ic-round{font-size:calc(2.6*var(--u));top:calc(1.6*var(--u))}
           <div class="ws-hint">Drag the picture to move it. Mouse wheel or SIZE = zoom. Drag the gold <b>NECK</b> and <b>HIPS</b> lines and the orange <b>LEG SPLIT</b> line so they sit on your character. Feet go on the bottom line. With no transparency, the diagram (circle head, box body, two box legs) is used as the cut-out.</div>
           <div class="ws-row"><span>SIZE</span><input type="range" id="wsZoom" min="-300" max="250" value="0"></div>
           <div class="ws-hint">Too wide to fit? Use the <b>WIDTH</b> slider under the picture box to make the character box wider (wings, capes, arms out). Leave it on 300 for a normal fighter.</div>
+          <div class="ws-hint"><b>CLEANUP BRUSH</b> (under the picture box): pick <b>ERASE</b> and paint over leftover background; pick <b>RESTORE</b> to paint back anything the background removal ate. <b>MOVE</b> goes back to dragging the picture and lines. Ctrl+Z = undo. On a picture with no transparency, erasing also turns it into a cut-out.</div>
           <div class="ws-row btns"><button class="btn sm" id="wsFit" type="button">AUTO FIT</button><button class="btn sm" id="wsFlip" type="button">FLIP</button><button class="btn sm" id="wsDiag" type="button">DIAGRAM: ON</button></div>
         </div>
         <div class="ws-card">
@@ -1029,7 +1071,10 @@ body.mob .ic-round{font-size:calc(2.6*var(--u));top:calc(1.6*var(--u))}
           <div class="ws-row btns"><button class="btn sm" id="wsAddCode" type="button">ADD FIGHTER</button><button class="btn sm" id="wsCopyCode" type="button">COPY</button><button class="btn sm" id="wsClrCode" type="button">CLEAR</button><label class="btn sm ws-file">LOAD FILE<input id="wsCodeFile" type="file" accept=".bhsf,.txt,text/plain"></label></div>
         </div>
       </div>
-      <div class="ws-col ws-mid"><canvas id="wsCan"></canvas><div class="ws-row ws-wrow"><span id="wsWL">WIDTH 300</span><input type="range" id="wsW" min="300" max="700" step="10" value="300" title="Make the character box wider for wide characters"></div><div id="wsMsg"></div></div>
+      <div class="ws-col ws-mid"><canvas id="wsCan"></canvas><div class="ws-row ws-wrow"><span id="wsWL">WIDTH 300</span><input type="range" id="wsW" min="300" max="700" step="10" value="300" title="Make the character box wider for wide characters"></div>
+        <div class="ws-row btns ws-tools"><button class="btn sm on" id="wsTMove" type="button" title="Drag the picture and the guide lines">MOVE</button><button class="btn sm" id="wsTErase" type="button" title="Paint leftover background away">ERASE</button><button class="btn sm" id="wsTKeep" type="button" title="Paint back anything that was removed">RESTORE</button><button class="btn sm" id="wsUndo" type="button" title="Undo the last brush stroke (Ctrl+Z)" disabled>UNDO</button></div>
+        <div class="ws-row ws-wrow"><span id="wsBrL">BRUSH 14</span><input type="range" id="wsBr" min="3" max="60" value="14" title="Brush size"></div>
+        <div id="wsMsg"></div></div>
       <div class="ws-col ws-right">
         <div id="wsPrev" class="ws-prev"><span>3D PREVIEW · DRAG TO TURN</span></div>
         <div class="ws-card">
@@ -1037,8 +1082,43 @@ body.mob .ic-round{font-size:calc(2.6*var(--u));top:calc(1.6*var(--u))}
           <input id="wsName" type="text" maxlength="18" placeholder="FIGHTER NAME" autocomplete="off" spellcheck="false">
           <div id="wsStats"></div><div id="wsPts"></div>
           <div class="ws-sp"><button class="btn sm" id="wsSpPrev" type="button">&lsaquo;</button><div id="wsSp"></div><button class="btn sm" id="wsSpNext" type="button">&rsaquo;</button></div>
+          <div class="ws-ultbox"><div id="wsUltInfo" class="ws-hint"></div><button class="btn sm" id="wsUltBtn" type="button">BUILD CUSTOM ULTIMATE</button></div>
           <div class="ws-act"><button class="btn" id="wsSave" type="button">SAVE FIGHTER</button></div>
           <div class="ws-hint">Saved on THIS device only (use CODE to share one). Custom fighters show up under CUSTOM on the character select in SINGLE PLAYER. In multiplayer they are sent to your opponent when you lock in. They are not available in ranked.</div>
+        </div>
+      </div>
+    </div>
+        <div id="wsUlt" class="hidden">
+      <div class="cu-top"><h2>ULTIMATE BUILDER<small>BUILD YOUR OWN CINEMATIC ULTIMATE</small></h2><button class="btn sm" id="cuPlay" type="button">PREVIEW</button><button class="btn sm" id="cuClear" type="button">RESET</button><button class="btn sm" id="cuDone" type="button">DONE</button></div>
+      <div class="cu-grid">
+        <div class="cu-col">
+          <div class="ws-card">
+            <h3>ANNOUNCE · LENGTH</h3>
+            <input id="cuName" type="text" maxlength="22" placeholder="ULTIMATE NAME" autocomplete="off" spellcheck="false">
+            <input id="cuSub" type="text" maxlength="34" placeholder="SUBTITLE" autocomplete="off" spellcheck="false">
+            <div class="ws-hint">The name and subtitle show on the ultimate banner when it starts.</div>
+            <div class="ws-row"><span id="cuDurL" style="flex-basis:calc(22*var(--u))">KNOCKBACK AT 6.0s</span><input type="range" id="cuDur" min="2" max="15" step="0.5" value="6"></div>
+            <div class="ws-hint">The timeline starts when the grab connects. At the end the <b>preset knockback</b> is applied and the ultimate is over.</div>
+            <div class="cu-budget"><i id="cuBudgetB"></i><b id="cuBudgetT">DAMAGE 0 / 70</b></div>
+            <div class="ws-hint">An ultimate can deal <b>70 damage</b> in total, split between DAMAGE events however you like.</div>
+          </div>
+          <div class="ws-card">
+            <h3>SOUNDS (MP3)</h3>
+            <div id="cuSnd"></div>
+            <div id="cuSndN" class="ws-hint"></div>
+            <label class="btn sm ws-file">ADD MP3<input id="cuSndFile" type="file" accept="audio/mpeg,audio/mp3,audio/*,.mp3"></label>
+            <div class="ws-hint">Short clips only: 450 KB each. Use a SOUND event on the timeline to play one.</div>
+          </div>
+        </div>
+        <div class="cu-col">
+          <div class="ws-row"><span style="flex-basis:calc(7*var(--u))">MAP</span><select id="cuMap"><option value="hall">BHS HALLWAY</option><option value="gym">BHS GYM</option></select><span style="flex:2;color:#cfe0ff">YOUR FIGHTER vs CHRIS STEWART</span></div>
+          <canvas id="cuCan" width="720" height="405"></canvas>
+          <div class="ws-card">
+            <h3>TIMELINE</h3>
+            <div id="cuTl"></div>
+            <div class="ws-hint">Click a lane to put an event there. Drag an event to move it in time. <b>PREVIEW</b> plays the whole thing.</div>
+          </div>
+          <div class="ws-card"><h3>SELECTED EVENT</h3><div id="cuForm"></div></div>
         </div>
       </div>
     </div>
@@ -1217,7 +1297,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
    logo and the chip on the GAME MODE screen both read it. Format: V<major>.<minor>, e.g. V62.1 -> V62.2 for a small change, V63 for a big one.
    (The zip name should match, e.g. blacksburgbhs-v62.2.zip.)
    ========================================================================== */
-const GAME_VERSION = 'V65.5';
+const GAME_VERSION = 'V65.9';
 $$('.ver62 span, .vchip').forEach(e => { e.textContent = GAME_VERSION; }); document.title = document.title.replace(/\s*V\d+(\.\d+)?$/i, '') + ' ' + GAME_VERSION;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -1630,7 +1710,7 @@ class FX {
 }
 const fx = new FX(matchScene);
 const net = { ws: null, user: null, role: null, opp: null, id: null, players: [], board: [], ev: [], evq: [], snap: null, rin: { cur: {}, pe: {} }, acc: 0 };
-let LBL = [], MODE = '', ovl = false, fxd = 0, predicting = false;   // predicting: guest is locally simulating its own fighter (fx/sfx/projectiles muted; the host's events play instead)
+let LBL = [], MODE = '', ovl = false, fxd = 0, predicting = false, GHOST = false;   // predicting: guest is locally simulating its own fighter (fx/sfx/projectiles muted; the host's events play instead)
 for (const [o, tag] of [[fx, 'fx'], [SFX, 'sfx']]) for (const n of (tag === 'fx' ? ['hit', 'burst', 'dust', 'spawn'] : Object.keys(SFX))) { const f0 = o[n]; o[n] = function (...a) { if (predicting) return; if (net.role === 'host' && !fxd) net.ev.push([tag, n, a]); fxd++; try { return f0.apply(o, a); } finally { fxd--; } }; }
 const ev = (...a) => { if (net.role === 'host') net.ev.push(a); };
 
@@ -2195,7 +2275,8 @@ function updateProjectiles(dt) {
 const BETA = { admin: false, stocks: false };
 let ROUNDS = 3, ULT_ON = true;   // chosen on the MATCH OPTIONS page: type 1-10 (ranked always uses 3 rounds). EVEN numbers: a level score is a DRAW. ODD numbers: a level score goes to a final round
 try { const o = JSON.parse(localStorage.getItem('ssbhs_opts') || '{}'); if (Number.isInteger(o.r) && o.r >= 1 && o.r <= 10) ROUNDS = o.r; if (o.u === false) ULT_ON = false; } catch (e) {}
-const ultOn = () => MODE !== 'online' && ULT_ON;   // base game: vs-bot and local 2P (online: the guest only gets fighter snapshots, not the cinematic props, so it stays off there)
+let ULT_NET = false;   // ONLINE: the host's ULTIMATES setting, sent along with GO (the host sets it, the guest copies it). Always false in ranked.
+const ultOn = () => MODE === 'online' ? ULT_NET : ULT_ON;   // vs-bot / local 2P use your own setting; online matches use the host's (never ranked). The guest replays the cinematic props locally: see GHOST ULTIMATES
 const tauntOn = () => MODE === 'bot' || MODE === 'online';   // taunts (1-9, 0 = custom) work in vs-bot and online matches
 const stocksOn = () => MODE === 'bot' && BETA.admin && BETA.stocks;   // 3 lives each + seamless respawn instead of best-of-3 rounds
 const hopOn = f => (MODE === 'bot' && f.i === 0) || MODE === 'online';   // short hop: tap jump = short hop, hold = full jump (humans only; the bot taps jump for a single frame; online both fighters are humans)
@@ -2279,14 +2360,15 @@ function clearCine() { clearCbProps(); CINE = null; const c = $('#cine'); if (c)
    BALANCE: ultimates are a big chunk of damage + a launch that only KILLS at high damage (a heavy hit is ~15 knockback at 0%,
    ~28 at 60%, ~40 at 120%).  Every ultimate has a way to reach a grounded, airborne or platform opponent, so none whiff by default.
    CHARGE: ULT_TAKE / ULT_DEAL per point of damage taken / dealt (1.5x the previous .22 / .11), and the meter carries between rounds. */
-const ULT_TAKE = .04, ULT_DEAL = +(.165 * 1.2).toFixed(3);   // dealing: .198 per point (1.2x the old .165). Taking: only .04 per point (~1/5 of dealing), so hitting is what builds the meter
+const ULT_TAKE = .04 * 2, ULT_DEAL = +(.165 * 1.2 * 1.5).toFixed(3);   // V65.9: dealing charges 1.5x faster than V65.8 (.297 per point), taking 2x faster (.08 per point)
+//   // dealing: .198 per point (1.2x the old .165). Taking: only .04 per point (~1/5 of dealing), so hitting is what builds the meter
 /* ULT_DMG: every ultimate deals this many times its old DAMAGE (2.25x).  Knockback is NOT buffed: knockback grows with the victim's %
    (kb = base + growth * %), so a hit tagged dm:ULT_DMG measures that % WITHOUT the extra damage the buff added during the current ultimate
    (o.ultX tracks it, and is reset when an ultimate starts) - the launch feels exactly like before, the % just climbs faster. */
 const ULT_DMG = 2.25;
 const UH = (dmg, base, gr, ang, sb = 10) => ({ dmg: dmg * ULT_DMG, dm: ULT_DMG, base, gr, ang, pow: 10, noCharge: true, sb });   // heavy hit (sb = extra shield damage)
 const UL = (dmg, sb = 0) => ({ light: 1, np: 1, dmg: dmg * ULT_DMG, dm: ULT_DMG, base: 3, gr: .03, ang: 10, pow: 3, noCharge: true, sb });
-function ultRaw(f, o, n) { const v = n * ULT_DMG; o.damage += v; o.ultX = (o.ultX || 0) + v - n; if (M.dmg) M.dmg[f.i] += v; }   // flat ultimate damage (no hit): buffed the same way   // light chip hit (np = no sideways shove)
+function ultRaw(f, o, n) { if (GHOST) return; const v = n * ULT_DMG; o.damage += v; o.ultX = (o.ultX || 0) + v - n; if (M.dmg) M.dmg[f.i] += v; }   // flat ultimate damage (no hit): buffed the same way   // light chip hit (np = no sideways shove)
 function ultHit(f, h, px, py) {
   const o = f.opp; if (!o || !o.alive) return false;
   const ok = o.receive(h, f, px ?? o.x, py ?? o.y + 1.5, Math.sign(o.x - f.x) || f.dir);
@@ -2759,7 +2841,7 @@ ULTS.mathis = { name: 'FIREWALL BREACH', sub: 'ACCESS DENIED', safe: true, free:
     if (k < .7) { const q = ez(ramp(k, 0, .6)); return { uz: -d * .35 * q, hy: -.2 * q, sy: 1 - .08 * q, L: .8 * q, R: -.8 * q }; }
     return { uz: d * .5, ux: -.1, sy: 1.03, L: -1.4, R: -1.4, hz: d * .15 };
   } };
-function ultFor(f) { if (f.teacher.id === 'mr_mathis') return ULTS.mathis; if (f.teacher.id === 'best_teacher_lewis') return ULTS.yam; if (f.teacher.id === 'doug_day') return ULTS.doug; if (f.teacher.id === 'deobrah_showalter') return ULTS.deb; if (f.teacher.id === 'colin_baker') return ULTS.colin; if (f.teacher.id === 'chad_conner') return ULTS.chad; const i = TE.findIndex(x => x.id === f.teacher.id); return ULTS[(i < 0 ? 0 : i) % 8]; }
+function ultFor(f) { if (f.teacher.cu) { const cd = cuDef(f.teacher); if (cd) return cd; } if (f.teacher.id === 'mr_mathis') return ULTS.mathis; if (f.teacher.id === 'best_teacher_lewis') return ULTS.yam; if (f.teacher.id === 'doug_day') return ULTS.doug; if (f.teacher.id === 'deobrah_showalter') return ULTS.deb; if (f.teacher.id === 'colin_baker') return ULTS.colin; if (f.teacher.id === 'chad_conner') return ULTS.chad; const i = TE.findIndex(x => x.id === f.teacher.id); return ULTS[(i < 0 ? 0 : i) % 8]; }
 
 
 /* =====================================================================
@@ -2878,7 +2960,7 @@ function buildCbProps(o) {
   matchScene.add(g);
   CP = { g, drape, block, axe, t: 0, bump: 0 };
 }
-function cbChip(f, o, dmg) { const v = dmg * ULT_DMG * (.9 + f.st.power * .07) * (f.rage > 0 ? 1.5 : 1); o.damage += v; o.ultX = (o.ultX || 0) + v * (1 - 1 / ULT_DMG); if (M.dmg) M.dmg[f.i] += v; o.flash = .9; o.pctBump = true; }
+function cbChip(f, o, dmg) { if (GHOST) { o.flash = .9; o.pctBump = true; return; } const v = dmg * ULT_DMG * (.9 + f.st.power * .07) * (f.rage > 0 ? 1.5 : 1); o.damage += v; o.ultX = (o.ultX || 0) + v * (1 - 1 / ULT_DMG); if (M.dmg) M.dmg[f.i] += v; o.flash = .9; o.pctBump = true; }
 function cbLayout(f, o, s, dt) {
   const P = CP; if (!P) return; const hv = new T.Vector3(); o.m.headG.getWorldPosition(hv); s.hx = hv.x; s.hyy = hv.y;   // neck pivot in world space (where the axe lands)
   const pe = s.pe ?? CB_REST.pe;   // the axe is gripped at the fist (same spot the fist sprite is drawn)
@@ -3647,7 +3729,7 @@ class Fighter {
     this.m.fig.visible = true; this.root.visible = true; this.pose.yaw = this.dir * .38; this.m.hipG.rotation.z = 0; this.m.fig.rotation.set(0, this.pose.yaw, 0);
     this.m.mat.emissive.setRGB(0, 0, 0); this.sh.visible = false;
     this.ult = 0; this.ud = null; this.ust = {}; this.bubT = 0; if (this.bub) this.bub.visible = false; dropBall(this);
-    this.hopT = 0; this.spawnT = 0; this.airT = 0; this.tag.visible = true; this.spawnInv = false; this.respT = 0; this.hideShow = this.trapShow = false; this.kk = 0;
+    this.hopT = 0; this.spawnT = 0; this.airT = 0; this.tag.visible = true; this.spawnInv = false; this.respT = 0; this.hideShow = this.trapShow = this.cuShow = false; this.cuBump = 0; this.kk = 0;
   }
   setState(s) { this.state = s; this.at = 0; }
   setYamModel(on) {   // swap this fighter's meshes + texture for the buff model (same rig, different part offsets) and back
@@ -3698,7 +3780,7 @@ class Fighter {
         if (this.onGround && inp.dgP && this.cool <= 0) { this.startDash(ax || this.dir); break; }
         if (!this.onGround && inp.dgP && this.cool <= 0 && !this.helpless) { this.startAirDash(ax || this.dir); break; }   // dodge in mid-air (not while helpless / in hitstun: those states never reach here)
         if (this.onGround && inp.sh && this.shield > 3) { this.setState('shield'); break; }
-        if (inp.ultP && ultOn() && this.ult >= 100 && !this.helpless && M.phase === 'fight' && this.canUlt()) { this.startUlt(); break; }
+        if (inp.ultP && !(predicting && net.role) && ultOn() && this.ult >= 100 && !this.helpless && M.phase === 'fight' && this.canUlt()) { this.startUlt(); break; }
         if (inp.spP) { if (inp.u && !this.upBUsed) { this.startUpB(); break; } if (this.spCd <= 0) { this.startSpecial(); break; } }
         if ((inp.atkP || inp.pnP) && !this.helpless) { if (ax && this.onGround) this.dir = ax; this.startAttackFromInput(inp); break; }
         if (inp.jumpP) this.doJump();
@@ -3742,12 +3824,13 @@ class Fighter {
     const d = ultFor(this), o = this.opp; this.ult = 0; this.ud = d; this.ust = {}; if (o) o.ultX = 0;
     if (Math.abs(o.x - this.x) > .3) this.dir = o.x > this.x ? 1 : -1;
     this.setState('ultimate'); this.at = 0; this.atk = null; this.queued = false; this.hitDone = false; this.vx = 0; this.vy = Math.max(0, this.vy);
+    ev('ult', this.i);   // online: tells the guest / spectators to start replaying this ultimate's cinematic and props
     startCine(this, d);
   }
   ultUpdate(dt, grav) {
     const d = this.ud; if (!d) { this.setState(this.onGround ? 'idle' : 'fall'); return grav; }
     this.at += dt; const g = d.tick(this, this.at, dt); if (g !== undefined) grav = g;
-    if (this.at >= d.dur || this.ust.done) { if (d.onEnd) d.onEnd(this); this.ud = null; dropBall(this); this.setState(this.onGround ? 'idle' : 'fall'); }
+    if (this.at >= d.dur || this.ust.done) { if (d.onEnd) d.onEnd(this); ev('uend', this.i); this.ud = null; dropBall(this); this.setState(this.onGround ? 'idle' : 'fall'); }
     return grav;
   }
   say(txt) {
@@ -3837,6 +3920,7 @@ class Fighter {
   }
   receive(h, att, px, py, adir) {
     if (!this.alive || this.inv > 0) return false;
+    if (GHOST) return true;   // a guest replaying the host's ultimate visuals: the host already decided this hit, nothing is applied here
     att.spawnInv = false;
     const dmg = h.dmg * (.9 + att.st.power * .07) * (att.rage > 0 ? 1.5 : 1) * (att.yam > 0 ? YAMX.power : 1);
     if (this.state === 'shield') {
@@ -3932,6 +4016,7 @@ class Fighter {
     }
     else if (st === 'grabbed' && this.kneelShow) { const q = this.kk || 0; hy -= .78 * q; L = -d * 1.35 * q; R = -d * 1.55 * q; uz = -d * (.06 + .55 * q); hz = -d * .5 * q; sy = 1 - .04 * q; snap = true; }
     else if (st === 'grabbed' && this.sitShow) { const q = this.kk || 0; hy -= .72 * q; L = d * 1.5 * q; R = d * 1.42 * q; uz = d * .06 * q; hz = d * .05 * q; sy = 1 - .03 * q; snap = true; }   // sat down in an office chair
+    else if (st === 'grabbed' && this.cuShow) { const b = this.cuBump || 0, w = Math.sin(tt * 34); hz = w * .12 * b + d * .12; uz = -d * (.1 + .3 * b); L = Math.sin(tt * 11) * .4; R = -L; sy = 1 - .05 * b; snap = true; }   // held in a custom ultimate: dazed, and it jolts on every hit
     else if (st === 'grabbed' && this.trapShow) { const q = this.kk || 0, w = Math.sin(tt * 26); hz = w * .12 * (1 - q) + d * .4 * q; uz = w * .05 * (1 - q) + d * .35 * q; L = Math.sin(tt * 15) * .45 * (1 - q) - .5 * q; R = -L * (1 - q) + .7 * q; sy = .96; snap = true; }   // trapped in Chad's goal: thrashing in the net, then slumped after the strike
     else if (st === 'upb') { yawX = this.at * 22; L = .9; R = -.9; sy = 1.14; uz = 0; snap = true; hy += .05; }
     else if (st === 'win') { const b = Math.abs(Math.sin(tt * 5)); hy += b * .5; yawX = Math.sin(tt * 2) * .6; L = Math.sin(tt * 10) * .25; R = -L; uz = Math.sin(tt * 5) * .08; hz = Math.sin(tt * 5) * .12; sy = 1 + b * .06; }
@@ -3979,7 +4064,7 @@ class Fighter {
     }
     if (this.inv > 0 && st !== 'roll' && st !== 'dodge') m.fig.visible = Math.floor(tt * 24) % 2 === 0; else m.fig.visible = true;
     if (st === 'roll' || st === 'dodge') m.mat.opacity = 1;
-    if (st === 'grabbed') m.fig.visible = !!(this.kneelShow || this.sitShow || this.trapShow);
+    if (st === 'grabbed') m.fig.visible = !!(this.kneelShow || this.sitShow || this.trapShow || this.cuShow);
     if (this.hideShow) m.fig.visible = false;   // Chad is in the cab of his 18-wheeler   // they are a basketball right now
   }
 }
@@ -4340,7 +4425,7 @@ function step(rdt) {
 
   if (scene === 'title') { if (gotEnter || edgeAny || inputs[0].okP) { SFX.ok(); go('mode'); } }
   else if (scene === 'select') { selectInput(rdt, inputs); if (gotEsc) selectBack(); }
-  else if (scene === 'workshop') { if (gotEsc) { SFX.back(); go('mode'); } }
+  else if (scene === 'workshop') { if (gotEsc) { if (cuIsOpen()) cuClose(); else { SFX.back(); go('mode'); } } }
   else if (scene === 'mode' || scene === 'skin' || scene === 'credits' || scene === 'settings' || scene === 'auth') { menuNav(inputs[0], gotEnter); if (gotEsc) menuBack(); }
   else if (scene === 'opts') { menuNav(inputs[0], gotEnter); if (inputs[0].lP || inputs[0].rP) { const bb = $$('.btn', el.opts).filter(x => x.offsetParent)[focusI]; if (bb && bb.id !== 'oStart') optCycle(bb.id, inputs[0].rP ? 1 : -1); } if (gotEsc) menuBack(); }
   else if (scene === 'lanname') { if (gotEsc) go('mode'); }
@@ -4946,7 +5031,7 @@ const NH = {
   declined(m) { info(m.n + ' declined your invite'); },
   err(m) { clearTimeout(net.specWait); info(m.msg); },
   match_start(m) {
-    MODE = 'online'; net.gone = false; net.role = m.host ? 'host' : 'guest'; net.opp = m.opp; net.id = m.id; net.ev = []; net.evq = []; net.snap = null; net.rin = { cur: {}, pe: {} }; net.q = 1; net.pgAt = performance.now(); net.pgs = []; net.sps = []; net.hist = []; net.hs = 0; net.hsQ = 0; net.ph = []; net.phT = 0; net.phS = 0; net.skipSfxHit = 0; net.lastSend = 0; net.lastIn = null; net.sn = 0; net.qt = new Float64Array(512); net.ping = 0; net.acc = 0;
+    MODE = 'online'; ULT_NET = false; net.gone = false; net.role = m.host ? 'host' : 'guest'; net.opp = m.opp; net.id = m.id; net.ev = []; net.evq = []; net.snap = null; net.rin = { cur: {}, pe: {} }; net.q = 1; net.pgAt = performance.now(); net.pgs = []; net.sps = []; net.hist = []; net.hs = 0; net.hsQ = 0; net.ph = []; net.phT = 0; net.phS = 0; net.skipSfxHit = 0; net.lastSend = 0; net.lastIn = null; net.sn = 0; net.qt = new Float64Array(512); net.ping = 0; net.acc = 0;
     $('#toasts').innerHTML = ''; el.pause.classList.add('hidden'); ovl = paused = false; scene = 'transition'; fadeTo(enterSelect);
     if (m.rk) rkMatchStart(m);   // ranked: the server paired us (game 1) or flipped the sides (game 2)
   },
@@ -4954,7 +5039,7 @@ const NH = {
   specn(m) { net.specN = m.n | 0; },   // how many people are watching this match (players only)
   spec_start(m) {   // we are now WATCHING someone else's match: we see exactly what the host sees, and send nothing but a ping
     clearTimeout(net.specWait); let d; try { d = JSON.parse(m.relay).d; } catch (e) { return; } if (!d || d.k !== 'go') return;
-    MODE = 'online'; net.gone = false; net.role = 'spec'; net.opp = m.a; net.spA = m.a; net.spB = m.b; net.id = m.id; net.ev = []; net.evq = []; net.snap = null; net.rin = { cur: {}, pe: {} }; net.q = 1; net.pgAt = performance.now(); net.pgs = []; net.sps = []; net.hist = []; net.hs = 0; net.hsQ = 0; net.ph = []; net.phT = 0; net.phS = 0; net.skipSfxHit = 0; net.lastSend = 0; net.lastIn = null; net.sn = 0; net.qt = new Float64Array(512); net.ping = 0; net.acc = 0; net.specN = 0;
+    MODE = 'online'; ULT_NET = false; net.gone = false; net.role = 'spec'; net.opp = m.a; net.spA = m.a; net.spB = m.b; net.id = m.id; net.ev = []; net.evq = []; net.snap = null; net.rin = { cur: {}, pe: {} }; net.q = 1; net.pgAt = performance.now(); net.pgs = []; net.sps = []; net.hist = []; net.hs = 0; net.hsQ = 0; net.ph = []; net.phT = 0; net.phS = 0; net.skipSfxHit = 0; net.lastSend = 0; net.lastIn = null; net.sn = 0; net.qt = new Float64Array(512); net.ping = 0; net.acc = 0; net.specN = 0;
     $('#toasts').innerHTML = ''; el.pause.classList.add('hidden'); ovl = paused = false; scene = 'transition';
     fadeTo(() => NH.rel({ d }));   // same path as a guest receiving the host's GO: VS screen, then the match, then snapshots
   },
@@ -4989,7 +5074,7 @@ const NH = {
 };
 function takeRemote() { const c = net.rin.cur || {}, o = Object.assign({}, NOIN); if (c !== net.rin.lc || Object.keys(net.rin.pe).length) { net.rin.lc = c; net.acc = Math.max(net.acc || 0, SNAP_DT); }   // the guest pressed / released something: send the result right after this frame's step (saves up to 25ms)
    KEYS.forEach(k => { o[k] = !!c[k]; o[k + 'P'] = !!net.rin.pe[k]; }); net.rin.pe = {}; return o; }
-const SF = ['x', 'y', 'vx', 'vy', 'dir', 'state', 'at', 'atkName', 'damage', 'shield', 'inv', 'tumble', 'flash', 'spCd', 'haste', 'rage', 'stunT', 'cool'];
+const SF = ['x', 'y', 'vx', 'vy', 'dir', 'state', 'at', 'atkName', 'damage', 'shield', 'inv', 'tumble', 'flash', 'spCd', 'haste', 'rage', 'stunT', 'cool', 'ult'];
 const r2 = v => typeof v === 'number' ? Math.round(v * 100) / 100 : v;
 function snapshot() { return { k: 's', q: net.rin.qa | 0, e: net.ev, f: F.map(f => SF.map(k => r2(f[k])).concat(f.alive ? 1 : 0)), p: projectiles.map(p => [r2(p.x), r2(p.y), r2(p.rot), Math.max(0, PROJ_KINDS.indexOf(p.kind))]), m: [M.phase, M.round, M.wins[0], M.wins[1], r2(M.timer), M.final ? 1 : 0], hs: r2(Math.max(0, hitstop)), n: ++net.sn }; }
 /* ---- guest-side prediction -------------------------------------------------------------
@@ -5001,7 +5086,7 @@ function snapshot() { return { k: 's', q: net.rin.qa | 0, e: net.ev, f: F.map(f 
    the host says we're hit/stunned (or the round isn't in the fight phase) we follow the host exactly.
    Every input message carries a frame number q; snapshots echo the last q the host applied, so we
    compare the host's state against what we predicted *for that same moment*, not against "now". */
-const PRED_FORCED = { hit: 1, stun: 1, win: 1 };
+const PRED_FORCED = { hit: 1, stun: 1, win: 1, ultimate: 1, grabbed: 1 };
 /* ONLINE PLAY MODE (only matters when you are player 2 / the guest; the host always runs the real game):
    'smooth'     = you just watch the host's game, exactly like player 1 does. No local guessing, so no rubber banding, but your own moves show up one ping late.
    'responsive' = your own fighter reacts instantly (local prediction) and is nudged back into line by the host, which can look like rubber banding. */
@@ -5039,7 +5124,7 @@ function predictOwn(dt) {
   finally { predicting = false; f.opp = opp; STUB_OPP.alive = false; }
 }
 function reconcileOwn(f, a, q) {
-  for (const k of ['shield', 'flash', 'rage', 'haste', 'stunT', 'tumble']) f[k] = a[ISF[k]];   // host-owned numbers
+  for (const k of ['shield', 'flash', 'rage', 'haste', 'stunT', 'tumble', 'ult']) f[k] = a[ISF[k]];   // host-owned numbers
   const dmg = a[ISF.damage]; if (dmg > f.damage) f.pctBump = true; f.damage = dmg;
   if (q <= (net.hsQ | 0)) return;   // host frame lies inside a hit-freeze window the two sims saw at different moments: comparing would only tug us backwards
   const h = q && net.hist[q & 511]; if (!h || h.q !== q) return;
@@ -5089,9 +5174,56 @@ function procEv() {
     else if (k === 'ann') announce(e[1], e[2]); else if (k === 'clr') clearAnn(); else if (k === 'sub') sub(e[1]);
     else if (k === 'ko') { $('#card' + (e[1] + 1)).classList.add('ko'); el.flash.classList.add('on'); setTimeout(() => el.flash.classList.remove('on'), 60); shake = .8; }
     else if (k === 'rsp') { $('#card' + (e[1] + 1)).classList.remove('ko'); }
-    else if (k === 'rnd') { fx.clear(); $('#card1').classList.remove('ko'); $('#card2').classList.remove('ko'); }
-    else if (k === 'end') { if (e.length > 3) M.wins = [e[2] | 0, e[3] | 0]; endMatch(e[1]); return; }   // the host sends the final round score along, so ranked counts the same rounds on both sides
+    else if (k === 'rnd') { fx.clear(); $('#card1').classList.remove('ko'); $('#card2').classList.remove('ko'); ghostReset(); }
+    else if (k === 'ult') ghostStart(F[e[1]]); else if (k === 'uend') ghostEnd(F[e[1]]);
+    else if (k === 'csnd') { const ff = F[e[1] | 0], uu = ff && ff.teacher && ff.teacher.cu, sn = uu && uu.sounds[e[2] | 0]; if (sn) cuPlay(sn, +e[3] || 1); }   // a custom ultimate's MP3 (played by the host's builder timeline)
+    else if (k === 'end') { ghostReset(); if (e.length > 3) M.wins = [e[2] | 0, e[3] | 0]; endMatch(e[1]); return; }   // the host sends the final round score along, so ranked counts the same rounds on both sides
   }
+}
+/* =====================================================================
+   GHOST ULTIMATES  (online, not ranked)
+   The host runs every ultimate for real (damage, grabs, launches). The guest and spectators get the fighters' states in the snapshots and the hit sparks /
+   sounds as events, but the CINEMATIC itself (letterbox, camera dolly, slow-mo, white-outs and all the 3D props: the hall, the block, the office, the truck,
+   the yams, the hoop...) only exists inside the ultimate's own tick code. So when the host starts an ultimate it sends an 'ult' event, and the guest REPLAYS
+   that same tick locally in "ghost" mode: the tick is driven by the host's own clock (f.at from the snapshots), sound / particles are muted (the host's
+   events already play them), and nothing it does can change damage, knockback or who is hit (see GHOST in Fighter.receive / ultRaw / cbChip).
+   The host's 'uend' event (or a new round) stops it again.
+   ===================================================================== */
+function ghostRun(fn) { const wp = predicting, wg = GHOST; predicting = true; GHOST = true; try { return fn(); } finally { predicting = wp; GHOST = wg; } }
+function ghostStart(f) {
+  if (!f || net.role === 'host' || !net.role || !ULT_NET) return; ghostEnd(f);
+  const d = ultFor(f); f.ud = d; f.ust = {}; f.ghost = 1; f.gOff = 0;
+  try { ghostRun(() => startCine(f, d)); } catch (e) { console.error('ghost ultimate', e); ghostEnd(f); }
+}
+function ghostEnd(f) {
+  if (!f || !f.ghost) return; f.ghost = 0; const d = f.ud;
+  try { ghostRun(() => { if (d && d.onEnd) d.onEnd(f); }); } catch (e) { console.error('ghost ultimate end', e); }
+  f.ud = null; f.ust = {}; dropBall(f); if (CINE && !CINE.f.ud) clearCine();
+}
+function ghostReset() {   // new round / match over: drop everything an ultimate left behind
+  for (const f of F) if (f && f.ghost) { f.ghost = 0; f.ud = null; f.ust = {}; dropBall(f); }
+  slowT = 0; timeScale = 1; hitstop = 0; cineEnd(); clearCine(); clearPop(); clearRain();
+}
+function ghostTick(dt) {   // once per guest frame; returns how far to advance particles / the crowd
+  if (slowT > 0) { if (M.phase !== 'fight') slowT = 0; else { slowT = Math.max(0, slowT - dt); timeScale = slowT > .45 ? slowS : slowT > 0 ? lerp(1, slowS, ez(slowT / .45)) : 1; } } else timeScale = 1;   // same cinematic slow-mo clock the host uses
+  const C = CINE;
+  if (C && C.phase === 'intro') {   // the world is frozen while the cinematic plays (the host froze too): only the cinematic itself moves
+    C.t += dt;
+    try { ghostRun(() => { if (C.d.cinTick) C.d.cinTick(C.f, C.t, dt); }); if (C.t >= C.dur) ghostRun(endCineIntro); } catch (e) { console.error('ghost cinematic', e); ghostEnd(C.f); clearCine(); }
+    hitstop = 0; return { fx: dt * ((C && C.d && C.d.cinFx) ?? .15), dp: 0 };
+  }
+  const gdt = net.hs > 0 ? 0 : dt * timeScale;   // the host is in a hit-freeze: so are the props
+  for (const f of F) {
+    if (!f || !f.ghost) continue;
+    if (!f.alive) { ghostEnd(f); continue; }
+    if (f.state !== 'ultimate') { f.gOff = (f.gOff || 0) + dt; if (f.gOff > .6) ghostEnd(f); continue; }   // safety net: the 'uend' event normally ends it
+    f.gOff = 0; if (!f.ud) continue;
+    const o = f.opp, a = [f.vx, f.vy, o && o.vx, o && o.vy];
+    try { ghostRun(() => f.ud.tick(f, f.at, gdt)); } catch (e) { console.error('ghost ultimate tick', e); ghostEnd(f); }
+    f.vx = a[0]; f.vy = a[1]; if (o) { o.vx = a[2]; o.vy = a[3]; }   // movement belongs to the host's snapshots
+  }
+  hitstop = 0; if (CINE && !CINE.f.ud) clearCine();
+  return { fx: dt * timeScale, dp: gdt };
 }
 function guestTick(dt) {
   const i = inputs[0], c = {}, e = {}; let ch = 0;
@@ -5102,11 +5234,12 @@ function guestTick(dt) {
   else if (ch) { net.lastSend = now; rel({ k: 'in', q, c, e }); }
   else if (now - net.lastSend >= 14 && netBacklog() < 4000) { net.lastSend = now; rel({ k: 'in', q }); }   // tiny heartbeat so the host can echo which of our frames it has applied
   applySnap(dt); procEv(); if (scene !== 'match') return;
+  const gt = ghostTick(dt);
   if (F[1].pred) { if (net.hs > 0) { net.hs -= dt; net.hsQ = q; predictOwn(0); } else predictOwn(dt); net.hist[q & 511] = { q, x: F[1].x, y: F[1].y, state: F[1].state }; }
   if (predHits.length) flushPredHits();
   for (const f of F) f.animate(dt || 1e-4);
   if (net.phT > 0) { net.phT -= dt; F[0].m.upper.position.x = (Math.random() - .5) * .08; net.phS = 1; } else if (net.phS) { F[0].m.upper.position.x = 0; net.phS = 0; }
-  fx.update(dt); shake = Math.max(0, shake - dt * 1.8); updateCam(dt); updateHUD();
+  fx.update(gt.fx); updateDougProps(gt.dp); shake = Math.max(0, shake - dt * 1.8); updateCam(dt); updateHUD();
 }
 const pingEl = document.createElement('div'); pingEl.id = 'ping'; pingEl.className = 'hidden'; $('#ui').appendChild(pingEl); let pingT = 0;
 /* PING: a probe goes player -> server -> other player -> back every 0.5s (that is the real round trip of the match), and a second one only to the server.
@@ -5148,18 +5281,18 @@ function leaveOnline() { if (RK.on) { rkLeave(); return; } send({ t: net.role ==
 function afterLock() {
   if (!(locked[0] && locked[1])) return;
   if (MODE === 'bot' || (MODE === 'online' && net.role === 'host' && !RK.on)) setTimeout(() => { if (scene === 'select' && locked[0] && locked[1]) { scene = 'transition'; fadeTo(() => { scene = 'opts'; show('opts'); refreshOpts(); focusI = 99; }); } }, 350);
-  else if (MODE === 'online' && net.role === 'host') { ROUNDS = 3; MATCH_MAP = 'hall'; rel({ k: 'go', picks, rounds: 3, map: 'hall' }); startVS(); }   // ranked: fixed rules
+  else if (MODE === 'online' && net.role === 'host') { ROUNDS = 3; MATCH_MAP = 'hall'; ULT_NET = false; rel({ k: 'go', picks, rounds: 3, map: 'hall', ult: false }); startVS(); }   // ranked: fixed rules
 }
 const DIFF_N = ['EASY', 'MEDIUM', 'HARD', 'EXTREME', 'IMPOSSIBLE', 'ULTRA INSTINCT'];
 function setOpt(id, label, val) { const b = $('#' + id); $('.ol', b).textContent = label; $('.ov', b).textContent = val; }
 function saveOpts() { try { localStorage.setItem('ssbhs_opts', JSON.stringify({ r: ROUNDS, u: ULT_ON, m: MAP_SEL })); } catch (e) {} }
 function refreshOpts() {
   const bot = MODE === 'bot', ri = $('#oRIn');
-  $('#oDiff').classList.toggle('hidden', !bot); $('#oUlt').classList.toggle('hidden', !bot);
+  $('#oDiff').classList.toggle('hidden', !bot); $('#oUlt').classList.toggle('hidden', !(bot || MODE === 'online'));
   setOpt('oDiff', 'BOT DIFFICULTY', DIFF_N[BOT.lv]); setOpt('oUlt', 'ULTIMATES', ULT_ON ? 'ON' : 'OFF');
   if (document.activeElement !== ri) ri.value = ROUNDS;
   { const mp = MAPS.find(m => m.id === MAP_SEL) || MAPS[0]; setOpt('oMap', 'MAP', mp.n); $('#oMap .ov').insertAdjacentHTML('afterbegin', '<i class="mapchip" style="background:' + mp.chip + '"></i>'); }
-  const info1 = bot ? (ULT_ON ? 'Fill the ultimate meter by hitting and getting hit, then press the ULTIMATE key.' : 'Ultimates are off: no meter, no ultimate moves.') : 'Your opponent plays the same number of rounds. Ultimates are bot-match only.';
+  const info1 = bot ? (ULT_ON ? 'Fill the ultimate meter by hitting and getting hit, then press the ULTIMATE key.' : 'Ultimates are off: no meter, no ultimate moves.') : (ULT_ON ? 'Your opponent plays the same number of rounds and the same ultimates: fill the meter by hitting and getting hit, then press the ULTIMATE key.' : 'Your opponent plays the same number of rounds. Ultimates are off for this match.');
   const info2 = ROUNDS % 2 === 0 ? 'EVEN rounds: if you both win the same number of rounds, the match is a DRAW.' : 'ODD rounds: most rounds wins. A level score goes to a final round.';
   $('#oHint').textContent = info1 + '\n' + info2 + '\nMAP: ' + (MAPS.find(m => m.id === MAP_SEL) || MAPS[0]).d;
 }
@@ -5192,7 +5325,7 @@ $$('#oDiff, #oUlt, #oMap').forEach(b => b.onclick = () => optCycle(b.id, 1));
 $('#oStart').onclick = () => {
   if (scene !== 'opts') return;
   if (MODE === 'online' && !(locked[0] && locked[1])) { menuBack(); return; }   // the opponent changed their pick while we were here
-  MATCH_MAP = MAP_SEL; SFX.ok(); if (MODE === 'online') rel({ k: 'go', picks, cf: picks.map(i => TE[i].custom ? TE[i].fp || null : null), rounds: ROUNDS, map: MATCH_MAP });
+  MATCH_MAP = MAP_SEL; SFX.ok(); if (MODE === 'online') { ULT_NET = !RK.on && ULT_ON; rel({ k: 'go', picks, cf: picks.map(i => TE[i].custom ? TE[i].fp || null : null), rounds: ROUNDS, map: MATCH_MAP, ult: ULT_NET }); }
   startVS();
 };
 const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -5818,8 +5951,8 @@ function wsBuildRig(alpha, guides, W = WS_W0, H = WS_H) {
 const WSK = 'ssbhs_custom_v1', WS_MAX = 24, WS_TS = 1.5, WS_BASE_N = TE.length;
 const WS_FIX = 75, wsFixedStats = () => ({ speed: WS_FIX / 20, power: WS_FIX / 20, weight: WS_FIX / 20, jump: WS_FIX / 20 });   // every custom fighter has 75 in every stat (stats run 1-5 in gameplay, shown x20)
 const ws = {
-  w: WS_W0, base: null, bb: null, hasAlpha: false, bgOn: false, tol: 26, k: 1, tx: 0, ty: 0, flip: false,
-  g: { neck: 112, hip: 366, split: 150 }, showDiag: true, name: '', stats: wsFixedStats(), sp: 0, editId: null,
+  w: WS_W0, base: null, base0: null, strokes: [], tool: 'move', brush: 14, hov: null, bb: null, hasAlpha: false, bgOn: false, tol: 26, k: 1, tx: 0, ty: 0, flip: false,
+  g: { neck: 112, hip: 366, split: 150 }, showDiag: true, name: '', stats: wsFixedStats(), sp: 0, ult: cuBlank(), editId: null,
   fighter: null, yaw: 0, drag: null, timer: 0, rig: null, canvas: null, built: false, raw: null,
 };
 const WS_PTS = 12, WS_STAT = [['speed', 'SPEED'], ['power', 'POWER'], ['weight', 'WEIGHT'], ['jump', 'JUMP']];
@@ -5838,7 +5971,7 @@ function wsLoadFile(file) {
 function wsSetSource(im, nm) {
   const k = Math.min(1, 1100 / Math.max(im.naturalWidth || im.width, im.naturalHeight || im.height)), w = Math.max(2, Math.round((im.naturalWidth || im.width) * k)), h = Math.max(2, Math.round((im.naturalHeight || im.height) * k));
   const c = wsMk(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, w, h);
-  ws.raw = c; ws.editId = null;
+  ws.raw = c; ws.editId = null; ws.strokes = [];
   const d = x.getImageData(0, 0, w, h).data; let clear = 0; for (let i = 3; i < d.length; i += 4) if (d[i] < 250) clear++;
   ws.hasAlpha = clear / (w * h) > .004;
   ws.bgOn = false;
@@ -5882,21 +6015,61 @@ function wsRemoveBg(src, v) {
 }
 function wsRebase(fit) {   // ws.base = the picture with its cut-out; ws.bb = where the figure is inside it
   if (!ws.raw) return;
-  ws.base = ws.bgOn && !ws.hasAlpha ? wsRemoveBg(ws.raw, ws.tol) : ws.raw;
+  ws.base0 = ws.bgOn && !ws.hasAlpha ? wsRemoveBg(ws.raw, ws.tol) : ws.raw;
+  wsEdited(); wsBounds();
+  if (fit) wsFit(true);
+}
+const wsCut = () => ws.hasAlpha || ws.bgOn || ws.strokes.length > 0;   // does the picture have a cut-out (transparent, background removed, or erased by hand)?
+function wsBounds() {   // ws.bb = where the figure is inside the picture
   const w = ws.base.width, h = ws.base.height;
-  if (ws.hasAlpha || ws.bgOn) {
+  if (wsCut()) {
     const d = ws.base.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = -1, y1 = -1;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 128) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     ws.bb = x1 < 0 ? { x0: 0, y0: 0, x1: w - 1, y1: h - 1 } : { x0, y0, x1, y1 };
   } else ws.bb = { x0: 0, y0: 0, x1: w - 1, y1: h - 1 };
-  if (fit) wsFit(true);
 }
+
+/* ---------- CLEANUP BRUSH ----------
+   ERASE paints leftover background away, RESTORE paints back what the background removal ate (from the original picture).
+   Strokes are kept in the PICTURE's own pixels ({e: erase?, r: radius, p: [x, y, ...]}), so they stay put when you move / zoom / change the removal slider; UNDO drops the last stroke. */
+function wsPaint(c, st) {
+  const x = c.getContext('2d'), r = st.r, P = st.p; if (!P.length) return;
+  let mnx = 1e9, mny = 1e9, mxx = -1e9, mxy = -1e9; for (let i = 0; i < P.length; i += 2) { mnx = Math.min(mnx, P[i]); mxx = Math.max(mxx, P[i]); mny = Math.min(mny, P[i + 1]); mxy = Math.max(mxy, P[i + 1]); }
+  const x0 = Math.max(0, Math.floor(mnx - r - 2)), y0 = Math.max(0, Math.floor(mny - r - 2)), x1 = Math.min(c.width, Math.ceil(mxx + r + 2)), y1 = Math.min(c.height, Math.ceil(mxy + r + 2)), bw = x1 - x0, bh = y1 - y0; if (bw <= 0 || bh <= 0) return;
+  const shape = (g, ox, oy) => {
+    g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = r * 2; g.strokeStyle = g.fillStyle = '#000';
+    g.beginPath(); g.arc(P[0] - ox, P[1] - oy, r, 0, TAU); g.fill();
+    if (P.length > 2) { g.beginPath(); g.moveTo(P[0] - ox, P[1] - oy); for (let i = 2; i < P.length; i += 2) g.lineTo(P[i] - ox, P[i + 1] - oy); g.stroke(); }
+  };
+  x.save(); x.globalCompositeOperation = 'destination-out'; shape(x, 0, 0); x.restore();   // both tools first clear the area under the stroke
+  if (!st.e) {   // RESTORE: put the original picture back under the stroke
+    const t = wsMk(bw, bh), g = t.getContext('2d'); shape(g, x0, y0); g.globalCompositeOperation = 'source-in'; g.drawImage(ws.raw, x0, y0, bw, bh, 0, 0, bw, bh); x.drawImage(t, x0, y0);
+  }
+}
+function wsEdited() {   // ws.base = the cut-out with every stroke applied (a copy, so the cut-out itself stays untouched)
+  if (!ws.strokes.length) { ws.base = ws.base0; return; }
+  const c = wsMk(ws.base0.width, ws.base0.height); c.getContext('2d').drawImage(ws.base0, 0, 0); for (const st of ws.strokes) wsPaint(c, st); ws.base = c;
+}
+const wsToImg = (px, py) => { const sx = ws.flip ? -ws.k : ws.k; return [(px - ws.tx) / sx, (py - ws.ty) / ws.k]; };
+function wsStrokeStart(px, py) {
+  const [ix, iy] = wsToImg(px, py), st = { e: ws.tool === 'erase', r: Math.max(1, ws.brush / ws.k), p: [ix, iy] };
+  ws.strokes.push(st); wsEdited(); ws.drag = { h: 'paint', st };
+}
+function wsStrokeMove(px, py) {
+  const st = ws.drag.st, [ix, iy] = wsToImg(px, py), n = st.p.length, lx = st.p[n - 2], ly = st.p[n - 1];
+  if (Math.hypot(ix - lx, iy - ly) < Math.max(1, st.r / 4) || n > 8000) return;
+  st.p.push(ix, iy); wsPaint(ws.base, { e: st.e, r: st.r, p: [lx, ly, ix, iy] });
+}
+function wsUndo() {
+  if (!ws.strokes.length || !ws.raw) return; ws.strokes.pop(); wsEdited(); wsBounds(); SFX.back(); wsSync();
+}
+
 function wsFit(guess) {
   if (!ws.base) return; const b = ws.bb, bw = b.x1 - b.x0 + 1, bh = b.y1 - b.y0 + 1;
   ws.k = wsBoxy() ? (WS_FEET - 6) / bh : Math.min((WS_FEET - 6) / bh, (ws.w - 12) / bw); const s   // boxy mode: fill the diagram top to bottom (sides get trimmed to the diagram)
    = ws.flip ? -ws.k : ws.k;
   ws.tx = ws.w / 2 - s * (b.x0 + b.x1) / 2; ws.ty = WS_FEET - ws.k * (b.y1 + 1);
-  if (guess) { ws.g = { neck: 112, hip: 366, split: 150 }; if (ws.hasAlpha || ws.bgOn) { const a = wsAlpha(); ws.g = wsGuess(a, ws.w, WS_H); } else ws.g = { neck: 112, hip: 366, split: ws.w / 2 }; }
+  if (guess) { ws.g = { neck: 112, hip: 366, split: 150 }; if (wsCut()) { const a = wsAlpha(); ws.g = wsGuess(a, ws.w, WS_H); } else ws.g = { neck: 112, hip: 366, split: ws.w / 2 }; }
 }
 function wsFlip() {
   if (!ws.base) return; const b = ws.bb, c = (b.x0 + b.x1) / 2, s = ws.flip ? -ws.k : ws.k, cx = ws.tx + s * c;
@@ -5904,7 +6077,7 @@ function wsFlip() {
 }
 
 /* ---------- composing the figure onto the rig canvas ---------- */
-const wsBoxy = () => !!ws.base && !ws.hasAlpha && !ws.bgOn;
+const wsBoxy = () => !!ws.base && !wsCut();
 function wsClipTemplate(x, sc) {
   const T0 = wsTemplate(ws.g, ws.w); x.save(); x.setTransform(sc, 0, 0, sc, 0, 0); x.globalCompositeOperation = 'destination-in'; x.fillStyle = '#fff'; x.beginPath();
   x.ellipse(T0.head.cx, T0.head.cy, T0.head.rx, T0.head.ry, 0, 0, TAU);
@@ -5953,6 +6126,7 @@ function wsDraw() {
   x.fillStyle = x.createPattern(wsCheck, 'repeat'); x.fillRect(0, 0, ws.w, WS_H);
   if (ws.base) { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(wsCompose(WS_DS), 0, 0); x.restore(); x.setTransform(WS_DS, 0, 0, WS_DS, 0, 0); }
   else { x.fillStyle = 'rgba(255,255,255,.55)'; x.font = 'italic 900 15px Rajdhani, sans-serif'; x.textAlign = 'center'; x.fillText('CHOOSE A PICTURE', ws.w / 2, WS_H / 2 - 8); x.font = '700 12px Rajdhani, sans-serif'; x.fillText('(or drop one here)', ws.w / 2, WS_H / 2 + 12); }
+  if (ws.tool !== 'move' && ws.hov && ws.base) { x.save(); x.lineWidth = 1.5; x.strokeStyle = ws.tool === 'erase' ? '#ff5a4a' : '#5aff9a'; x.fillStyle = ws.tool === 'erase' ? 'rgba(255,90,74,.18)' : 'rgba(90,255,154,.18)'; x.beginPath(); x.arc(ws.hov[0], ws.hov[1], ws.brush, 0, TAU); x.fill(); x.stroke(); x.restore(); }
   if (!ws.showDiag && ws.base) return;
   const T0 = wsTemplate(ws.g, ws.w), boxy = wsBoxy();
   x.lineWidth = boxy ? 2 : 1.3; x.strokeStyle = boxy ? 'rgba(120,230,255,.95)' : 'rgba(120,230,255,.6)'; x.setLineDash(boxy ? [] : [5, 4]);
@@ -5972,10 +6146,14 @@ function wsHit(px, py) {
 }
 wsCan.addEventListener('pointerdown', e => {
   if (!ws.base) { $('#wsFile').click(); return; }
-  const [px, py] = wsPt(e), h = wsHit(px, py); ws.drag = { h, px, py, tx: ws.tx, ty: ws.ty, g: { ...ws.g } }; wsCan.setPointerCapture(e.pointerId); e.preventDefault();
+  const [px, py] = wsPt(e); wsCan.setPointerCapture(e.pointerId); e.preventDefault();
+  if (ws.tool !== 'move') { ws.hov = [px, py]; wsStrokeStart(px, py); wsDraw(); return; }   // brush: paint instead of dragging
+  const h = wsHit(px, py); ws.drag = { h, px, py, tx: ws.tx, ty: ws.ty, g: { ...ws.g } };
 });
 wsCan.addEventListener('pointermove', e => {
-  const [px, py] = wsPt(e);
+  const [px, py] = wsPt(e); ws.hov = [px, py];
+  if (ws.drag && ws.drag.h === 'paint') { wsStrokeMove(px, py); wsDraw(); wsSchedule(); return; }
+  if (ws.tool !== 'move' && !ws.drag) { wsCan.style.cursor = 'none'; wsDraw(); return; }
   if (!ws.drag) { const h = wsHit(px, py); wsCan.style.cursor = h === 'neck' || h === 'hip' ? 'ns-resize' : h === 'split' ? 'ew-resize' : h === 'move' ? 'grab' : 'pointer'; return; }
   const d = ws.drag; wsCan.style.cursor = d.h === 'move' ? 'grabbing' : wsCan.style.cursor;
   if (d.h === 'move') { ws.tx = d.tx + (px - d.px); ws.ty = d.ty + (py - d.py); }
@@ -5984,7 +6162,8 @@ wsCan.addEventListener('pointermove', e => {
   else if (d.h === 'split') ws.g.split = Math.round(clamp(d.g.split + (px - d.px), 70, ws.w - 70));
   wsDraw(); wsSchedule();
 });
-const wsEnd = () => { if (ws.drag) { ws.drag = null; wsSync(); } };
+const wsEnd = () => { if (ws.drag) { const was = ws.drag.h; ws.drag = null; if (was === 'paint') { wsBounds(); } wsSync(); } };
+wsCan.addEventListener('pointerleave', () => { if (!ws.drag) { ws.hov = null; wsDraw(); } });
 wsCan.addEventListener('pointerup', wsEnd); wsCan.addEventListener('pointercancel', wsEnd);
 wsCan.addEventListener('wheel', e => { if (!ws.base) return; e.preventDefault(); wsZoom(ws.k * (e.deltaY < 0 ? 1.06 : 1 / 1.06), ...wsPt(e)); }, { passive: false });
 function wsZoom(nk, px = ws.w / 2, py = WS_H / 2) {   // zoom around a point of the rig canvas
@@ -6021,9 +6200,12 @@ function wsChip() {
   else if (ws.hasAlpha) { txt = 'TRANSPARENT PNG FOUND · BEST QUALITY'; cls = 'good'; }
   else if (ws.bgOn && ws.tol <= 0) { txt = 'BACKGROUND REMOVAL IS OFF (slider at minimum): the whole picture is used'; cls = 'bad'; }
   else if (ws.bgOn) { txt = 'PLAIN BACKGROUND REMOVED · CHECK THE EDGES'; cls = 'ok'; }
+  else if (ws.strokes.length) { txt = 'CUT OUT BY HAND (brush) · CHECK THE EDGES'; cls = 'ok'; }
   else { txt = 'NO TRANSPARENCY · BOXY MODE (the diagram is the cut-out). A transparent PNG looks MUCH better'; cls = 'bad'; }
   c.textContent = txt; c.className = 'ws-chip ' + cls;
   $('#wsBg').checked = ws.bgOn; $('#wsBg').disabled = ws.hasAlpha || !ws.base; $('#wsTol').disabled = ws.hasAlpha || !ws.bgOn; $('#wsTol').value = ws.tol; $('#wsTolL').textContent = 'REMOVAL ' + (ws.tol <= 0 ? 'OFF' : ws.tol + '%');
+  for (const [id, k] of [['wsTMove', 'move'], ['wsTErase', 'erase'], ['wsTKeep', 'restore']]) $('#' + id).classList.toggle('on', ws.tool === k);
+  $('#wsUndo').disabled = !ws.strokes.length; $('#wsBr').value = ws.brush; $('#wsBrL').textContent = 'BRUSH ' + ws.brush;
   $('#wsDiag').textContent = 'DIAGRAM: ' + (ws.showDiag ? 'ON' : 'OFF'); $('#wsFlip').classList.toggle('on', ws.flip);
   $('#wsZoom').value = ws.base ? wsZoomVal() : 0; $('#wsW').value = ws.w; $('#wsWL').textContent = 'WIDTH ' + ws.w; $('#wsName').value = ws.name;
   $('#wsSave').textContent = ws.editId ? 'SAVE CHANGES' : 'SAVE FIGHTER';
@@ -6088,7 +6270,7 @@ async function wsSave() {
   const ic = wsMk(160, 160), ix = ic.getContext('2d'), hd = ws.rig.hx, top = ws.rig.headTop, span = Math.max(60, (ws.g.neck - top) * 2.1);
   const grd = ix.createLinearGradient(0, 0, 0, 160); grd.addColorStop(0, '#2f7bff'); grd.addColorStop(1, '#0a2a80'); ix.fillStyle = grd; ix.fillRect(0, 0, 160, 160);
   ix.drawImage(ws.canvas, (hd - span / 2) * WS_TS, (top - span * .08) * WS_TS, span * WS_TS, span * WS_TS, 0, 0, 160, 160);
-  const rec = { id, name, tex, mask, icon: ic.toDataURL('image/jpeg', .82), g: { neck: ws.g.neck, hip: ws.g.hip, split: ws.g.split }, stats: wsFixedStats(), sp: ws.sp, ts: Date.now(), fp: wsFp(tex, mask) };
+  const rec = { id, name, tex, mask, icon: ic.toDataURL('image/jpeg', .82), g: { neck: ws.g.neck, hip: ws.g.hip, split: ws.g.split }, stats: wsFixedStats(), sp: ws.sp, ult: ws.ult.events.length ? JSON.parse(JSON.stringify(ws.ult)) : undefined, ts: Date.now(), fp: wsFp(tex, mask + wsUltKey(ws.ult.events.length ? ws.ult : null)) };
   const i = list.findIndex(r => r.id === id); if (i >= 0) list[i] = rec; else list.push(rec);
   if (!wsPut(list)) { info('Your browser has no room left to save this. Delete a custom fighter and try again.'); return; }
   await wsReloadRoster(); ws.editId = id; ws.name = name; SFX.win(); info(name + ' saved. Find it in CUSTOM on the character select (SINGLE PLAYER).'); wsSync(); wsSavedUI();
@@ -6100,7 +6282,8 @@ async function wsTeacherFromRec(rec) {
   const g = rec.g || {}, r = wsBuildRig(a, { neck: +g.neck || 112, hip: +g.hip || 366, split: +g.split || W / 2 }, W, WS_H); if (r.error) throw new Error(r.error);
   const st = wsFixedStats();   // always 75, even for fighters saved before this change
   const tx = new T.Texture(ti); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8; tx.needsUpdate = true;
-  return { t: { id: rec.id, fp: rec.fp || wsFp(rec.tex, rec.mask), name: wsClean(rec.name) || 'CUSTOM', icon: rec.icon, tex: rec.tex, rig: r.rig, custom: true, sp: clamp(Math.round(+rec.sp) || 0, 0, SP.length - 1) }, tx, st };
+  const cu0 = rec.ult ? cuClean(rec.ult) : null;
+  return { t: { id: rec.id, fp: rec.fp || wsFp(rec.tex, rec.mask + wsUltKey(cu0 && cu0.events.length ? cu0 : null)), name: wsClean(rec.name) || 'CUSTOM', icon: rec.icon, tex: rec.tex, rig: r.rig, custom: true, sp: clamp(Math.round(+rec.sp) || 0, 0, SP.length - 1), cu: cu0 && cu0.events.length ? cu0 : null }, tx, st };
 }
 function wsClearRoster() {
   for (let i = TE.length - 1; i >= WS_BASE_N; i--) { const t = TE[i]; delete GEO[t.id]; if (TEX[t.id]) TEX[t.id].dispose(); delete TEX[t.id]; delete STATS[t.id]; }
@@ -6133,7 +6316,7 @@ function wsSavedUI() {
   if (!list.length) { const e = document.createElement('div'); e.className = 'ws-empty'; e.textContent = 'Nothing saved yet.'; box.appendChild(e); return; }
   for (const rec of list) {
     const c = document.createElement('div'); c.className = 'ws-sv' + (ws.editId === rec.id ? ' cur' : ''); c.innerHTML = '<img alt=""><div class="nm"><b></b><small></small></div><button type="button" class="btn sm dl">FILE</button><button type="button" class="btn sm cd">CODE</button><button type="button" class="btn sm ed">EDIT</button><button type="button" class="btn sm del">&times;</button>';
-    c.querySelector('img').src = rec.icon; c.querySelector('b').textContent = rec.name; const fp = rec.fp || wsFp(rec.tex, rec.mask); c.querySelector('small').textContent = 'ID ' + fp.slice(0, 4) + '-' + fp.slice(4);
+    c.querySelector('img').src = rec.icon; c.querySelector('b').textContent = rec.name; const fp = rec.fp || wsFp(rec.tex, rec.mask + wsUltKey(rec.ult && rec.ult.events && rec.ult.events.length ? cuClean(rec.ult) : null)); c.querySelector('small').textContent = 'ID ' + fp.slice(0, 4) + '-' + fp.slice(4);
     c.querySelector('.cd').onclick = () => wsShareRec(rec);
     c.querySelector('.dl').onclick = () => wsDownloadRec(rec);
     c.querySelector('.ed').onclick = () => wsEdit(rec);
@@ -6147,18 +6330,518 @@ async function wsEdit(rec) {   // bring a saved fighter back into the editor (it
     const w = ti.naturalWidth, h = ti.naturalHeight, c = wsMk(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(ti, 0, 0);
     const id = x.getImageData(0, 0, w, h), mc = wsMk(w, h), mx = mc.getContext('2d', { willReadFrequently: true }); mx.drawImage(mi, 0, 0, w, h);
     const md = mx.getImageData(0, 0, w, h).data; for (let i = 0; i < w * h; i++) id.data[i * 4 + 3] = md[i * 4]; x.putImageData(id, 0, 0);
-    ws.w = wsWFromImg(ti); wsResizeCan(); ws.raw = c; ws.hasAlpha = true; ws.bgOn = false; ws.flip = false; ws.editId = rec.id; ws.name = rec.name; ws.stats = wsFixedStats(); ws.sp = clamp(+rec.sp || 0, 0, SP.length - 1);
+    ws.w = wsWFromImg(ti); wsResizeCan(); ws.strokes = []; ws.raw = c; ws.hasAlpha = true; ws.bgOn = false; ws.flip = false; ws.editId = rec.id; ws.name = rec.name; ws.stats = wsFixedStats(); ws.sp = clamp(+rec.sp || 0, 0, SP.length - 1); ws.ult = cuClean(rec.ult);
     wsRebase(false); const b = ws.bb, bw = b.x1 - b.x0 + 1, bh = b.y1 - b.y0 + 1; ws.k = ws.w / w; ws.tx = 0; ws.ty = 0; ws.g = { ...rec.g };   // exactly how it was built
-    SFX.ok(); wsStatsUI(); wsSpUI(); wsSync(); wsSavedUI();
+    SFX.ok(); wsStatsUI(); wsSpUI(); cuInfo(); wsSync(); wsSavedUI();
   } catch (e) { info('Could not open that fighter.'); }
 }
 function wsReset() {
-  ws.raw = ws.base = ws.bb = null; ws.hasAlpha = ws.bgOn = ws.flip = false; ws.editId = null; ws.name = ''; ws.stats = wsFixedStats(); ws.sp = 0; ws.yaw = 0;
-  ws.w = WS_W0; wsResizeCan(); ws.g = { neck: 112, hip: 366, split: WS_W0 / 2 }; $('#wsMsg').textContent = ''; wsClearFighter(); wsStatsUI(); wsSpUI(); wsSync(); wsSavedUI();
+  ws.raw = ws.base = ws.base0 = ws.bb = null; ws.strokes = []; ws.tool = 'move'; ws.hasAlpha = ws.bgOn = ws.flip = false; ws.editId = null; ws.name = ''; ws.stats = wsFixedStats(); ws.sp = 0; ws.ult = cuBlank(); ws.yaw = 0;
+  ws.w = WS_W0; wsResizeCan(); ws.g = { neck: 112, hip: 366, split: WS_W0 / 2 }; $('#wsMsg').textContent = ''; wsClearFighter(); wsStatsUI(); wsSpUI(); cuInfo(); wsSync(); wsSavedUI();
+}
+
+/* ==========================================================================
+   ULTIMATE BUILDER  (Workshop > BUILD CUSTOM ULTIMATE)
+   A custom cinematic ultimate is a TIMELINE of events, played from the moment the fighter grabs the opponent:
+     DAMAGE (the opponent takes exactly that much, 70 in total at most)  ·  PARTICLES  ·  AUDIENCE on/off  ·  SOUND (imported mp3)
+     MOVEMENT (velocity changes in any direction for you, the opponent or both)  ·  TEXT (announcement / pop-up / speech bubble)  ·  SCREEN (shake / flash / slow-mo)
+   The ultimate ENDS the moment the PRESET knockback (CU_KB) is applied, at the length chosen in the builder.
+   The same runner (cuRun) drives the real match and the little 2D preview, so what you see in the preview is what plays.
+   ========================================================================== */
+const CU_MAXDMG = 70;                                       // the most damage one ultimate can deal
+const CU_KB = { base: 26, gr: .2, ang: 40, sb: 10 };        // the PRESET knockback (not editable): applied when the timeline ends, and the ultimate ends with it
+const CU_MINT = 2, CU_MAXT = 15, CU_SND_MAX = 6, CU_SND_BYTES = 450e3, CU_SND_TOTAL = 1.2e6, CU_EV_MAX = 80;
+const CU_LANES = [['dmg', 'DAMAGE'], ['mov', 'MOVEMENT'], ['fx', 'PARTICLES'], ['aud', 'AUDIENCE'], ['snd', 'SOUND'], ['txt', 'TEXT'], ['scr', 'SCREEN']];
+const CU_SHAPES = [['spark', 'GLOW'], ['star', 'STAR'], ['ring', 'RING'], ['burst', 'BURST'], ['confetti', 'CONFETTI']];
+const CU_ATS = [['opp', 'ON THE OPPONENT'], ['cas', 'ON ME'], ['mid', 'BETWEEN US'], ['sky', 'FROM THE SKY'], ['stage', 'WHOLE STAGE']];
+const CU_DIRS = [['burst', 'EXPLODE OUTWARD'], ['up', 'UP'], ['down', 'DOWN'], ['out', 'TOWARD THE OPPONENT'], ['back', 'AWAY FROM THE OPPONENT']];
+const CU_TXT = [['big', 'BIG ANNOUNCEMENT'], ['pop', 'POP-UP'], ['me', 'MY SPEECH BUBBLE'], ['opp', 'OPPONENT SPEECH BUBBLE']];
+const CU_WHO = [['both', 'BOTH OF US'], ['me', 'ME'], ['opp', 'THE OPPONENT']];
+const CU_SCR = [['shake', 'SCREEN SHAKE'], ['flash', 'WHITE FLASH'], ['slow', 'SLOW-MO (SECONDS)']];
+let cuSeq = 1;
+function cuBlank() { return { name: 'CUSTOM ULTIMATE', sub: 'MADE IN THE WORKSHOP', dur: 6, events: [], sounds: [] }; }
+function cuNewEv(type, t) {
+  const e = { id: 'e' + (cuSeq++), type, t };
+  if (type === 'dmg') e.n = 10;
+  else if (type === 'fx') Object.assign(e, { sh: 'spark', at: 'opp', dr: 'burst', c: '#ffd400', n: 20, s: 10, z: 1, l: .8, g: 6, du: 0 });
+  else if (type === 'mov') Object.assign(e, { who: 'both', a: 0, sp: 6, g: 0 });
+  else if (type === 'aud') Object.assign(e, { on: true, md: 'cheer' });
+  else if (type === 'snd') Object.assign(e, { s: 0, v: 1 });
+  else if (type === 'txt') Object.assign(e, { st: 'big', tx: 'BOOM!' });
+  else Object.assign(e, { kd: 'shake', p: 1 });
+  return e;
+}
+const cuUsed = u => u.events.reduce((a, e) => a + (e.type === 'dmg' ? e.n : 0), 0);
+const cuSorted = u => u.events.slice().sort((a, b) => a.t - b.t);
+/* never trust stored data: clamp and whitelist everything (also used for fighters saved on this device) */
+function cuClean(u) {
+  const b = cuBlank(); if (!u || typeof u !== 'object') return b;
+  const num = (v, lo, hi, d) => { v = +v; return isFinite(v) ? clamp(v, lo, hi) : d; };
+  const txt = (s, n) => String(s == null ? '' : s).replace(/[^A-Za-z0-9 '.!?&,:-]/g, '').slice(0, n);
+  const pick = (v, list, d) => list.some(x => x[0] === v) ? v : d;
+  b.name = txt(u.name, 22).toUpperCase() || b.name; b.sub = txt(u.sub, 34).toUpperCase(); b.dur = Math.round(num(u.dur, CU_MINT, CU_MAXT, 6) * 2) / 2;
+  let tot = 0;
+  for (const s of (Array.isArray(u.sounds) ? u.sounds : []).slice(0, CU_SND_MAX)) {
+    if (!s || typeof s.d !== 'string' || !/^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/i.test(s.d)) continue;
+    const by = s.d.length * .75; if (by > CU_SND_BYTES * 1.1 || tot + by > CU_SND_TOTAL * 1.1) continue;
+    tot += by; b.sounds.push({ n: txt(s.n, 24) || 'SOUND', d: s.d });
+  }
+  for (const e of (Array.isArray(u.events) ? u.events : []).slice(0, CU_EV_MAX)) {
+    if (!e || typeof e !== 'object' || !CU_LANES.some(l => l[0] === e.type)) continue;
+    const ty = e.type, n = cuNewEv(ty, Math.round(num(e.t, 0, b.dur, 0) * 20) / 20);
+    if (ty === 'dmg') n.n = Math.round(num(e.n, 0, CU_MAXDMG, 10));
+    else if (ty === 'fx') { n.sh = pick(e.sh, CU_SHAPES, 'spark'); n.at = pick(e.at, CU_ATS, 'opp'); n.dr = pick(e.dr, CU_DIRS, 'burst'); n.c = /^#[0-9a-f]{6}$/i.test(e.c) ? String(e.c).toLowerCase() : '#ffd400'; n.n = Math.round(num(e.n, 1, 200, 20)); n.s = num(e.s, 1, 40, 10); n.z = num(e.z, .2, 8, 1); n.l = num(e.l, .15, 4, .8); n.g = num(e.g, -10, 40, 6); n.du = num(e.du, 0, 8, 0); }
+    else if (ty === 'mov') { if (!isFinite(+e.sp) || !isFinite(+e.a)) continue; n.who = pick(e.who, CU_WHO, 'both'); n.a = ((Math.round(num(e.a, -720, 720, 0)) % 360) + 360) % 360; n.sp = num(e.sp, 0, 40, 6); n.g = num(e.g, 0, 80, 0); }   // (old displacement-style movement events are dropped)
+    else if (ty === 'aud') { n.on = !!e.on; n.md = e.md === 'shock' ? 'shock' : 'cheer'; }
+    else if (ty === 'snd') { n.s = Math.round(num(e.s, 0, 99, 0)); if (n.s >= b.sounds.length) continue; n.v = num(e.v, 0, 1.5, 1); }
+    else if (ty === 'txt') { n.st = pick(e.st, CU_TXT, 'big'); n.tx = txt(e.tx, 30); if (!n.tx) continue; }
+    else { n.kd = pick(e.kd, CU_SCR, 'shake'); n.p = num(e.p, .1, 3, 1); }
+    b.events.push(n);
+  }
+  let used = 0; for (const e of cuSorted(b)) if (e.type === 'dmg') { e.n = Math.max(0, Math.min(e.n, CU_MAXDMG - used)); used += e.n; }
+  b.events = b.events.filter(e => e.type !== 'dmg' || e.n > 0);
+  return b;
+}
+
+/* ---------- sounds ---------- */
+const cuBufs = new WeakMap();
+function cuB64(d) { const s = atob(d.slice(d.indexOf(',') + 1)), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a.buffer; }
+function cuDecode(snd) {
+  let p = cuBufs.get(snd); if (p) return p;
+  if (!AC) return Promise.reject(new Error('no audio'));
+  p = AC.decodeAudioData(cuB64(snd.d)); p.catch(() => cuBufs.delete(snd)); cuBufs.set(snd, p); return p;
+}
+function cuWarm(u) { try { audioInit(); } catch (e) {} for (const s of u.sounds) cuDecode(s).catch(() => {}); }
+function cuPlay(snd, vol = 1) {
+  if (!snd) return; try { audioInit(); } catch (e) {} if (!AC) return;
+  cuDecode(snd).then(buf => { const src = AC.createBufferSource(); src.buffer = buf; const g = AC.createGain(); g.gain.value = clamp(vol, 0, 1.5); src.connect(g); g.connect(sfxGain); src.start(); }).catch(() => {});
+}
+
+/* ---------- particles: one generator for the match and the preview ---------- */
+const cuOrg = (at, f, o) => at === 'cas' ? [f.x + f.dir * .6, f.y + 1.7] : at === 'mid' ? [(f.x + o.x) / 2, (f.y + o.y) / 2 + 1.7] : at === 'sky' ? [o.x + rnd(-7, 7), 13] : at === 'stage' ? [rnd(-9, 9), rnd(0, 9)] : [o.x, o.y + 1.6];
+const CU_CONF = [0xff3b3b, 0xffd400, 0x3bd0ff, 0x7cff6a, 0xff6ad5, 0xffffff];
+function cuParts(e, f, o, n) {
+  const out = [], col = parseInt(e.c.slice(1), 16) || 0xffffff, dd = f.dir || 1;
+  for (let i = 0; i < n; i++) {
+    const [x, y] = cuOrg(e.at, f, o);
+    if (e.sh === 'ring') { out.push({ k: 'ring', x, y, o: { life: e.l, size: .3 * e.z, grow: e.s * (.5 + .5 * (i + 1) / n), color: col } }); continue; }
+    if (e.sh === 'confetti') { out.push({ k: 'star', x, y, o: { vx: rnd(-1, 1) * e.s * .5, vy: rnd(-.3, 1) * e.s * .5, g: Math.max(e.g, 2), life: e.l * rnd(1.2, 2.4), size: rnd(.3, .55) * e.z, color: CU_CONF[(Math.random() * CU_CONF.length) | 0], spin: rnd(-7, 7), rot: rnd(0, 6), add: false, z: rnd(-1, 2) } }); continue; }
+    let a = rnd(0, TAU);
+    if (e.dr === 'up') a = Math.PI / 2 + rnd(-.6, .6); else if (e.dr === 'down') a = -Math.PI / 2 + rnd(-.6, .6);
+    else if (e.dr === 'out') a = (dd > 0 ? 0 : Math.PI) + rnd(-.5, .5); else if (e.dr === 'back') a = (dd > 0 ? Math.PI : 0) + rnd(-.5, .5);
+    const sp = rnd(.4, 1) * e.s;
+    out.push({ k: e.sh, x, y, o: { vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: e.g, life: e.l * rnd(.7, 1.2), size: e.z * rnd(.6, 1.2), color: col, spin: rnd(-8, 8), rot: rnd(0, 6), z: rnd(.9, 1.6) } });
+  }
+  return out;
+}
+
+/* ---------- the timeline runner (host H = the real match or the preview) ---------- */
+const cuRunState = () => ({ i: 0, dmg: 0, em: [], bump: 0, slow: 0, mv: { mx: 0, my: 0, ox: 0, oy: 0, mvx: 0, mvy: 0, mg: 0, ovx: 0, ovy: 0, og: 0 } });
+function cuFire(H, s, e, k) {
+  switch (e.type) {
+    case 'dmg': { const n = Math.min(e.n, CU_MAXDMG - s.dmg); if (n > 0) { s.dmg += n; s.bump = 1; H.dmg(n); } break; }
+    case 'fx': if (e.du > 0) s.em.push({ e, end: k + e.du, acc: 0 }); else for (const p of cuParts(e, H.f, H.o, e.n)) H.spawn(p.k, p.x, p.y, p.o); break;
+    case 'mov': cuSetVel(s.mv, e); break;
+    case 'aud': H.aud(e.on, e.md); break;
+    case 'snd': H.snd(e.s, e.v); break;
+    case 'txt': H.txt(e.st, e.tx); break;
+    case 'scr': if (e.kd === 'shake') H.shake(e.p); else if (e.kd === 'flash') H.flash(); else s.slow = Math.max(s.slow, k + e.p); break;
+  }
+}
+function cuRun(H, s, ev, k, dt) {
+  while (s.i < ev.length && ev[s.i].t <= k) cuFire(H, s, ev[s.i++], k);
+  for (let i = s.em.length - 1; i >= 0; i--) {
+    const m = s.em[i]; if (k >= m.end) { s.em.splice(i, 1); continue; }
+    m.acc += m.e.n * dt; const c = Math.floor(m.acc); if (c > 0) { m.acc -= c; for (const p of cuParts(m.e, H.f, H.o, c)) H.spawn(p.k, p.x, p.y, p.o); }
+  }
+  if (s.bump > 0) s.bump = Math.max(0, s.bump - dt * 4);
+  if (H.b) cuStepMove(s.mv, H.b, dt);   // scripted movement: the velocities set by MOVEMENT events carry the fighters
+  if (k < s.slow) H.slow();
+}
+
+/* ---------- scripted movement: a MOVEMENT event CHANGES A FIGHTER'S VELOCITY (any direction, any speed, optional gravity) and it keeps going until the next change ---------- */
+function cuSetVel(m, e) {
+  const r = e.a * Math.PI / 180, vx = Math.cos(r) * e.sp, vy = Math.sin(r) * e.sp;
+  if (e.who !== 'opp') { m.mvx = vx; m.mvy = vy; m.mg = e.g; }
+  if (e.who !== 'me') { m.ovx = vx; m.ovy = vy; m.og = e.g; }
+}
+function cuStepMove(m, b, dt) {   // offsets (m.mx / m.my for the caster, m.ox / m.oy for the opponent) are measured from where the grab happened
+  m.mvy -= m.mg * dt; m.mx += m.mvx * dt; m.my += m.mvy * dt;
+  m.ovy -= m.og * dt; m.ox += m.ovx * dt; m.oy += m.ovy * dt;
+  if (m.my < 0) { m.my = 0; if (m.mvy < 0) m.mvy = 0; }   // landing: back at the height the grab happened
+  if (m.oy < 0) { m.oy = 0; if (m.ovy < 0) m.ovy = 0; }
+  if (b.fy0 + m.my > 16) { m.my = 16 - b.fy0; if (m.mvy > 0) m.mvy = 0; } if (b.oy0 + m.oy > 16) { m.oy = 16 - b.oy0; if (m.ovy > 0) m.ovy = 0; }
+  const W = 8.9;   // the stage edges stop a fighter instead of carrying them off
+  if (b.fx0 + m.mx > W) { m.mx = W - b.fx0; if (m.mvx > 0) m.mvx = 0; } else if (b.fx0 + m.mx < -W) { m.mx = -W - b.fx0; if (m.mvx < 0) m.mvx = 0; }
+  if (b.ox0 + m.ox > W) { m.ox = W - b.ox0; if (m.ovx > 0) m.ovx = 0; } else if (b.ox0 + m.ox < -W) { m.ox = -W - b.ox0; if (m.ovx < 0) m.ovx = 0; }
+}
+function cuPlace(b, m) { const cx = v => clamp(v, -8.9, 8.9); return { fx: cx(b.fx0 + m.mx), fy: clamp(b.fy0 + m.my, 0, 16), ox: cx(b.ox0 + m.ox), oy: clamp(b.oy0 + m.oy, 0, 16) }; }   // always on stage, never under the floor
+
+/* ---------- the real match ---------- */
+function cuDamage(f, o, n) {   // exact damage: what the builder says is what the opponent takes (no power / 2.25x multipliers)
+  if (GHOST) { o.flash = 1; o.pctBump = true; o.cuBump = 1; return; }   // online guest / spectator replaying the host's ultimate: the host already took the damage, this is only the visual jolt
+  o.damage += n; o.ultX = (o.ultX || 0) + n; if (M.dmg) M.dmg[f.i] += n;   // (ultX: the launch is measured on the % from BEFORE the ultimate, like every other ultimate)
+  o.flash = 1; o.pctBump = true; o.cuBump = 1;
+  fx.hit(o.x, o.y + 1.6, clamp(n * .5, 2, 8), f.i ? 0x7fb2ff : 0xffe066); SFX.hit(clamp(n / 10, .5, 1.3));
+  hitstop = Math.max(hitstop, clamp(.04 + n * .004, .05, .14)); shake = Math.max(shake, clamp(n * .02, .1, .5));
+}
+function cuKnock(f, o) {   // THE END: the preset knockback is applied and the ultimate is over
+  if (GHOST) { o.cuShow = false; return; }   // online replay: the host's snapshots carry the launch
+  freeOpp(o); o.cuShow = false; o.setState('fall'); o.vx = o.vy = 0;
+  ultHit(f, { dmg: 0, dm: 1, base: CU_KB.base, gr: CU_KB.gr, ang: CU_KB.ang, pow: 10, noCharge: true, sb: CU_KB.sb }, o.x, o.y + 1.5);
+  fx.burst(o.x, o.y + 1.6, 28, 0xffffff, 16, .9, 'spark'); fx.hit(o.x, o.y + 1.6, 9, 0xffd400); SFX.boom(1.2); cineFlash(90); shake = Math.max(shake, 1);
+}
+function cuHost(f, o, u, b) {
+  return { f, o, b,
+    spawn: (k, x, y, p) => fx.spawn(k, x, y, p),
+    dmg: n => cuDamage(f, o, n),
+    aud: (on, md) => {
+      if (!on) { if (DP.crowd) DP.crowd.hide = true; return; }
+      if (md === 'shock') { startShockCrowd(); SFX.murmur(); DP.gasp = 1.2; } else { if (DP.crowd && DP.crowd.shock) clearCrowd(); startCrowd(); SFX.roar(); }
+    },
+    snd: (i, v) => { if (GHOST) return; if (net.role === 'host') net.ev.push(['csnd', f.i, i, v]); cuPlay(u.sounds[i], v); },   // online: the host tells the guest + spectators which of the fighter's sounds to play
+    txt: (st, tx) => { if (st === 'big') { if (!GHOST) announce(tx); } else if (st === 'pop') pop(tx); else if (st === 'me') f.say(tx); else o.say(tx); },   // (the big announcement is relayed by the host already)
+    shake: p => { shake = Math.max(shake, .35 * p); }, flash: () => cineFlash(90), slow: () => cineSlow(.3, .05) };
+}
+const CU_CACHE = new Map();
+function cuDef(t) {
+  const u = t.cu; if (!u || !u.events.length) return null;
+  let d = CU_CACHE.get(u); if (d) return d;
+  const ev = cuSorted(u); cuWarm(u);
+  d = { name: u.name, sub: u.sub, dur: u.dur + 4, safe: true, cu: true,
+    tick(f, t0, dt) {
+      const o = f.opp, s = f.ust;
+      if (!s.ph) { s.ph = 'reach'; s.t0 = t0; }
+      if (!o || !o.alive) { s.done = 1; return 0; }
+      if (s.ph === 'reach' && GHOST) {   // online replay: the host decides whether the grab connects; wait for its snapshot to show the opponent grabbed, then play the timeline
+        if (o.state === 'grabbed') {
+          o.cuShow = true; o.cuBump = 0; o.kk = 0; const dd = f.dir, ox0 = clamp(f.x + dd * 2.1, -8.9, 8.9); s.b = { fx0: ox0 - dd * 2.1, fy0: f.y, ox0, oy0: f.y };
+          s.ph = 'run'; s.t0 = t0; s.r = cuRunState(); s.H = cuHost(f, o, u, s.b); chBars(true); cineVig(true);
+        } else if (t0 - s.t0 > 1.6) s.done = 1;
+        return 0;
+      }
+      if (s.ph === 'reach') {   // a grab: needs to connect (beats shields), like the other cinematic ultimates
+        if (Math.random() < .5) fx.spawn('ring', f.x + f.dir * 1.2, f.y + 1.7, { life: .22, size: 3, grow: -10, color: 0xffd400 });
+        homeIn(f, o, 28);
+        if (canGrab(o) && Math.abs(o.x - f.x) < 1.9 && o.y - f.y > -1.4 && o.y - f.y < 2.7) {
+          f.vx = f.vy = 0; grabOpp(o); o.cuShow = true; o.cuBump = 0; o.kk = 0; hitstop = Math.max(hitstop, .12); shake = Math.max(shake, .4); SFX.hit(1.2); fx.burst(o.x, o.y + 1.6, 14, 0xffd400, 10, .8);
+          const dd = f.dir, ox0 = clamp(f.x + dd * 2.1, -8.9, 8.9); s.b = { fx0: ox0 - dd * 2.1, fy0: f.y, ox0, oy0: f.y };   // held right in front of him (kept on stage)
+          s.ph = 'run'; s.t0 = t0; s.r = cuRunState(); s.H = cuHost(f, o, u, s.b); chBars(true); cineVig(true);
+        } else if (t0 - s.t0 > .6) { s.done = 1; f.vx = 0; pop('WHIFFED'); }
+        return 0;
+      }
+      const k = t0 - s.t0, px = f.x; f.vx = f.vy = 0; o.vx = o.vy = 0;
+      cuRun(s.H, s.r, ev, k, dt);   // fires the events (incl. velocity changes) and steps the scripted movement
+      const pl = cuPlace(s.b, s.r.mv); f.x = pl.fx; f.y = pl.fy; o.x = pl.ox; o.y = pl.oy;   // the MOVEMENT events script where both of them are
+      s.r.air = clamp((f.y - s.b.fy0) / 2, 0, 1); s.r.walk = clamp(Math.abs(f.x - px) / Math.max(dt, .001) / 5, 0, 1);
+      if (Math.abs(o.x - f.x) > .3) f.dir = o.x > f.x ? 1 : -1; o.dir = -f.dir; f.dropT = Math.max(f.dropT || 0, .2);
+      if (o.cuBump > 0) o.cuBump = Math.max(0, o.cuBump - dt * 4);
+      cineCam((f.x + o.x) / 2, (f.y + o.y) / 2 + 2.3, .38, clamp(10.5 + Math.abs(o.x - f.x) * .4, 10.5, 17));
+      if (k >= u.dur) { cuKnock(f, o); s.done = 1; }
+      return 0;
+    },
+    pose(f, k, dd, s) {
+      if (!s.r) { const q = ez(ramp(k, 0, .4)); return { uz: -dd * .5 * q, ux: .1, hz: -dd * .15 * q, sy: 1.03, L: dd * 1, R: -dd * .5 }; }
+      const b = s.r.bump || 0, w = Math.sin(k * 14), air = s.r.air || 0, wk = s.r.walk || 0;
+      return { uz: -dd * (.14 + .22 * b + .1 * wk), ux: .06 + .1 * wk, hz: -dd * .08 + Math.sin(k * 20) * .08 * wk, sy: 1.02 + .04 * b + .1 * air, L: .9 + .3 * b + w * .12 + .7 * air, R: -.9 - .3 * b - w * .12 - .7 * air, hy: .04 * b };
+    },
+    onEnd(f) {
+      const o = f.opp; cineEnd(); if (DP.crowd) DP.crowd.hide = true; DP.gasp = 0;
+      if (o) { o.cuShow = false; if (o.state === 'grabbed') { freeOpp(o); o.setState('fall'); o.vx = o.vy = 0; o.y = Math.max(o.y, 0); } }
+    } };
+  CU_CACHE.set(u, d); return d;
+}
+
+/* ---------- the builder screen ---------- */
+const cu = { sel: null, drag: null };
+const cuIsOpen = () => !$('#wsUlt').classList.contains('hidden');
+function cuInfo() {
+  const u = ws.ult, b = $('#wsUltInfo'); if (!b) return;
+  b.textContent = u.events.length ? 'CUSTOM ULTIMATE: ' + u.name + ' · ' + u.dur.toFixed(1) + 's · ' + u.events.length + ' event' + (u.events.length === 1 ? '' : 's') + ' · ' + cuUsed(u) + '/' + CU_MAXDMG + ' damage. Saved with the fighter.' : 'No custom ultimate yet: this fighter uses a preset ultimate.';
+}
+function cuOpen() { cu.sel = null; cuPv.map = typeof MAP_SEL === 'string' && MAP_SEL === 'gym' ? 'gym' : 'hall'; $('#cuMap').value = cuPv.map; $('#wsUlt').classList.remove('hidden'); $('#wsUlt').scrollTop = 0; cuRender(); SFX.ok(); }
+function cuClose() { cuPvStop(false); $('#wsUlt').classList.add('hidden'); cuInfo(); SFX.back(); }
+function cuRender() { cuFill(); cuTlRender(); cuForm(); cuSoundsUI(); cuPvDraw(); }
+function cuFill() { const u = ws.ult; $('#cuName').value = u.name; $('#cuSub').value = u.sub; $('#cuDur').value = u.dur; }
+const cuCompass = a => ['RIGHT', 'UP-RIGHT', 'UP', 'UP-LEFT', 'LEFT', 'DOWN-LEFT', 'DOWN', 'DOWN-RIGHT'][Math.round((((a % 360) + 360) % 360) / 45) % 8];
+const cuLbl = e => e.type === 'dmg' ? '-' + e.n : e.type === 'mov' ? (e.who === 'me' ? 'ME ' : e.who === 'opp' ? 'OPP ' : 'ALL ') + (e.sp === 0 ? 'STOP' : ({ 'RIGHT': '>', 'UP-RIGHT': '^>', 'UP': '^', 'UP-LEFT': '<^', 'LEFT': '<', 'DOWN-LEFT': '<v', 'DOWN': 'v', 'DOWN-RIGHT': 'v>' })[cuCompass(e.a)]) : e.type === 'fx' ? e.sh.toUpperCase().slice(0, 4) + (e.du > 0 ? '~' : '') : e.type === 'aud' ? (e.on ? 'ON' : 'OFF') : e.type === 'snd' ? 'S' + (e.s + 1) : e.type === 'txt' ? 'T' : e.kd === 'shake' ? 'SHK' : e.kd === 'flash' ? 'FLS' : 'SLO';
+function cuTlRender() {
+  const u = ws.ult, box = $('#cuTl'); box.innerHTML = '';
+  const used = cuUsed(u); $('#cuBudgetT').textContent = 'DAMAGE ' + used + ' / ' + CU_MAXDMG; $('#cuBudgetB').style.width = used / CU_MAXDMG * 100 + '%';
+  $('#cuDurL').textContent = 'KNOCKBACK AT ' + u.dur.toFixed(1) + 's';
+  const rl = document.createElement('div'); rl.className = 'cu-lane'; rl.innerHTML = '<b></b><div class="cu-ruler"></div>'; const r = rl.lastChild;
+  for (let s = 0; s <= Math.floor(u.dur); s++) { const sp = document.createElement('span'); sp.textContent = s + 's'; sp.style.left = s / u.dur * 100 + '%'; r.appendChild(sp); }
+  const kb = document.createElement('span'); kb.className = 'kb'; kb.textContent = 'KNOCKBACK'; r.appendChild(kb); box.appendChild(rl);
+  for (const [ty, nm] of CU_LANES) {
+    const lane = document.createElement('div'); lane.className = 'cu-lane'; lane.innerHTML = '<b></b><div class="cu-track"></div>'; lane.firstChild.textContent = nm;
+    const tr = lane.lastChild; tr.dataset.ty = ty; tr.style.setProperty('--cuStep', 100 / u.dur + '%');
+    for (const e of u.events) if (e.type === ty) { const du = e.type === 'fx' ? e.du : e.type === 'scr' && e.kd === 'slow' ? e.p : 0; if (du > 0) { const br = document.createElement('div'); br.className = 'cu-bar ' + ty; br.style.left = e.t / u.dur * 100 + '%'; br.style.width = Math.min(du, u.dur - e.t) / u.dur * 100 + '%'; tr.appendChild(br); } }
+    for (const e of u.events) if (e.type === ty) { const m = document.createElement('div'); m.className = 'cu-ev ' + ty + (e.id === cu.sel ? ' sel' : ''); m.dataset.id = e.id; m.style.left = e.t / u.dur * 100 + '%'; m.textContent = cuLbl(e); tr.appendChild(m); }
+    const h = document.createElement('div'); h.className = 'cu-head'; tr.appendChild(h); box.appendChild(lane);
+  }
+}
+function cuAdd(ty, t) {
+  const u = ws.ult; if (u.events.length >= CU_EV_MAX) { info('That is the most events one ultimate can hold (' + CU_EV_MAX + ').'); return; }
+  const e = cuNewEv(ty, t);
+  if (ty === 'dmg') { const left = CU_MAXDMG - cuUsed(u); if (left <= 0) { info('All ' + CU_MAXDMG + ' damage is already used. Lower another damage event first.'); return; } e.n = Math.min(10, left); }
+  if (ty === 'snd') { if (!u.sounds.length) { info('Add an MP3 under SOUNDS first.'); return; } }
+  u.events.push(e); cu.sel = e.id; SFX.move(); cuTlRender(); cuForm();
+}
+function cuForm() {
+  const box = $('#cuForm'); box.innerHTML = ''; const u = ws.ult, e = u.events.find(x => x.id === cu.sel);
+  if (!e) { box.innerHTML = '<div class="ws-hint">Click a lane in the timeline to add an event there. Click an event to edit it, drag it to move it in time.</div>'; return; }
+  const row = (label, node) => { const r = document.createElement('div'); r.className = 'ws-row'; const sp = document.createElement('span'); sp.textContent = label; sp.style.flexBasis = 'calc(18*var(--u))'; r.append(sp, node); box.appendChild(r); return sp; };
+  const sel = (list, key, redo) => { const s = document.createElement('select'); for (const [v, n] of list) { const o = document.createElement('option'); o.value = v; o.textContent = n; s.appendChild(o); } s.value = e[key]; s.onchange = () => { e[key] = s.value; cuTlRender(); if (redo) cuForm(); }; return s; };
+  const rng = (label, key, lo, hi, st, fmt) => { const i = document.createElement('input'); i.type = 'range'; i.min = lo; i.max = hi; i.step = st; i.value = e[key]; const sp = row(label, i); const upd = () => { sp.textContent = label + ' ' + (fmt ? fmt(e[key]) : e[key]); }; upd(); i.oninput = () => { e[key] = +i.value; upd(); cuTlRender(); }; };
+  const tn = document.createElement('input'); tn.type = 'number'; tn.min = 0; tn.max = u.dur; tn.step = .05; tn.value = e.t; tn.onchange = () => { e.t = Math.round(clamp(+tn.value || 0, 0, u.dur) * 20) / 20; tn.value = e.t; cuTlRender(); }; row('TIME (SEC)', tn);
+  if (e.type === 'dmg') rng('DAMAGE', 'n', 1, Math.max(1, e.n + CU_MAXDMG - cuUsed(u)), 1, v => v + ' (of ' + CU_MAXDMG + ' total)');
+  else if (e.type === 'mov') {
+    row('WHO MOVES', sel(CU_WHO, 'who'));
+    rng('DIRECTION', 'a', 0, 355, 5, v => v + '\u00b0 ' + cuCompass(v));
+    rng('SPEED', 'sp', 0, 40, 1, v => v === 0 ? '0 (STOP)' : v + ' per sec');
+    rng('GRAVITY', 'g', 0, 80, 1, v => v === 0 ? 'NONE' : v);
+    const pr = document.createElement('div'); pr.className = 'ws-row btns';
+    for (const [nm, a, sp, g] of [['JUMP', 90, 15, 40], ['STOP', 0, 0, 0], ['RIGHT', 0, 7, 0], ['LEFT', 180, 7, 0], ['UP', 90, 6, 0], ['SLAM DOWN', 270, 30, 0]]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.textContent = nm; b.onclick = () => { e.a = a; e.sp = sp; e.g = g; cuTlRender(); cuForm(); }; pr.appendChild(b); }
+    box.appendChild(pr);
+    const hn = document.createElement('div'); hn.className = 'ws-hint'; hn.textContent = 'This sets the velocity from this moment on. It keeps going until the next MOVEMENT event for the same fighter (SPEED 0 stops). Gravity pulls down, and you land back at the height you started. The stage edges stop you.'; box.appendChild(hn);
+  } else if (e.type === 'fx') {
+    row('SHAPE', sel(CU_SHAPES, 'sh')); row('WHERE', sel(CU_ATS, 'at')); row('DIRECTION', sel(CU_DIRS, 'dr'));
+    const ci = document.createElement('input'); ci.type = 'color'; ci.value = e.c; ci.oninput = () => { e.c = ci.value; cuTlRender(); }; row('COLOR', ci);
+    rng(e.du > 0 ? 'PER SECOND' : 'COUNT', 'n', 1, e.du > 0 ? 120 : 100, 1); rng('SPEED', 's', 1, 40, 1); rng('SIZE', 'z', .2, 6, .1); rng('LIFETIME', 'l', .15, 3, .05, v => v + 's'); rng('GRAVITY', 'g', -10, 30, 1);
+    const di = document.createElement('input'); di.type = 'range'; di.min = 0; di.max = 6; di.step = .1; di.value = e.du; const ds = row('', di); const du = () => { ds.textContent = 'KEEP GOING ' + (e.du > 0 ? e.du.toFixed(1) + 's' : '(OFF: ONE BURST)'); }; du(); di.oninput = () => { const was = e.du > 0; e.du = +di.value; du(); cuTlRender(); if ((e.du > 0) !== was) cuForm(); };
+  } else if (e.type === 'aud') {
+    const a = document.createElement('select'); for (const [v, n] of [['1', 'APPEAR (ON)'], ['0', 'LEAVE (OFF)']]) { const o = document.createElement('option'); o.value = v; o.textContent = n; a.appendChild(o); }
+    a.value = e.on ? '1' : '0'; a.onchange = () => { e.on = a.value === '1'; cuTlRender(); }; row('AUDIENCE', a); row('STYLE', sel([['cheer', 'CHEERING FANS'], ['shock', 'SHOCKED STUDENTS']], 'md'));
+  }
+  else if (e.type === 'snd') {
+    const s = document.createElement('select'); u.sounds.forEach((x, i) => { const o = document.createElement('option'); o.value = i; o.textContent = (i + 1) + ' · ' + x.n; s.appendChild(o); }); s.value = e.s; s.onchange = () => { e.s = +s.value; cuTlRender(); }; row('SOUND', s);
+    rng('VOLUME', 'v', 0, 1.5, .05, v => Math.round(v * 100) + '%');
+    const tb = document.createElement('button'); tb.type = 'button'; tb.className = 'btn sm'; tb.textContent = 'PLAY IT'; tb.onclick = () => cuPlay(u.sounds[e.s], e.v); row('TEST', tb);
+  } else if (e.type === 'txt') {
+    row('STYLE', sel(CU_TXT, 'st'));
+    const ti = document.createElement('input'); ti.type = 'text'; ti.id = 'cuTx'; ti.maxLength = 30; ti.value = e.tx; ti.autocomplete = 'off'; ti.spellcheck = false; ti.oninput = () => { e.tx = ti.value.replace(/[^A-Za-z0-9 '.!?&,:-]/g, '').slice(0, 30); }; ti.onchange = () => { if (!e.tx) e.tx = '!'; ti.value = e.tx; }; row('TEXT', ti);
+  } else { row('EFFECT', sel(CU_SCR, 'kd')); rng('STRENGTH', 'p', .1, 3, .1); }
+  const bt = document.createElement('div'); bt.className = 'ws-row btns';
+  const dup = document.createElement('button'); dup.type = 'button'; dup.className = 'btn sm'; dup.textContent = 'DUPLICATE';
+  dup.onclick = () => { if (e.type === 'dmg' && CU_MAXDMG - cuUsed(u) <= 0) { info('All ' + CU_MAXDMG + ' damage is already used.'); return; } const c = { ...e, id: 'e' + (cuSeq++), t: Math.min(u.dur, Math.round((e.t + .3) * 20) / 20) }; if (c.type === 'dmg') c.n = Math.min(c.n, CU_MAXDMG - cuUsed(u)); u.events.push(c); cu.sel = c.id; SFX.move(); cuTlRender(); cuForm(); };
+  const del = document.createElement('button'); del.type = 'button'; del.className = 'btn sm'; del.textContent = 'DELETE'; del.onclick = () => { u.events = u.events.filter(x => x !== e); cu.sel = null; SFX.back(); cuTlRender(); cuForm(); };
+  bt.append(dup, del); box.appendChild(bt);
+}
+function cuSoundsUI() {
+  const u = ws.ult, box = $('#cuSnd'); box.innerHTML = ''; let tot = 0;
+  u.sounds.forEach((s, i) => {
+    const by = s.d.length * .75; tot += by; const r = document.createElement('div'); r.className = 'ws-sv';
+    r.innerHTML = '<span></span><button type="button" class="btn sm pl">PLAY</button><button type="button" class="btn sm rm">&times;</button>';
+    r.firstChild.textContent = (i + 1) + ' · ' + s.n + ' (' + Math.round(by / 1024) + ' KB)';
+    r.querySelector('.pl').onclick = () => cuPlay(s, 1);
+    r.querySelector('.rm').onclick = () => { u.events = u.events.filter(e => !(e.type === 'snd' && e.s === i)); for (const e of u.events) if (e.type === 'snd' && e.s > i) e.s--; u.sounds.splice(i, 1); cu.sel = null; SFX.back(); cuRender(); };
+    box.appendChild(r);
+  });
+  if (!u.sounds.length) { const e = document.createElement('div'); e.className = 'ws-empty'; e.textContent = 'No sounds yet.'; box.appendChild(e); }
+  $('#cuSndN').textContent = u.sounds.length + '/' + CU_SND_MAX + ' sounds · ' + Math.round(tot / 1024) + ' of ' + Math.round(CU_SND_TOTAL / 1024) + ' KB';
+}
+async function cuAddSound(file) {
+  const u = ws.ult; if (!file) return;
+  if (!/^audio\//.test(file.type) && !/\.(mp3|wav|ogg|m4a|aac)$/i.test(file.name)) { info('That is not a sound file. Use an MP3.'); return; }
+  if (u.sounds.length >= CU_SND_MAX) { info('You can add up to ' + CU_SND_MAX + ' sounds to one ultimate.'); return; }
+  if (file.size > CU_SND_BYTES) { info('That sound is too big (' + Math.round(CU_SND_BYTES / 1000) + ' KB max). Trim it to a short clip first.'); return; }
+  if (u.sounds.reduce((a, s) => a + s.d.length * .75, 0) + file.size > CU_SND_TOTAL) { info('The sounds in one ultimate can total ' + Math.round(CU_SND_TOTAL / 1000) + ' KB. Remove one first.'); return; }
+  try {
+    const buf = await file.arrayBuffer(); audioInit(); if (AC) await AC.decodeAudioData(buf.slice(0));
+    const by = new Uint8Array(buf); let s = ''; for (let i = 0; i < by.length; i += 0x8000) s += String.fromCharCode.apply(null, by.subarray(i, i + 0x8000));
+    const mime = /^audio\/[a-z0-9.+-]+$/i.test(file.type) ? file.type : 'audio/mpeg';
+    u.sounds.push({ n: String(file.name || 'SOUND').replace(/\.[a-z0-9]+$/i, '').replace(/[^A-Za-z0-9 '.!&-]/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase().slice(0, 24) || 'SOUND', d: 'data:' + mime + ';base64,' + btoa(s) });
+    SFX.ok(); cuSoundsUI(); cuForm();
+  } catch (e) { info('Could not read that sound. Try a different MP3.'); }
+}
+
+/* ---------- 2D preview: YOUR fighter vs CHRIS STEWART on the real stage layout (same platforms + slab numbers as the match), driven by the same runner ---------- */
+const CU_IMGS = new Map();
+function cuImg(src) { let i = CU_IMGS.get(src); if (!i) { i = new Image(); i.src = src; CU_IMGS.set(src, i); } return i; }
+const cuSprs = new WeakMap();
+function cuSprite(img, rig) {   // the picture cut out along the rig's silhouette (the same triangles the 3D model is made of)
+  if (!img || !rig || !rig.parts || img.complete === false || !(img.naturalWidth || img.width)) return null;
+  const e = cuSprs.get(rig); if (e && e.img === img) return e.cv;
+  const w = rig.w, h = rig.h, m = document.createElement('canvas'); m.width = w; m.height = h; const mc = m.getContext('2d');
+  mc.fillStyle = mc.strokeStyle = '#000'; mc.lineWidth = 1.4; mc.lineJoin = 'round';
+  for (const k in rig.parts) { const P = rig.parts[k], v = P.v, t = P.t; for (let i = 0; i < t.length; i += 3) { const a = t[i] * 3, b = t[i + 1] * 3, c = t[i + 2] * 3; mc.beginPath(); mc.moveTo(v[a], v[a + 1]); mc.lineTo(v[b], v[b + 1]); mc.lineTo(v[c], v[c + 1]); mc.closePath(); mc.fill(); mc.stroke(); } }
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d'); c.drawImage(img, 0, 0, w, h); c.globalCompositeOperation = 'destination-in'; c.drawImage(m, 0, 0);
+  cuSprs.set(rig, { img, cv }); return cv;
+}
+const cuChris = () => TE.find(t => t.id === 'mr_stewart') || TE[0];
+function cuPvCast() {   // who is on stage: the fighter being built (picture + rig from the Workshop) and Chris Stewart
+  const ch = cuChris();
+  return { me: { rig: ws.rig || null, img: ws.rig && ws.canvas ? ws.canvas : null, name: ws.name || 'YOUR FIGHTER' }, op: { rig: ch.rig, img: cuImg(ch.tex), name: String(ch.name || 'CHRIS STEWART').toUpperCase() } };
+}
+const cuPv = { run: false, ph: 'idle', phT: 0, k: 0, s: null, H: null, ev: [], ps: [], tx: [], audOn: false, aud: 0, audMd: 'cheer', t: 0, dmg: 0, bump: 0, shake: 0, flash: 0, slowNow: false, raf: 0, last: 0, map: 'hall', kx: 0, ky: 0, kd: 1, kt: 0, orot: 0, cast: null,
+  base: { fx0: -1.05, fy0: 0, ox0: 1.05, oy0: 0 }, f: { x: -1.05, y: 0, dir: 1 }, o: { x: 1.05, y: 0, dir: -1 }, cam: { x: 0, y: 1.5, w: 16 } };
+function cuPvReset() { const P = cuPv; P.f.x = -1.05; P.f.y = 0; P.f.dir = 1; P.o.x = 1.05; P.o.y = 0; P.o.dir = -1; P.orot = 0; P.cam.x = 0; P.cam.y = 1.5; P.cam.w = 16; P.ph = 'idle'; }
+function cuPvStop(keep) {
+  const P = cuPv; P.run = false; cancelAnimationFrame(P.raf); P.raf = 0; const b = $('#cuPlay'); if (b) b.textContent = 'PREVIEW';
+  if (!keep) { P.ps = []; P.tx = []; P.audOn = false; P.aud = 0; P.dmg = 0; P.flash = P.shake = 0; cuPvReset(); for (const h of $$('.cu-head')) h.style.display = 'none'; if (cuIsOpen()) cuPvDraw(); }
+}
+function cuPvStart() {
+  const u = ws.ult; cuPvStop(true); audioInit(); cuWarm(u); cuPvReset();
+  const P = cuPv; Object.assign(P, { run: true, ph: 'intro', phT: 0, k: 0, s: cuRunState(), ev: cuSorted(u), ps: [], tx: [], audOn: false, aud: 0, t: 0, dmg: 0, bump: 0, shake: 0, flash: 0, slowNow: false, cast: cuPvCast(), last: performance.now() });
+  P.f.x = -4.2;
+  P.H = { f: P.f, o: P.o, b: P.base,
+    spawn: (k, x, y, p) => { if (P.ps.length < 900) P.ps.push({ k, x, y, ...p, t: 0 }); },
+    dmg: n => { P.dmg += n; P.bump = 1; P.shake = Math.max(P.shake, .2); SFX.hit(clamp(n / 10, .5, 1.2)); for (const q of cuParts({ sh: 'star', at: 'opp', dr: 'burst', c: '#ffe066', s: 8, z: .5, l: .5, g: 12 }, P.f, P.o, 8)) P.H.spawn(q.k, q.x, q.y, q.o); },
+    aud: (on, md) => { P.audOn = on; P.audMd = md; },
+    snd: (i, v) => cuPlay(u.sounds[i], v),
+    txt: (st, tx) => P.tx.push({ st, tx, t: 0 }),
+    shake: p => { P.shake = Math.max(P.shake, .35 * p); }, flash: () => { P.flash = 1; }, slow: () => { P.slowNow = true; } };
+  $('#cuPlay').textContent = 'STOP'; SFX.ult();
+  P.raf = requestAnimationFrame(cuPvFrame);
+}
+function cuPvFrame(now) {
+  const P = cuPv; if (!P.run) return; if (!cuIsOpen()) { cuPvStop(false); return; }
+  const u = ws.ult, rdt = Math.min(.05, (now - P.last) / 1000); P.last = now;
+  const dt = rdt * (P.slowNow ? .3 : 1); P.slowNow = false; P.t += dt;
+  if (P.ph === 'intro') { P.phT += rdt; if (P.phT >= 1.15) { P.ph = 'reach'; P.phT = 0; SFX.swing(); } }
+  else if (P.ph === 'reach') {   // he lunges in and grabs
+    P.phT += dt; const q = clamp(P.phT / .24, 0, 1); P.f.x = lerp(-4.2, -1.05, ez(q));
+    if (Math.random() < .7) P.H.spawn('spark', P.f.x - .5, 1.4, { life: .3, size: 1.2, color: 0xffd400, vx: -4 });
+    if (q >= 1) { P.ph = 'run'; P.phT = 0; P.k = 0; P.shake = .4; SFX.hit(1.2); for (const p of cuParts({ sh: 'spark', at: 'opp', dr: 'burst', c: '#ffd400', s: 10, z: .8, l: .5, g: 12 }, P.f, P.o, 14)) P.H.spawn(p.k, p.x, p.y, p.o); }
+  } else if (P.ph === 'run') {
+    P.k += dt; cuRun(P.H, P.s, P.ev, P.k, dt);
+    const pl = cuPlace(P.base, P.s.mv); P.f.x = pl.fx; P.f.y = pl.fy; P.o.x = pl.ox; P.o.y = pl.oy;
+    if (Math.abs(P.o.x - P.f.x) > .3) P.f.dir = P.o.x > P.f.x ? 1 : -1; P.o.dir = -P.f.dir;
+    if (P.k >= u.dur) {   // THE END: the preset knockback launches him
+      P.ph = 'ko'; P.kt = 0; P.kx = P.o.x; P.ky = P.o.y; P.kd = Math.sign(P.o.x - P.f.x) || P.f.dir; P.flash = 1; P.shake = 1; SFX.boom(1.1);
+      P.H.spawn('burst', P.o.x, P.o.y + 1.6, { life: .3, size: 2, grow: 12, color: 0xffffff }); for (const q of cuParts({ sh: 'spark', at: 'opp', dr: 'burst', c: '#ffffff', s: 16, z: .9, l: .6, g: 8 }, P.f, P.o, 28)) P.H.spawn(q.k, q.x, q.y, q.o);
+    }
+  } else if (P.ph === 'ko') {
+    P.kt += dt; P.o.x = P.kx + P.kd * 17 * P.kt; P.o.y = P.ky + 14 * P.kt - 10 * P.kt * P.kt; P.orot += P.kd * 12 * dt;
+    if (Math.random() < .8) P.H.spawn('spark', P.o.x, P.o.y + 1.5, { life: .4, size: 1.8, grow: -3, color: 0xffa040 });
+    if (P.kt > 1.25) { cuPvStop(false); return; }
+  }
+  for (let i = P.ps.length - 1; i >= 0; i--) { const p = P.ps[i]; p.t += dt; if (p.t >= p.life) { P.ps.splice(i, 1); continue; } p.vy = (p.vy || 0) - (p.g || 0) * dt; p.x += (p.vx || 0) * dt; p.y += p.vy * dt; p.size = (p.size || 1) + (p.grow || 0) * dt; p.rot = (p.rot || 0) + (p.spin || 0) * dt; }
+  for (const t of P.tx) t.t += dt; P.tx = P.tx.filter(t => t.t < 1.9);
+  P.bump = Math.max(0, P.bump - dt * 4); P.shake = Math.max(0, P.shake - dt * 2); P.flash = Math.max(0, P.flash - dt * 4);
+  P.aud = clamp(P.aud + (P.audOn ? dt / .7 : -dt / .8), 0, 1);
+  // camera: the same kind of push-in the match uses (closer on the pair, wider when they are far apart)
+  const tx = P.ph === 'ko' ? P.o.x : (P.f.x + P.o.x) / 2, ty = (P.ph === 'ko' ? P.o.y : (P.f.y + P.o.y) / 2) + 1.5, tw = P.ph === 'ko' ? 24 : clamp(13 + Math.abs(P.f.x - P.o.x) * .9, 13, 24), e = Math.min(1, rdt * 6);
+  P.cam.x += (tx - P.cam.x) * e; P.cam.y += (ty - P.cam.y) * e; P.cam.w += (tw - P.cam.w) * e;
+  const pc = P.ph === 'run' ? clamp(P.k / u.dur, 0, 1) * 100 : P.ph === 'ko' ? 100 : 0; for (const h of $$('.cu-head')) { h.style.display = P.ph === 'run' || P.ph === 'ko' ? 'block' : 'none'; h.style.left = pc + '%'; }
+  cuPvDraw(); P.raf = requestAnimationFrame(cuPvFrame);
+}
+const cuHex = h => '#' + ('000000' + ((h >>> 0) & 0xffffff).toString(16)).slice(-6);
+function cuPvMap(c, W, Hh, sx, sy, S, map) {
+  const g = c.createLinearGradient(0, 0, 0, Hh); g.addColorStop(0, '#0a1a5c'); g.addColorStop(.5, '#050c33'); g.addColorStop(1, '#010310'); c.fillStyle = g; c.fillRect(-60, -60, W + 120, Hh + 120);
+  const R = (x0, y0, x1, y1) => c.fillRect(sx(x0), sy(y1), (x1 - x0) * S, (y1 - y0) * S);
+  c.textAlign = 'center';
+  if (map === 'gym') {
+    c.fillStyle = '#1b3fb5'; R(-30, -1.4, 30, 10); c.fillStyle = '#ffd400'; R(-30, 6.2, 30, 6.8);
+    c.fillStyle = 'rgba(255,255,255,.09)'; for (let x = -30; x < 30; x += 3.2) R(x + .1, .8, x + 3.1, 5.9);
+    c.fillStyle = '#fff'; c.font = 'italic 900 ' + Math.round(S * 1.5) + 'px Rajdhani,Impact,sans-serif'; for (const x of [-9, 9]) c.fillText('BRUINS', sx(x), sy(3));
+    for (const sd of [-1, 1]) for (let r = 0; r < 4; r++) { c.fillStyle = r % 2 ? '#ffd400' : '#0a1458'; const a = 12.5 + r * 1.1; if (sd > 0) R(a, -1.4, 30, -.6 + r * 1.1); else R(-30, -1.4, -a, -.6 + r * 1.1); }
+  } else {
+    c.fillStyle = '#d9cfb4'; R(-30, -1.4, 30, 9.6); c.fillStyle = '#14206a'; R(-30, 9.6, 30, 16);
+    for (let x = -30, i = 0; x < 30; x += 1.25, i++) { const nv = (Math.floor((x + 30) / 10) % 3) === 1; c.fillStyle = nv ? '#14206a' : '#8e3236'; R(x + .05, .1, x + 1.2, 6.6); c.fillStyle = 'rgba(0,0,0,.28)'; R(x + .3, 4.6, x + .95, 4.8); R(x + .3, 4.2, x + .95, 4.4); c.fillStyle = 'rgba(255,255,255,.35)'; R(x + .95, 3, x + 1.05, 3.5); }
+    c.fillStyle = 'rgba(255,255,230,.9)'; for (let x = -26; x < 28; x += 6) R(x, 8.3, x + 3, 8.6);
+  }
+}
+function cuPvCrowd(c, sx, sy, S, P) {
+  const ck = ['#8c1d2c', '#e8731e', '#2a46a8', '#1f8a58', '#7a32a0', '#d6ae22', '#2a98b8', '#c7343f'], rise = ez(P.aud), off = -17 * (1 - rise);
+  c.fillStyle = 'rgba(12,18,48,.92)'; c.fillRect(0, sy(9.5 + off), c.canvas.width, sy(-1.6 + off) - sy(9.5 + off));
+  for (let r = 0; r < 4; r++) for (let i = -9; i <= 9; i++) {
+    const wx = i * 1.7 + (r % 2) * .85 + P.cam.x - (P.cam.x % 1.7), h = Math.abs(Math.sin(wx * 12.9898 + r * 78.233) * 43758.5453) % 1, ph = P.t * (P.audMd === 'cheer' ? 7 : 3) + h * 9, bob = Math.abs(Math.sin(ph)) * (P.audMd === 'cheer' ? .5 : .06), y0 = -1.6 + r * 2.7 + off + bob, X = sx(wx), Y = sy(y0);
+    c.fillStyle = ck[Math.floor(h * 8) % 8]; c.fillRect(X - .5 * S, Y - 1.2 * S, 1 * S, 1.2 * S);
+    c.fillStyle = ['#f1c8a0', '#d9a074', '#a87048', '#7a4a2a'][Math.floor(h * 4) % 4]; c.beginPath(); c.arc(X, Y - 1.55 * S, .36 * S, 0, TAU); c.fill();
+    if (P.audMd === 'cheer') { c.strokeStyle = c.fillStyle; c.lineWidth = .16 * S; c.beginPath(); c.moveTo(X - .45 * S, Y - 1 * S); c.lineTo(X - .75 * S, Y - 1.9 * S + Math.sin(ph) * .25 * S); c.moveTo(X + .45 * S, Y - 1 * S); c.lineTo(X + .75 * S, Y - 1.9 * S - Math.sin(ph) * .25 * S); c.stroke(); }
+    else { c.fillStyle = '#222'; c.beginPath(); c.ellipse(X, Y - 1.4 * S, .09 * S, .13 * S, 0, 0, TAU); c.fill(); }
+  }
+}
+function cuDrawFig(c, spr, rig, X, Y, S, rot, sq, col) {
+  c.save(); c.translate(X, Y); c.rotate(rot); c.scale(1, sq);
+  if (spr && rig) { const k = 3 / rig.hs * S; c.drawImage(spr, -rig.cx * k, -rig.feet * k, rig.w * k, rig.h * k); }
+  else { c.fillStyle = col; c.fillRect(-.6 * S, -2.4 * S, 1.2 * S, 1.6 * S); c.fillRect(-.55 * S, -.8 * S, .45 * S, .8 * S); c.fillRect(.1 * S, -.8 * S, .45 * S, .8 * S); c.beginPath(); c.arc(0, -3 * S, .55 * S, 0, TAU); c.fill(); }
+  c.restore();
+}
+function cuPvDraw() {
+  const cv = $('#cuCan'); if (!cv) return; const c = cv.getContext('2d'), W = cv.width, Hh = cv.height, P = cuPv, S = W / P.cam.w, sx = x => W / 2 + (x - P.cam.x) * S, sy = y => Hh * .6 - (y - P.cam.y) * S, u = ws.ult;
+  const cast = P.cast || cuPvCast(), ms = cuSprite(cast.me.img, cast.me.rig), os = cuSprite(cast.op.img, cast.op.rig), live = P.ph !== 'idle';
+  c.save(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, Hh);
+  if (P.shake > 0) c.translate(rnd(-1, 1) * P.shake * 9, rnd(-1, 1) * P.shake * 9);
+  cuPvMap(c, W, Hh, sx, sy, S, P.map);
+  if (P.aud > 0) cuPvCrowd(c, sx, sy, S, P);
+  const R = (x0, y0, x1, y1) => c.fillRect(sx(x0), sy(y1), (x1 - x0) * S, (y1 - y0) * S), gym = P.map === 'gym';
+  c.fillStyle = gym ? '#e4b878' : '#eadfca'; R(-9, -1.1, 9, .7);   // the fighting slab (18 wide), seen from the front
+  c.strokeStyle = gym ? 'rgba(110,70,30,.3)' : 'rgba(120,105,90,.4)'; c.lineWidth = 1; c.beginPath();
+  if (gym) { for (let y = -1.1; y < .7; y += .22) { c.moveTo(sx(-9), sy(y)); c.lineTo(sx(9), sy(y)); } } else { for (let x = -9; x <= 9; x += 1.5) { c.moveTo(sx(x), sy(-1.1)); c.lineTo(sx(x), sy(.7)); } }
+  c.stroke();
+  if (gym) { c.fillStyle = '#1c4fd2'; R(-9, -.9, -5.6, .5); R(5.6, -.9, 9, .5); c.beginPath(); c.ellipse(sx(0), sy(-.2), 2 * S, .62 * S, 0, 0, TAU); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); }
+  c.fillStyle = gym ? '#1c4fd2' : '#3a1830'; R(-9, -1.95, 9, -1.1); c.fillStyle = gym ? '#ffd400' : '#5a2442'; R(-9, -1.18, 9, -1.1);
+  if (gym) { c.fillStyle = '#fff'; c.font = 'italic 900 ' + Math.round(S * .5) + 'px Rajdhani,Impact,sans-serif'; c.textAlign = 'center'; for (const x of [-4.5, 4.5]) c.fillText('BRUINS', sx(x), sy(-1.6)); }
+  for (const p of PLATS.slice(1)) { c.fillStyle = gym ? '#1b3fb5' : '#3a4a7a'; R(p.x0, p.y - .4, p.x1, p.y); c.fillStyle = gym ? '#ffd400' : '#9fb4ff'; R(p.x0, p.y - .09, p.x1, p.y); }
+  const shadow = (x, y) => { c.fillStyle = 'rgba(0,0,0,' + clamp(.35 - y * .04, .08, .35) + ')'; c.beginPath(); c.ellipse(sx(x), sy(0) + .1 * S, .9 * S, .22 * S, 0, 0, TAU); c.fill(); };
+  const f = P.f, o = P.o, jolt = Math.sin(P.t * 34) * .09 * P.bump, air = clamp((f.y - P.base.fy0) / 2, 0, 1);
+  if (P.ph !== 'ko') shadow(o.x, o.y); shadow(f.x, f.y);
+  cuDrawFig(c, os, cast.op.rig, sx(o.x), sy(o.y), S, P.ph === 'ko' ? P.orot : jolt + Math.sin(P.t * 3) * .03 * (live ? 1 : 0) - f.dir * .1 * P.bump, 1, '#ff6a5a');
+  cuDrawFig(c, ms, cast.me.rig, sx(f.x), sy(f.y), S, f.dir * (live ? .05 + .1 * P.bump : 0), 1 + .05 * air - .03 * P.bump, '#ffd400');
+  for (const p of P.ps) {
+    const k = p.t / p.life, r = Math.max(.01, (p.size || 1) * (1 - k * .3)) * S * .5, X = sx(p.x), Y = sy(p.y), cl = cuHex(p.color ?? 0xffffff);
+    c.globalAlpha = Math.max(0, 1 - k * k); c.globalCompositeOperation = p.add === false ? 'source-over' : 'lighter'; c.fillStyle = c.strokeStyle = cl;
+    if (p.k === 'ring') { c.lineWidth = Math.max(1.5, r * .12); c.beginPath(); c.arc(X, Y, Math.max(1, r), 0, TAU); c.stroke(); }
+    else if (p.k === 'star' || p.k === 'burst') { const n = p.k === 'star' ? 5 : 12; c.save(); c.translate(X, Y); c.rotate(p.rot || 0); c.beginPath(); for (let i = 0; i < n * 2; i++) { const rr = i % 2 ? r * .4 : r, a = i * Math.PI / n; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } c.closePath(); c.fill(); c.restore(); }
+    else { const gr = c.createRadialGradient(X, Y, 0, X, Y, Math.max(1, r)); gr.addColorStop(0, cl); gr.addColorStop(1, cl + '00'); c.fillStyle = gr; c.fillRect(X - r, Y - r, r * 2, r * 2); }
+  }
+  c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.lineJoin = 'round'; c.textAlign = 'center';
+  for (const t of P.tx) {   // text events, like in the match
+    const a = clamp(Math.min(t.t / .12, (1.9 - t.t) / .3), 0, 1); c.globalAlpha = a;
+    if (t.st === 'big' || t.st === 'pop') { c.font = 'italic 900 ' + Math.round(W * (t.st === 'big' ? .075 : .045)) + 'px Rajdhani,Impact,Arial Black,sans-serif'; c.lineWidth = 8; c.strokeStyle = '#000'; c.fillStyle = t.st === 'big' ? '#fff' : '#ffd400'; const y = t.st === 'big' ? Hh * .3 : Hh * .17; c.strokeText(t.tx, W / 2, y, W - 40); c.fillText(t.tx, W / 2, y, W - 40); }
+    else { const who = t.st === 'me' ? f : o, x = sx(who.x), y = sy(who.y + 4.2); c.font = 'italic 800 ' + Math.round(W * .026) + 'px Rajdhani,Arial,sans-serif'; const w = Math.min(W - 20, c.measureText(t.tx).width + 26); c.fillStyle = '#fff'; c.strokeStyle = t.st === 'me' ? '#ff2d3f' : '#2a6bff'; c.lineWidth = 4; c.beginPath(); if (c.roundRect) c.roundRect(x - w / 2, y - 34, w, 36, 12); else c.rect(x - w / 2, y - 34, w, 36); c.fill(); c.stroke(); c.fillStyle = '#111'; c.fillText(t.tx, x, y - 8, w - 14); }
+  }
+  c.globalAlpha = 1;
+  if (P.ph === 'run' || P.ph === 'ko' || P.ph === 'reach') { c.fillStyle = '#000'; c.fillRect(-10, -10, W + 20, Hh * .09 + 10); c.fillRect(-10, Hh * .91, W + 20, Hh * .09 + 10); }   // the cinematic letterbox
+  if (P.ph === 'intro') {   // the ultimate banner, like the match
+    const q = clamp(P.phT / .25, 0, 1); c.fillStyle = 'rgba(0,0,0,' + .45 * q + ')'; c.fillRect(-10, -10, W + 20, Hh + 20); c.fillStyle = '#000'; c.fillRect(-10, -10, W + 20, Hh * .1 * q + 10); c.fillRect(-10, Hh - Hh * .1 * q, W + 20, Hh * .1 + 10);
+    c.save(); c.translate(W * .06, Hh * .62); c.transform(1, 0, -.18, 1, 0, 0); c.globalAlpha = q; c.fillStyle = 'rgba(8,14,60,.92)'; c.fillRect(0, 0, W * .62, Hh * .2); c.fillStyle = '#ffd400'; c.fillRect(0, 0, 6, Hh * .2);
+    if (ms && cast.me.rig) { const rg = cast.me.rig, r = (rg.neck - rg.headTop) * .85, fs = Hh * .17; c.drawImage(ms, rg.hx - r, rg.headTop - r * .25, r * 2, r * 2, 14, Hh * .015, fs, fs); }
+    c.textAlign = 'left'; c.fillStyle = '#ffd400'; c.font = '800 ' + Math.round(Hh * .04) + 'px Rajdhani,Arial,sans-serif'; c.fillText(String(cast.me.name).toUpperCase(), Hh * .21, Hh * .05);
+    c.fillStyle = '#fff'; c.font = 'italic 900 ' + Math.round(Hh * .085) + 'px Rajdhani,Impact,sans-serif'; c.fillText(u.name, Hh * .21, Hh * .125, W * .62 - Hh * .24); c.fillStyle = '#9fc2ff'; c.font = '700 ' + Math.round(Hh * .04) + 'px Rajdhani,Arial,sans-serif'; c.fillText(u.sub, Hh * .21, Hh * .18, W * .62 - Hh * .24);
+    c.restore(); c.fillStyle = '#ffd400'; c.textAlign = 'center'; c.font = 'italic 900 ' + Math.round(Hh * .06) + 'px Rajdhani,Impact,sans-serif'; c.globalAlpha = q; c.fillText('ULTIMATE', W / 2, Hh * .16); c.globalAlpha = 1;
+  }
+  c.textAlign = 'left'; c.font = '800 ' + Math.round(Hh * .04) + 'px Rajdhani,Arial,sans-serif'; c.fillStyle = '#fff'; c.fillText(cast.me.name.toUpperCase(), 12, Hh * .06 + (P.ph === 'idle' || P.ph === 'intro' ? 0 : Hh * .09));
+  c.textAlign = 'right'; c.fillText(cast.op.name + '  ' + P.dmg + '%', W - 12, Hh * .06 + (P.ph === 'idle' || P.ph === 'intro' ? 0 : Hh * .09));
+  c.textAlign = 'center'; c.fillStyle = '#ffd400'; c.fillText('DAMAGE +' + P.dmg + ' / ' + CU_MAXDMG + (P.ph === 'run' ? '   ' + P.k.toFixed(1) + 's / ' + u.dur.toFixed(1) + 's' : ''), W / 2, Hh * .97);
+  if (!live) { c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(0, Hh * .42, W, Hh * .14); c.fillStyle = '#fff'; c.font = 'italic 800 ' + Math.round(Hh * .06) + 'px Rajdhani,Arial,sans-serif'; c.fillText('PRESS PREVIEW', W / 2, Hh * .52); }
+  if (P.flash > 0) { c.globalAlpha = P.flash * .85; c.fillStyle = '#fff'; c.fillRect(-20, -20, W + 40, Hh + 40); }
+  c.restore();
+}
+
+/* ---------- wiring ---------- */
+$('#wsUltBtn').addEventListener('click', () => cuOpen());
+$('#cuDone').addEventListener('click', () => cuClose());
+$('#cuPlay').addEventListener('click', () => { if (cuPv.run) { cuPvStop(false); SFX.back(); } else cuPvStart(); });
+$('#cuClear').addEventListener('click', () => { const b = $('#cuClear'); if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'SURE?'; setTimeout(() => { b.dataset.arm = ''; b.textContent = 'RESET'; }, 2500); return; } b.dataset.arm = ''; b.textContent = 'RESET'; cuPvStop(false); ws.ult = cuBlank(); cu.sel = null; SFX.back(); cuRender(); });
+$('#cuMap').addEventListener('change', e => { cuPv.map = e.target.value === 'gym' ? 'gym' : 'hall'; cuPvDraw(); });
+$('#cuName').addEventListener('input', e => { ws.ult.name = e.target.value.replace(/[^A-Za-z0-9 '.!?&,:-]/g, '').toUpperCase().slice(0, 22); });
+$('#cuSub').addEventListener('input', e => { ws.ult.sub = e.target.value.replace(/[^A-Za-z0-9 '.!?&,:-]/g, '').toUpperCase().slice(0, 34); });
+$('#cuDur').addEventListener('input', e => { const u = ws.ult; u.dur = clamp(+e.target.value || 6, CU_MINT, CU_MAXT); for (const ev of u.events) ev.t = Math.min(ev.t, u.dur); cuTlRender(); if (cu.sel) cuForm(); });
+$('#cuSndFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; cuAddSound(f); });
+{
+  const tl = $('#cuTl'), at = (e, r) => Math.round(clamp((e.clientX - r.left) / r.width, 0, 1) * ws.ult.dur * 20) / 20;
+  tl.addEventListener('pointerdown', e => {
+    const tr = e.target.closest('.cu-track'); if (!tr) return; const m = e.target.closest('.cu-ev'), r = tr.getBoundingClientRect();
+    if (m) { cu.sel = m.dataset.id; cu.drag = { id: m.dataset.id, r, moved: false }; try { tl.setPointerCapture(e.pointerId); } catch (x) {} for (const x of $$('.cu-ev', tl)) x.classList.toggle('sel', x === m); cuForm(); e.preventDefault(); }
+    else cuAdd(tr.dataset.ty, at(e, r));
+  });
+  tl.addEventListener('pointermove', e => { const d = cu.drag; if (!d) return; const ev = ws.ult.events.find(x => x.id === d.id); if (!ev) return; const t = at(e, d.r); if (t !== ev.t) { ev.t = t; d.moved = true; const m = tl.querySelector('.cu-ev[data-id="' + d.id + '"]'); if (m) m.style.left = t / ws.ult.dur * 100 + '%'; } });
+  const up = () => { const d = cu.drag; cu.drag = null; if (d && d.moved) { cuTlRender(); cuForm(); } };
+  tl.addEventListener('pointerup', up); tl.addEventListener('pointercancel', up);
 }
 
 /* ---------- FIGHTER CODES: copy a fighter as text, paste a friend's code to add theirs ---------- */
 const WS_CODE_MAX = 1.6e6;
+function wsUltKey(u) {   // stable text for a custom ultimate (no event ids), so a fighter's ID changes when its ultimate does; '' when it has none
+  if (!u || !u.events || !u.events.length) return '';
+  return '|U' + JSON.stringify([u.name, u.sub, u.dur, u.events.map(e => { const r = { ...e }; delete r.id; return r; }), (u.sounds || []).map(s => [s.n, s.d])]);
+}
+function cuNoSounds(u) { const c = cuClean(u); c.sounds = []; c.events = c.events.filter(e => e.type !== 'snd'); return c; }
+function cuPackUlt(x) { const c = cuClean(x); return c.events.length ? c : undefined; }   // an ultimate that arrived in a code: validated like the builder's own save
+function wsUltBytes(u) { return u && u.events.length ? new TextEncoder().encode(JSON.stringify(u)) : null; }
 const wsFpChars = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 function wsFp(a, b) {   // short unique ID (40-bit fingerprint of the picture + silhouette), e.g. K7QD93MX
   let h1 = 0x811c9dc5, h2 = 0x9e3779b1; const str = String(a) + '|' + String(b);
@@ -6170,18 +6853,25 @@ function wsB64Dec(str) { str = str.replace(/-/g, '+').replace(/_/g, '/'); str +=
 const wsUrlToBytes = url => wsB64Dec(url.slice(url.indexOf(',') + 1).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''));
 const wsBytesToUrl = (u8, mime) => 'data:' + mime + ';base64,' + btoa((() => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return s; })());
 /* binary layout: u32 metaLen | meta JSON | u32 jpegLen | jpeg texture | png silhouette (rest) */
-function wsPackBytes(meta, tex, mask) {
-  const m = new TextEncoder().encode(JSON.stringify(meta)), out = new Uint8Array(8 + m.length + tex.length + mask.length), dv = new DataView(out.buffer);
-  dv.setUint32(0, m.length); out.set(m, 4); dv.setUint32(4 + m.length, tex.length); out.set(tex, 8 + m.length); out.set(mask, 8 + m.length + tex.length); return out;
+function wsPackBytes(meta, tex, mask, ult) {   // ult (optional): the custom ultimate as JSON bytes, appended after the silhouette as  ult | u32 length | 'ULT1'  (older codes have no trailer and still work)
+  const m = new TextEncoder().encode(JSON.stringify(meta)), ul = ult ? ult.length + 8 : 0, out = new Uint8Array(8 + m.length + tex.length + mask.length + ul), dv = new DataView(out.buffer);
+  dv.setUint32(0, m.length); out.set(m, 4); dv.setUint32(4 + m.length, tex.length); out.set(tex, 8 + m.length); out.set(mask, 8 + m.length + tex.length);
+  if (ult) { const p = 8 + m.length + tex.length + mask.length; out.set(ult, p); dv.setUint32(p + ult.length, ult.length); out.set([0x55, 0x4C, 0x54, 0x31], p + ult.length + 4); }
+  return out;
 }
 function wsUnpackBytes(u8) {   // throws when it is not a valid pack
   const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), ml = dv.getUint32(0);
   if (ml < 2 || ml > 2000 || 8 + ml >= u8.length) throw new Error('bad meta');
   const meta = JSON.parse(new TextDecoder().decode(u8.subarray(4, 4 + ml))), tl = dv.getUint32(4 + ml);
   if (tl < 100 || 8 + ml + tl >= u8.length) throw new Error('bad texture');
-  const tex = u8.subarray(8 + ml, 8 + ml + tl), mask = u8.subarray(8 + ml + tl);
+  const tex = u8.subarray(8 + ml, 8 + ml + tl); let mask = u8.subarray(8 + ml + tl), ult = null;
+  const n = mask.length;
+  if (n > 12 && mask[n - 4] === 0x55 && mask[n - 3] === 0x4C && mask[n - 2] === 0x54 && mask[n - 1] === 0x31) {   // optional custom-ultimate trailer
+    const ul = new DataView(mask.buffer, mask.byteOffset, mask.byteLength).getUint32(n - 8);
+    if (ul > 0 && ul <= 1.8e6 && ul + 8 < n) { try { ult = JSON.parse(new TextDecoder().decode(mask.subarray(n - 8 - ul, n - 8))); } catch (e) { ult = null; } mask = mask.subarray(0, n - 8 - ul); }
+  }
   if (!(tex[0] === 0xFF && tex[1] === 0xD8) || !(mask[0] === 0x89 && mask[1] === 0x50 && mask[2] === 0x4E && mask[3] === 0x47)) throw new Error('bad image');
-  return { meta, tex, mask };
+  return { meta, tex, mask, ult };
 }
 function wsCleanMeta(meta, W = WS_W0) {   // never trust a pasted code: clamp everything to what the editor itself allows
   const m = meta || {}, g0 = m.g || {}, s0 = m.s || {};
@@ -6198,7 +6888,10 @@ async function wsMakeCode(rec) {
   const ti = await wsImgFrom(rec.tex); let texUrl = rec.tex;
   const W = wsWFromImg(ti); if (ti.naturalWidth > W + 2) { const c = wsMk(W, WS_H), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(ti, 0, 0, W, WS_H); texUrl = c.toDataURL('image/jpeg', .78); }   // shrink to rig resolution so the code stays as short as it can
   const g = rec.g || {}, meta = { n: wsClean(rec.name), g: { neck: Math.round(+g.neck || 112), hip: Math.round(+g.hip || 366), split: Math.round(+g.split || 150) }, s: rec.stats, p: rec.sp };
-  return 'BHS1-' + (rec.fp || wsFp(rec.tex, rec.mask)) + '-' + wsB64Enc(wsPackBytes(meta, wsUrlToBytes(texUrl), wsUrlToBytes(rec.mask)));
+  const cu0 = rec.ult ? cuClean(rec.ult) : null, tb = wsUrlToBytes(texUrl), mb = wsUrlToBytes(rec.mask), fp0 = rec.fp || wsFp(rec.tex, rec.mask + wsUltKey(cu0));
+  let code = 'BHS1-' + fp0 + '-' + wsB64Enc(wsPackBytes(meta, tb, mb, wsUltBytes(cu0)));
+  if (cu0 && cu0.events.length && cu0.sounds.length && code.length > WS_CODE_MAX * .96) code = 'BHS1-' + fp0 + '-' + wsB64Enc(wsPackBytes(meta, tb, mb, wsUltBytes(cuNoSounds(cu0))));   // too big with its MP3s: share the ultimate without sounds
+  return code;
 }
 async function wsImportCode(text) {
   const raw = String(text || '').replace(/\s+/g, ''); if (!raw) throw new Error('Paste a fighter code first.');
@@ -6214,7 +6907,7 @@ async function wsImportCode(text) {
   const W = wsWFromImg(ti), ok = im => im.naturalWidth >= 60 && im.naturalWidth <= 1100 && Math.abs(im.naturalWidth / im.naturalHeight - W / WS_H) < .02;
   if (!ok(ti) || !ok(mi)) throw new Error('That code does not hold a valid fighter picture.');
   const c = wsCleanMeta(pk.meta, W), id = 'cus_' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
-  const rec = { id, name: c.name || 'IMPORTED', tex: texUrl, mask: maskUrl, icon: '', g: c.g, stats: c.stats, sp: c.sp, ts: Date.now(), fp: m[1] };
+  const rec = { id, name: c.name || 'IMPORTED', tex: texUrl, mask: maskUrl, icon: '', g: c.g, stats: c.stats, sp: c.sp, ult: pk.ult ? cuPackUlt(pk.ult) : undefined, ts: Date.now(), fp: m[1] };
   let built; try { built = await wsTeacherFromRec(rec); } catch (e) { throw new Error('That code does not make a valid fighter.'); }
   built.tx.dispose(); rec.icon = wsIconFor(ti, built.t.rig, c.g.neck);
   list.push(rec); if (!wsPut(list)) throw new Error('Your browser has no room left to save this. Delete a custom fighter and try again.');
@@ -6266,6 +6959,10 @@ const wsDrop = $('#workshop');
 ['dragleave', 'drop'].forEach(n => wsDrop.addEventListener(n, e => { if (scene !== 'workshop') return; e.preventDefault(); wsDrop.classList.remove('drop'); if (n === 'drop' && e.dataTransfer && e.dataTransfer.files[0]) wsLoadFile(e.dataTransfer.files[0]); }));
 $('#wsBg').addEventListener('change', e => { ws.bgOn = e.target.checked; wsRebase(true); wsSync(); });
 $('#wsTol').addEventListener('input', e => { ws.tol = +e.target.value; $('#wsTolL').textContent = 'REMOVAL ' + (ws.tol <= 0 ? 'OFF' : ws.tol + '%'); clearTimeout(ws.tt); ws.tt = setTimeout(() => { wsRebase(false); wsSync(); }, 120); });
+for (const [id, k] of [['wsTMove', 'move'], ['wsTErase', 'erase'], ['wsTKeep', 'restore']]) $('#' + id).addEventListener('click', () => { if (k !== 'move' && !ws.base) { info('Pick a picture first.'); return; } SFX.move(); ws.tool = k; wsCan.style.cursor = k === 'move' ? 'grab' : 'none'; wsSync(); });
+$('#wsUndo').addEventListener('click', wsUndo);
+$('#wsBr').addEventListener('input', e => { ws.brush = +e.target.value; $('#wsBrL').textContent = 'BRUSH ' + ws.brush; wsDraw(); });
+addEventListener('keydown', e => { if (scene === 'workshop' && (e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); wsUndo(); } });
 $('#wsFit').addEventListener('click', () => { SFX.ok(); wsFit(true); wsSync(); });
 $('#wsFlip').addEventListener('click', () => { SFX.ok(); wsFlip(); });
 $('#wsDiag').addEventListener('click', () => { SFX.move(); ws.showDiag = !ws.showDiag; wsSync(); });
@@ -6277,7 +6974,7 @@ $('#wsSave').addEventListener('click', () => { SFX.ok(); wsSave(); });
 $('#wsNew').addEventListener('click', () => { SFX.back(); wsReset(); });
 $('#wsBack').addEventListener('click', () => { SFX.back(); go('mode'); });
 $('#bWorkshop').addEventListener('click', () => { SFX.ok(); go('workshop'); });
-function wsEnter() { wsStatsUI(); wsSpUI(); wsSavedUI(); wsSync(); setTimeout(() => { wsDraw(); if (ws.base) wsBuild(); }, 30); }
+function wsEnter() { wsStatsUI(); wsSpUI(); cuInfo(); wsSavedUI(); wsSync(); setTimeout(() => { wsDraw(); if (ws.base) wsBuild(); }, 30); }
 function wsLeave() { clearTimeout(ws.timer); wsClearFighter(); }
 
 /* ==========================================================================
@@ -6311,7 +7008,7 @@ async function cusBuild(text, want) {   // code -> temporary roster entry; same 
   const ti = await wsImgFrom(texUrl), mi = await wsImgFrom(maskUrl), W = wsWFromImg(ti);
   const ok = im => im.naturalWidth >= 60 && im.naturalWidth <= 1100 && Math.abs(im.naturalWidth / im.naturalHeight - W / WS_H) < .02;
   if (!ok(ti) || !ok(mi)) throw new Error('bad picture');
-  const c = wsCleanMeta(pk.meta, W), rec = { id: 'cusr_' + m[1].toLowerCase(), name: c.name || 'OPPONENT', tex: texUrl, mask: maskUrl, icon: '', g: c.g, stats: c.stats, sp: c.sp, fp: m[1] };
+  const c = wsCleanMeta(pk.meta, W), rec = { id: 'cusr_' + m[1].toLowerCase(), name: c.name || 'OPPONENT', tex: texUrl, mask: maskUrl, icon: '', g: c.g, stats: c.stats, sp: c.sp, ult: pk.ult ? cuPackUlt(pk.ult) : undefined, fp: m[1] };
   const built = await wsTeacherFromRec(rec), t = built.t; t.icon = wsIconFor(ti, t.rig, c.g.neck); t.remote = true; t.fp = m[1];
   if (cusIndexNow(m[1]) >= 0) { built.tx.dispose(); return cusIndexNow(m[1]); }
   const i = TE.length; TE.push(t); TEX[t.id] = built.tx; STATS[t.id] = built.st; tNames.push(tNorm(t.name)); NETCUS.idx[m[1]] = i; return i;
@@ -6349,7 +7046,7 @@ function cusOppLock(d) {   // the opponent locked in: a roster number, or the ID
 }
 function cusGo(d) {   // the host started the match
   const run = pk => {
-    if (Number.isInteger(d.rounds) && d.rounds >= 1 && d.rounds <= 10) ROUNDS = d.rounds; MATCH_MAP = mapOk(d.map) ? d.map : 'hall';
+    if (Number.isInteger(d.rounds) && d.rounds >= 1 && d.rounds <= 10) ROUNDS = d.rounds; MATCH_MAP = mapOk(d.map) ? d.map : 'hall'; ULT_NET = d.ult === true && !RK.on;   // the host's ULTIMATES setting (never in ranked)
     picks = pk; curs = [picks[0], picks[1]]; setPreview(0); setPreview(1); startVS();
   };
   const cf = Array.isArray(d.cf) ? d.cf : [];

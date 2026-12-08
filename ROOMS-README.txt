@@ -18,3 +18,10 @@ RANKED MODE (added in V57, ported from V42 onto the V56 server-relay system)
 - Leaving mid-match (ESC > Q), closing the tab or losing connection = forfeit: the other player is credited 2-0 on every unfinished game.
 - Ranks (edit RANKS near the bottom of index.html, each has a little icon in RK_ICON): Student 0, Janitor 1100, Substitute 1180, Paraprofessional 1260, Support Specialist 1340, Coach 1420, Teacher 1520, Counselor 1630, Vice Principal 1750, Principal 1880, School Board 2020. Everyone starts at 1000.
 - The ranked screen shows how many players are online (top right) and the full rank ladder once you are logged in.
+
+
+CINEMATIC ULTIMATES ONLINE (added in V65.7, not ranked)
+- Normal multiplayer matches (global lobby, private rooms, Wi-Fi) and spectating now have the same cinematic ultimates as vs-bot: meter, ULTIMATE key, camera, slow-mo and all the props.
+- The host chooses ULTIMATES ON / OFF on the MATCH OPTIONS page (after both players lock in); the guest plays by the host's choice. Ranked never has ultimates.
+- How it works: the host runs the ultimate for real and sends 'ult' / 'uend' events; the other screens replay the cinematic from the host's clock ("ghost" mode) and never change damage themselves.
+- server.js only changed its version number, but redeploy it anyway so the page's version check stays quiet.
