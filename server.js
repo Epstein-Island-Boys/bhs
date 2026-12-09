@@ -5,14 +5,38 @@ const SERVER_VERSION = 'V65.9';   // reported to the game page, which uses it to
 // If you host it online instead (e.g. Render), players are still grouped by their network, so only people
 // on the same Wi-Fi / router see each other in the LAN lobby.
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib'), os = require('os');
-const { WebSocketServer } = require('./ws-lite');   // built-in WebSocket server: no npm install needed
-// The page is ~5 MB: read it once, hash it for ETag (returning players get a tiny 304), and pre-compress it in the background (gzip + brotli).
+const { WebSocketServer, frameText } = require('./ws-lite');   // built-in WebSocket server: no npm install needed
+// The page is ~8 MB: read it once, hash it for ETag (returning players get a tiny 304) and serve it compressed (brotli / gzip).
+// The Dockerfile runs precompress.js at BUILD time, so a fresh / cold-started instance has the compressed copies instantly (no CPU spent compressing
+// 8 MB while the first players are already connecting). Without them (running locally) it falls back to compressing in the background as before.
 const PAGE = path.join(__dirname, 'public', 'index.html'); let page = null;
-try { const raw = fs.readFileSync(PAGE); page = { raw, etag: '"' + crypto.createHash('md5').update(raw).digest('hex') + '"', gz: null, br: null };
-  zlib.gzip(raw, { level: 9 }, (e, b) => { if (!e) page.gz = b; });
-  zlib.brotliCompress(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 6, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: raw.length } }, (e, b) => { if (!e) page.br = b; }); } catch (e) {}
+try {
+  const raw = fs.readFileSync(PAGE), mt = fs.statSync(PAGE).mtimeMs;
+  page = { raw, etag: '"' + crypto.createHash('md5').update(raw).digest('hex') + '"', gz: null, br: null };
+  for (const [k, ext] of [['br', '.br'], ['gz', '.gz']]) { try { const f = PAGE + ext; if (fs.statSync(f).mtimeMs >= mt - 1000) page[k] = fs.readFileSync(f); } catch (e) {} }
+  if (!page.gz) zlib.gzip(raw, { level: 9 }, (e, b) => { if (!e) page.gz = b; });
+  if (!page.br) zlib.brotliCompress(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 6, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: raw.length } }, (e, b) => { if (!e) page.br = b; });
+} catch (e) {}
+const PUB = path.join(__dirname, 'public');
+const MIME = { '.mp4': 'video/mp4', '.webm': 'video/webm', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' };
+// event-loop stall monitor: if the server's single thread ever freezes (it would show up as ping spikes for EVERYONE) it is logged and shown on /stats
+let loopDelay = null; try { loopDelay = require('perf_hooks').monitorEventLoopDelay({ resolution: 10 }); loopDelay.enable(); } catch (e) {}
+const stats = () => ({ v: SERVER_VERSION, up: Math.round(process.uptime()), clients: wss.clients.size, players: on.size, matches: matches.size, rssMB: Math.round(process.memoryUsage().rss / 1048576),
+  loopDelayMs: loopDelay ? { mean: +(loopDelay.mean / 1e6).toFixed(2), p99: +(loopDelay.percentile(99) / 1e6).toFixed(1), max: +(loopDelay.max / 1e6).toFixed(1) } : null });
 const srv = http.createServer((q, r) => {
-  if (q.url === '/health') return r.end('ok');
+  const u = String(q.url || '/').split('?')[0];
+  if (u === '/health') return r.end('ok');
+  if (u === '/stats') { r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); return r.end(JSON.stringify(stats())); }
+  if (u === '/favicon.ico') { r.writeHead(204, { 'cache-control': 'public, max-age=86400' }); return r.end(); }   // browsers ask for this on every visit: it used to be answered with the entire 8 MB game page
+  if (u !== '/' && u !== '/index.html' && /\.[A-Za-z0-9]{1,5}$/.test(u)) {   // a real file next to the page (public/<name>): serve it; anything else with an extension is a plain 404
+    let fp = ''; try { fp = path.join(PUB, decodeURIComponent(u)); } catch (e) {}
+    if (fp && fp.startsWith(PUB + path.sep) && fp !== PAGE) return fs.stat(fp, (e, st) => {
+      if (e || !st.isFile()) { r.statusCode = 404; return r.end('Not found'); }
+      r.writeHead(200, { 'content-type': MIME[path.extname(fp).toLowerCase()] || 'application/octet-stream', 'content-length': st.size, 'cache-control': 'public, max-age=3600' });
+      if (q.method === 'HEAD') return r.end(); fs.createReadStream(fp).on('error', () => r.destroy()).pipe(r);
+    });
+    r.statusCode = 404; return r.end('Not found');
+  }
   if (!page) { r.statusCode = 404; return r.end('Put SuperSmashBHS.html in server/public/index.html'); }
   const h = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', etag: page.etag, vary: 'accept-encoding' };
   if (q.headers['if-none-match'] === page.etag) { r.writeHead(304, h); return r.end(); }
@@ -49,10 +73,16 @@ const rpairs = new Map(), rkLast = new Map(); let rpid = 1;   // ranked: pairs (
 const key = (g, n) => g + '|' + String(n || '').trim().toLowerCase();
 const tx = (w, o) => { if (w && w.readyState === 1) w.send(JSON.stringify(o)); };
 const to = (k, o) => { const c = on.get(k); if (c) tx(c.ws, o); };
-const bcast = g => {
-  if (g === 'ranked') { const n = [...on.values()].filter(c => c.g === g && c.rk && c.rk.q && !c.match).length; on.forEach(c => { if (c.g === g) tx(c.ws, { t: 'rkcount', n }); }); return; }   // the ranked queue is anonymous: nobody sees who is queued, nobody can be invited
-  const l = [...on.values()].filter(c => c.g === g).map(c => ({ n: c.n, s: c.match ? 'match' : c.spec ? 'spec' : c.status })); on.forEach(c => { if (c.g === g) tx(c.ws, { t: 'players', l }); });
+const bcastNow = g => {
+  if (g === 'ranked') { const n = [...on.values()].filter(c => c.g === g && c.rk && c.rk.q && !c.match).length; const msg = JSON.stringify({ t: 'rkcount', n }); on.forEach(c => { if (c.g === g && c.ws.readyState === 1) c.ws.send(msg); }); return; }   // the ranked queue is anonymous: nobody sees who is queued, nobody can be invited
+  const l = [], to2 = []; for (const c of on.values()) if (c.g === g) { l.push({ n: c.n, s: c.match ? 'match' : c.spec ? 'spec' : c.status }); to2.push(c); }
+  const fr = frameText(JSON.stringify({ t: 'players', l }));   // serialized and framed ONCE (it used to be re-stringified for every player: with 100+ players that stalled the whole server)
+  // players inside a live match / spectating are skipped: their socket carries the match, and a big lobby list landing in the middle of a fight was a lag spike.
+  // They get the fresh list the moment the match ends (endFor() broadcasts again).
+  for (const c of to2) if (!c.match && !c.spec) c.ws.sendFrame(fr);
 };
+const bq = new Map();   // group -> pending broadcast timer: a burst of joins / leaves / status changes becomes ONE update
+const bcast = g => { if (g === 'ranked') return bcastNow(g); if (bq.has(g)) return; bq.set(g, setTimeout(() => { bq.delete(g); bcastNow(g); }, 120)); };
 /* ---- SPECTATORS: anyone in the same lobby can watch a live 1v1 (not ranked). A spectator is sent exactly what the host streams to the guest
    (host snapshots, taunts) plus the match's GO message, so it sees the host's screen. Spectators send nothing into the match. ---- */
 const MAX_SPECS = 4;
@@ -107,14 +137,13 @@ wss.on('connection', (ws, req) => {
     if (me && raw.length > 10 && raw.length < 8192 && raw.toString('latin1', 0, 10) === '{"t":"rel"') {
       const c0 = on.get(me); if (!c0 || c0.ws !== ws) return; const mt0 = matches.get(c0.match);
       if (mt0) {
-        if (me === mt0.a) {   // host -> everyone watching; remember the match's GO message so a late spectator can start from it
-          if (raw.toString('latin1', 0, 40).includes('"k":"go"')) mt0.go = raw.toString();
-          if (mt0.specs && mt0.specs.size) for (const sk of mt0.specs) { const sc = on.get(sk); if (sc && sc.ws.readyState === 1 && !(sc.ws.bufferedAmount > 24576 && droppable(raw))) sc.ws.send(raw, { binary: false }); }
-        }
-        const oc = on.get(mt0.a === me ? mt0.b : mt0.a);
-        if (oc && oc.ws.readyState === 1) {
-          if (oc.ws.bufferedAmount > 24576 && droppable(raw)) return;   // that player's connection is backed up: don't pile stale updates on top (they would arrive late, all at once = lag spike)
-          oc.ws.send(raw, { binary: false });
+        const oc = on.get(mt0.a === me ? mt0.b : mt0.a), nsp = me === mt0.a && mt0.specs ? mt0.specs.size : 0;
+        if (me === mt0.a && raw.toString('latin1', 0, 40).includes('"k":"go"')) mt0.go = raw.toString();   // remember the match's GO message so a late spectator can start from it
+        if ((oc && oc.ws.readyState === 1) || nsp) {
+          let fr = null, drop = null;   // framed once for everybody; "droppable" (state-only snapshot / bare heartbeat) is worked out once, and only if some link is backed up
+          const give = w => { if (w.readyState !== 1) return; if (w.bufferedAmount > 24576) { if (drop === null) drop = droppable(raw); if (drop) return; } w.sendFrame(fr || (fr = frameText(raw))); };   // a backed-up link gets no stale updates piled on top (they would arrive late, all at once = lag spike)
+          if (nsp) for (const sk of mt0.specs) { const sc = on.get(sk); if (sc) give(sc.ws); }
+          if (oc) give(oc.ws);
         }
       }
       return;

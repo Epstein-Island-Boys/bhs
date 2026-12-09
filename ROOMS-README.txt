@@ -25,3 +25,13 @@ CINEMATIC ULTIMATES ONLINE (added in V65.7, not ranked)
 - The host chooses ULTIMATES ON / OFF on the MATCH OPTIONS page (after both players lock in); the guest plays by the host's choice. Ranked never has ultimates.
 - How it works: the host runs the ultimate for real and sends 'ult' / 'uend' events; the other screens replay the cinematic from the host's clock ("ghost" mode) and never change damage themselves.
 - server.js only changed its version number, but redeploy it anyway so the page's version check stays quiet.
+
+
+LAG / CLOUD RUN SETTINGS (V65.10)
+- Deploy with:  bash deploy.sh   (or copy its flags). The important ones: --execution-environment gen2 (faster network, esp. with packet loss),
+  --concurrency 1000 (default 80 = only ~40 players because each holds 2 sockets), --min-instances 1 (no cold start), --max-instances 1 (required).
+- The Dockerfile now compresses the game page at build time (precompress.js) so a fresh instance serves it instantly.
+- <service url>/stats shows players, matches and the server's event-loop stall time (loopDelayMs). If p99 / max there are big while people lag, the server itself is the bottleneck.
+- Game page: Settings > Graphics > "AUTO RESOLUTION" (on by default) lowers the render resolution during a fight when the frame rate drops, then raises it again when there is headroom.
+  The host's frame rate drives everybody's smoothness online, so a slow host used to lag both players.
+- The HOST's fight keeps running when its browser tab is in the background (before, switching tabs froze the other player's screen).

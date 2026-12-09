@@ -4,14 +4,13 @@
 const crypto = require('crypto'), { EventEmitter } = require('events');
 const GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 
-function frame(op, payload) {
-  const n = payload.length; let h;
-  if (n < 126) { h = Buffer.allocUnsafe(2); h[1] = n; }
-  else if (n < 65536) { h = Buffer.allocUnsafe(4); h[1] = 126; h.writeUInt16BE(n, 2); }
-  else { h = Buffer.allocUnsafe(10); h[1] = 127; h.writeUInt32BE(0, 2); h.writeUInt32BE(n, 6); }
-  h[0] = 0x80 | op;   // FIN + opcode; server frames are never masked
-  return Buffer.concat([h, payload]);
+function frame(op, payload) {   // one allocation + one copy per frame (was: header buffer + Buffer.concat)
+  const n = payload.length, hl = n < 126 ? 2 : n < 65536 ? 4 : 10, b = Buffer.allocUnsafe(hl + n);
+  b[0] = 0x80 | op;   // FIN + opcode; server frames are never masked
+  if (n < 126) b[1] = n; else if (n < 65536) { b[1] = 126; b.writeUInt16BE(n, 2); } else { b[1] = 127; b.writeUInt32BE(0, 2); b.writeUInt32BE(n, 6); }
+  payload.copy(b, hl); return b;
 }
+const frameText = data => frame(1, typeof data === 'string' ? Buffer.from(data) : data);   // build a text frame ONCE, then sendFrame() it to as many sockets as needed (spectators, lobby lists)
 
 class WS extends EventEmitter {
   constructor(sock, max, head) {
@@ -51,9 +50,10 @@ class WS extends EventEmitter {
     if (typeof opts === 'function') { cb = opts; opts = null; }
     if (this.readyState !== 1) { if (cb) cb(new Error('WebSocket is not open')); return; }
     const text = typeof data === 'string' || (opts && opts.binary === false);
-    this._raw(frame(text ? 1 : 2, typeof data === 'string' ? Buffer.from(data) : Buffer.from(data)));
+    this._raw(frame(text ? 1 : 2, typeof data === 'string' ? Buffer.from(data) : data));
     if (cb) cb();
   }
+  sendFrame(fr) { if (this.readyState === 1) this._raw(fr); }   // fr comes from frameText(): the same bytes can go to many sockets without re-framing
   get bufferedAmount() { return this.socket.writableLength; }   // bytes queued for this client that its connection has not taken yet
   ping() { if (this.readyState === 1) this._raw(frame(9, Buffer.alloc(0))); }
   close(code = 1000) {
@@ -83,4 +83,4 @@ class WebSocketServer extends EventEmitter {
     this.emit('connection', ws, req);
   }
 }
-module.exports = { WebSocketServer };
+module.exports = { WebSocketServer, frameText };
