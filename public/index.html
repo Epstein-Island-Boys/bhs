@@ -455,7 +455,7 @@ body.menuvid #menuBg{display:block}
 .ws-left,.ws-right{overflow-y:auto;overflow-x:hidden;padding-right:calc(.6*var(--u));scrollbar-width:thin;scrollbar-color:var(--gold) rgba(0,0,0,.5)}
 .ws-card{background:rgba(0,8,40,.78);border:calc(.35*var(--u)) solid #2c5fc9;padding:calc(1.2*var(--u)) calc(1.6*var(--u));display:flex;flex-direction:column;gap:calc(.9*var(--u))}
 .ws-card h3{font-size:calc(2.6*var(--u));font-style:italic;color:var(--gold);letter-spacing:.14em}
-/* ===== workshop declutter: short hints up front, details folded away; stat bars hidden (all custom fighters are identical) ===== */
+/* ===== workshop declutter: short hints up front, details folded away; stat bars hidden (all custom fighters are identical); special + custom ultimate under PRO SETTINGS ===== */
 .ws-more>summary,.ws-fold>summary{cursor:pointer;list-style:none;font-size:calc(1.7*var(--u));letter-spacing:.14em;font-weight:800;color:#8fdcff;user-select:none}
 .ws-more>summary::-webkit-details-marker,.ws-fold>summary::-webkit-details-marker{display:none}
 .ws-more>summary::before{content:"+ ";color:var(--gold)}.ws-more[open]>summary::before{content:"\2212 "}
@@ -464,7 +464,7 @@ body.menuvid #menuBg{display:block}
 .ws-fold>summary{font-size:calc(2.6*var(--u));font-style:italic;color:var(--gold);font-family:inherit}
 .ws-fold>summary::before{content:"\25B8  ";font-style:normal}.ws-fold[open]>summary::before{content:"\25BE  "}
 .ws-fold[open]{gap:calc(.9*var(--u))}
-#wsStats,.ws-sp,.ws-ultbox,#wsUlt{display:none!important}
+#wsStats{display:none!important}
 #wsPts{text-align:left;font-size:calc(1.8*var(--u));color:#9fc2ff}
 .ws-card{gap:calc(.8*var(--u))}
 .ws-hint,.ws-tip{font-size:calc(1.9*var(--u));line-height:1.25;color:#cfe0ff;font-weight:600;letter-spacing:.02em}
@@ -1107,8 +1107,10 @@ body.mob .ic-round{font-size:calc(2.6*var(--u));top:calc(1.6*var(--u))}
           <h3>3 · NAME IT &amp; SAVE</h3>
           <input id="wsName" type="text" maxlength="18" placeholder="FIGHTER NAME" autocomplete="off" spellcheck="false">
           <div id="wsStats"></div><div id="wsPts"></div>
+          <details class="ws-more ws-pro"><summary>PRO SETTINGS</summary>
           <div class="ws-sp"><button class="btn sm" id="wsSpPrev" type="button">&lsaquo;</button><div id="wsSp"></div><button class="btn sm" id="wsSpNext" type="button">&rsaquo;</button></div>
           <div class="ws-ultbox"><div id="wsUltInfo" class="ws-hint"></div><button class="btn sm" id="wsUltBtn" type="button">BUILD CUSTOM ULTIMATE</button></div>
+          </details>
           <div class="ws-act"><button class="btn" id="wsSave" type="button">SAVE FIGHTER</button></div>
           <details class="ws-more"><summary>WHERE DOES IT GO?</summary><div class="ws-hint">Saved on THIS device only (use CODE to share one). Custom fighters show up under CUSTOM on the character select in SINGLE PLAYER. In multiplayer they are sent to your opponent when you lock in. They are not available in ranked.</div></details>
         </div>
@@ -1388,7 +1390,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
    logo and the chip on the GAME MODE screen both read it. Format: V<major>.<minor>, e.g. V62.1 -> V62.2 for a small change, V63 for a big one.
    (The zip name should match, e.g. blacksburgbhs-v62.2.zip.)
    ========================================================================== */
-const GAME_VERSION = 'V65.9';
+const GAME_VERSION = 'V65.11';
 $$('.ver62 span, .vchip').forEach(e => { e.textContent = GAME_VERSION; }); document.title = document.title.replace(/\s*V\d+(\.\d+)?$/i, '') + ' ' + GAME_VERSION;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -6639,7 +6641,7 @@ async function wsSave() {
   const ic = wsMk(160, 160), ix = ic.getContext('2d'), hd = ws.rig.hx, top = ws.rig.headTop, span = Math.max(60, (ws.g.neck - top) * 2.1);
   const grd = ix.createLinearGradient(0, 0, 0, 160); grd.addColorStop(0, '#2f7bff'); grd.addColorStop(1, '#0a2a80'); ix.fillStyle = grd; ix.fillRect(0, 0, 160, 160);
   ix.drawImage(ws.canvas, (hd - span / 2) * WS_TS, (top - span * .08) * WS_TS, span * WS_TS, span * WS_TS, 0, 0, 160, 160);
-  const rec = { id, name, tex, mask, icon: ic.toDataURL('image/jpeg', .82), g: { neck: ws.g.neck, hip: ws.g.hip, split: ws.g.split }, stats: wsFixedStats(), sp: 0, ult: undefined, ts: Date.now(), fp: wsFp(tex, mask + wsUltKey(null)) };   // workshop fighters are cosmetic only: no custom ultimate, no chosen special
+  const rec = { id, name, tex, mask, icon: ic.toDataURL('image/jpeg', .82), g: { neck: ws.g.neck, hip: ws.g.hip, split: ws.g.split }, stats: wsFixedStats(), sp: ws.sp, ult: ws.ult.events.length ? JSON.parse(JSON.stringify(ws.ult)) : undefined, ts: Date.now(), fp: wsFp(tex, mask + wsUltKey(ws.ult.events.length ? ws.ult : null)) };
   const i = list.findIndex(r => r.id === id); if (i >= 0) list[i] = rec; else list.push(rec);
   if (!wsPut(list)) { info('Your browser has no room left to save this. Delete a custom fighter and try again.'); return; }
   await wsReloadRoster(); ws.editId = id; ws.name = name; SFX.win(); info(name + ' saved. Find it in CUSTOM on the character select (SINGLE PLAYER).'); wsSync(); wsSavedUI();
@@ -6651,8 +6653,8 @@ async function wsTeacherFromRec(rec) {
   const g = rec.g || {}, r = wsBuildRig(a, { neck: +g.neck || 112, hip: +g.hip || 366, split: +g.split || W / 2 }, W, WS_H); if (r.error) throw new Error(r.error);
   const st = wsFixedStats();   // always 75, even for fighters saved before this change
   const tx = new T.Texture(ti); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8; tx.needsUpdate = true;
-  const cu0 = null;   // cosmetic only: any ultimate stored on an old / imported fighter is ignored
-  return { t: { id: rec.id, fp: rec.fp || wsFp(rec.tex, rec.mask + wsUltKey(cu0 && cu0.events.length ? cu0 : null)), name: wsClean(rec.name) || 'CUSTOM', icon: rec.icon, tex: rec.tex, rig: r.rig, custom: true, sp: 0, cu: null }, tx, st };
+  const cu0 = rec.ult ? cuClean(rec.ult) : null;
+  return { t: { id: rec.id, fp: rec.fp || wsFp(rec.tex, rec.mask + wsUltKey(cu0 && cu0.events.length ? cu0 : null)), name: wsClean(rec.name) || 'CUSTOM', icon: rec.icon, tex: rec.tex, rig: r.rig, custom: true, sp: clamp(Math.round(+rec.sp) || 0, 0, SP.length - 1), cu: cu0 && cu0.events.length ? cu0 : null }, tx, st };
 }
 function wsClearRoster() {
   for (let i = TE.length - 1; i >= WS_BASE_N; i--) { const t = TE[i]; delete GEO[t.id]; if (TEX[t.id]) TEX[t.id].dispose(); delete TEX[t.id]; delete STATS[t.id]; }
@@ -6685,7 +6687,7 @@ function wsSavedUI() {
   if (!list.length) { const e = document.createElement('div'); e.className = 'ws-empty'; e.textContent = 'Nothing saved yet.'; box.appendChild(e); return; }
   for (const rec of list) {
     const c = document.createElement('div'); c.className = 'ws-sv' + (ws.editId === rec.id ? ' cur' : ''); c.innerHTML = '<img alt=""><div class="nm"><b></b><small></small></div><button type="button" class="btn sm dl">FILE</button><button type="button" class="btn sm cd">CODE</button><button type="button" class="btn sm ed">EDIT</button><button type="button" class="btn sm del">&times;</button>';
-    c.querySelector('img').src = rec.icon; c.querySelector('b').textContent = rec.name; const fp = rec.fp || wsFp(rec.tex, rec.mask + wsUltKey(null)); c.querySelector('small').textContent = 'ID ' + fp.slice(0, 4) + '-' + fp.slice(4);
+    c.querySelector('img').src = rec.icon; c.querySelector('b').textContent = rec.name; const fp = rec.fp || wsFp(rec.tex, rec.mask + wsUltKey(rec.ult && rec.ult.events && rec.ult.events.length ? cuClean(rec.ult) : null)); c.querySelector('small').textContent = 'ID ' + fp.slice(0, 4) + '-' + fp.slice(4);
     c.querySelector('.cd').onclick = () => wsShareRec(rec);
     c.querySelector('.dl').onclick = () => wsDownloadRec(rec);
     c.querySelector('.ed').onclick = () => wsEdit(rec);
@@ -6699,7 +6701,7 @@ async function wsEdit(rec) {   // bring a saved fighter back into the editor (it
     const w = ti.naturalWidth, h = ti.naturalHeight, c = wsMk(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(ti, 0, 0);
     const id = x.getImageData(0, 0, w, h), mc = wsMk(w, h), mx = mc.getContext('2d', { willReadFrequently: true }); mx.drawImage(mi, 0, 0, w, h);
     const md = mx.getImageData(0, 0, w, h).data; for (let i = 0; i < w * h; i++) id.data[i * 4 + 3] = md[i * 4]; x.putImageData(id, 0, 0);
-    ws.w = wsWFromImg(ti); wsResizeCan(); ws.strokes = []; ws.raw = c; ws.hasAlpha = true; ws.bgOn = false; ws.flip = false; ws.editId = rec.id; ws.name = rec.name; ws.stats = wsFixedStats(); ws.sp = 0; ws.ult = cuBlank();
+    ws.w = wsWFromImg(ti); wsResizeCan(); ws.strokes = []; ws.raw = c; ws.hasAlpha = true; ws.bgOn = false; ws.flip = false; ws.editId = rec.id; ws.name = rec.name; ws.stats = wsFixedStats(); ws.sp = clamp(+rec.sp || 0, 0, SP.length - 1); ws.ult = cuClean(rec.ult);
     wsRebase(false); const b = ws.bb, bw = b.x1 - b.x0 + 1, bh = b.y1 - b.y0 + 1; ws.k = ws.w / w; ws.tx = 0; ws.ty = 0; ws.g = { ...rec.g };   // exactly how it was built
     SFX.ok(); wsStatsUI(); wsSpUI(); cuInfo(); wsSync(); wsSavedUI();
   } catch (e) { info('Could not open that fighter.'); }
